@@ -1,0 +1,202 @@
+﻿@using FairControlManagement.DTO
+
+@{
+    ViewData["Title"] = "Index";
+}
+
+@model UploadFairData
+@* @model FairControlManagement.Models.FairData *@
+<link href="~/css/select2.min.css" rel="stylesheet" />
+<link rel="stylesheet" href="~/css/custom.css" />
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+
+
+<div class="container-fluid mt-4">
+    <!-- Card สำหรับนำเข้าข้อมูล -->
+    <div class="card shadow-lg p-3 mb-4 bg-white rounded">
+        <div class="card-body">
+            <h2 class="fw-bold pt-2" style="font-size: 24px;">นำเข้าข้อมูลการขาย</h2>
+            <hr style="solid #000; width: 100%;">
+            <form asp-action="Search" asp-controller="Index" method="get">
+                <div class="row mt-4">
+                    <div class="col-md-5">
+                        <label for="FAIR_START_DATE">Fair Start Date</label>
+                        <input id="FAIR_START_DATE" name="startDate" type="date" class="form-control"
+                               value="@(ViewBag.StartDate ?? DateTime.Now.AddMonths(-1).ToString("yyyy-MM-dd"))" />
+                    </div>
+                    <div class="col-md-5">
+                        <label for="FAIR_END_DATE">Fair End Date</label>
+                        <input id="FAIR_END_DATE" name="endDate" type="date" class="form-control"
+                               value="@(ViewBag.EndDate ?? DateTime.Now.ToString("yyyy-MM-dd"))" />
+                    </div>
+                    <div class="col-md-2 mt-4 text-center">
+                        <button type="submit" id="searchButton" class="btn w-100 fw-bold text-white" style="background-color: #0000FF; border-radius: 20px; border: none;">
+                            Search
+                        </button>
+                    </div>
+                   
+                </div>
+            </form>
+
+            <form asp-action="Import" asp-controller="Index" method="post" enctype="multipart/form-data">
+                <div class="row mt-2">
+                    <div class="col-md-5">
+                        <label for="FAIR_DESC" class="form-label">Fair Name:</label>
+                        <select class="form-select select2" asp-items="Model.selectFairItems" asp-for="SelectFairId">
+                            <option value="">Select Fair Name</option>
+                            @if (Model.selectFairItems != null)
+                            {
+                                @foreach (var item in Model.selectFairItems)
+                                {
+                                    <option value="@item.Value">@item.Text</option>
+                                }
+                            }
+                        </select>
+                    </div>
+
+                    <!-- ใส่ input file ข้างๆ select -->
+                    <div class="col-md-5">
+                        <label for="Files" class="form-label">Files:</label>
+                        <input type="file" id="fileInput" name="files" class="form-control" multiple placeholder="No files chosen" />
+                        <small class="text-danger">* Can upload only Text files</small>
+                    </div>
+                </div>
+
+                <div class="row mt-4 justify-content-center">
+                    <div class="col-md-2 text-center">
+                        <button type="reset" class="btn w-100 fw-bold text-white" style="background-color: #FF0000; border-radius: 20px; border: none;">
+                            Cancel
+                        </button>
+                    </div>
+                    <div class="col-md-2 text-center">
+                        <button type="submit" id="uploadFilesToDatabase" class="btn w-100 fw-bold text-white" style="background-color: #008000; border-radius: 20px; border: none;">
+                            Upload
+                        </button>
+                    </div>
+                </div>
+            </form>
+
+
+        </div>
+    </div>
+
+  
+    <!-- Card แสดงข้อมูล -->
+    <div class="card shadow-lg p-3 mb-4 bg-white rounded">
+        <div class="card-body">
+            <!-- Row ของ Card 3 ใบ -->
+            <div class="row justify-content-center">
+                <div class="col-md-3">
+                    <div class="card text-center shadow-lg p-3" style="background-color: #F8F9HE; border-radius: 15px; border: 1px solid #dee2e6;">
+                        <div class="card-body">
+                            <h5 class="card-title fw-bold" style="color: #0000FF;">Total Files Import</h5> 
+                            <h3 id="totalFiles" style="color: #0000FF;"></h3>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-3">
+                    <div class="card text-center shadow-lg p-3" style="background-color: #F8F9HE; border-radius: 15px; border: 1px solid #dee2e6;">
+                        <div class="card-body">
+                            <h5 class="card-title fw-bold" style="color: #008000;">Total Files Success</h5>
+                            <h3 id="totalSuccess" style="color: #008000;"></h3>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-3">
+                    <div class="card text-center shadow-lg p-3" style="background-color: #F8F9HE; border-radius: 15px; border: 1px solid #dee2e6;">
+                        <div class="card-body">
+                            <h5 class="card-title fw-bold" style="color: #FF0000;">Total Files Error</h5> 
+                            <h3 id="totalError" style="color: #FF0000;"></h3> 
+                    </div>
+                </div>
+            </div>
+
+
+            <!-- ตารางข้อมูล -->
+            <h4 class="fw-bold mt-4">ข้อมูลการขายทั้งหมด</h4>
+            <hr>
+            <div class="table-responsive">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Book ID</th>
+                            <th>Fair ID</th>
+                            <th>File Name</th>
+                            <th>Status</th>
+                            @* <th>Annotation</th> *@
+                            
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model.FairData != null && Model.FairData.Any())
+                        {
+                            var groupedData = Model.FairData.GroupBy(f => f.BOOK_ID);
+                            int rowIndex = 1;
+
+                            foreach (var group in groupedData)
+                            {
+                                var fairGroups = group.GroupBy(f => f.FAIR_ID); 
+                                bool firstRow = true;
+
+                                foreach (var fairGroup in fairGroups)
+                                {
+                                    bool firstFairRow = true;
+
+                                    foreach (var item in fairGroup)
+                                    {
+                                        <tr>
+                                            @if (firstRow)
+                                            {
+                                                <td rowspan="@group.Count()">@rowIndex</td> 
+                                                <td rowspan="@group.Count()">@group.Key</td> 
+                                                firstRow = false;
+                                            }
+
+                                            @if (firstFairRow)
+                                            {
+                                                <td rowspan="@fairGroup.Count()">@item.FAIR_ID</td> 
+                                                firstFairRow = false;
+                                            }
+
+                                            <td>@item.FILE_NAME</td>
+                                            <td>
+                                                @if (item.FILE_STATUS == "P")
+                                                {
+                                                        <i class="fas fa-check-circle " style="color: green;"></i>
+                                                    }
+                                                else if (item.FILE_STATUS == "E")
+                                                {
+                                                        <i class="fas fa-times-circle text-red-500" style="color: red;"></i>
+                                                    }
+                                            </td>
+                                                @* <td> *@
+                                                   
+                                                @* </td> *@
+                                        </tr>
+                                    }
+                                }
+
+                                rowIndex++;
+                            }
+                        }
+                        else
+                        {
+                            <tr><td colspan="5">🚨 No data found!</td></tr>
+                        }
+                    </tbody>
+
+
+
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="~/js/select2.min.js"></script>
+<script src="~/js/Function.js"></script>

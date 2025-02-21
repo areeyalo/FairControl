@@ -1,0 +1,55 @@
+﻿/* ปรับ input[type="date"] ให้มีขนาดเท่ากับ Select2 และ fileInput */
+.custom-input {
+    height: 38px !important;
+    padding: 5px 10px !important;
+    border: 1px solid #ced4da !important;
+    border-radius: 5px !important;
+    box-sizing: border-box !important;
+}
+
+/* ปรับขนาด input[type="date"] ให้มีความกว้างและความสูงเหมือนกัน */
+input[type="date"] {
+    height: 38px !important;
+    padding: 5px 10px !important;
+    border-radius: 5px !important;
+    border: 1px solid #ced4da !important;
+    box-sizing: border-box !important;
+}
+
+/* ปรับให้ select2 มีขนาดเท่ากับ input */
+.select2-container .select2-selection--single {
+    height: 38px !important;
+    display: flex !important;
+    align-items: center !important;
+    border: 1px solid #ced4da !important;
+    border-radius: 5px !important;
+    padding: 0px 10px !important;
+    box-sizing: border-box !important;
+}
+
+    /* ปรับ text ใน Select2 ให้อยู่ตรงกลาง */
+    .select2-container .select2-selection--single .select2-selection__rendered {
+        line-height: normal !important;
+        padding: 0px !important;
+        margin-top: 2px !important;
+    }
+
+    /* ปรับลูกศร dropdown ให้ตรงกับ input */
+    .select2-container .select2-selection--single .select2-selection__arrow {
+        height: 38px !important;
+        top: 50% !important;
+        transform: translateY(-50%);
+    }
+
+/* ปรับให้ input file มีขนาดเท่ากับ Select2 และ input[type="date"] */
+.custom-file-container {
+    height: 38px !important;
+    display: flex;
+    align-items: center;
+}
+
+#fileInput {
+    height: 38px !important;
+    padding: 5px !important;
+}
+
