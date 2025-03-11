@@ -7,27 +7,39 @@
     const modalMessage = document.getElementById('modalMessage');
     const fileList = document.getElementById("fileList");
     const fileInput = document.getElementById("fileInput");
-    const confirmButton = document.getElementById("confirmButton");
-    const searchForm = document.getElementById("#searchForm");
     let startDate = document.getElementById("FAIR_START_DATE");
     let endDate = document.getElementById("FAIR_END_DATE");
-    const totalFilesElement = document.getElementById('totalFiles');
-    const totalSuccessElement = document.getElementById('totalSuccess');
-    const totalErrorElement = document.getElementById('totalError');
-    let previousStartDate = $("#FAIR_START_DATE").val(); 
-    let previousEndDate = $("#FAIR_END_DATE").val(); 
-    let uploadedFiles = []; 
+    
+    let previousStartDate = $("#FAIR_START_DATE").val();
+    let previousEndDate = $("#FAIR_END_DATE").val();
+    var warningMessage = "@ViewBag.WarningMessage";
 
 
-    if (successModal) { 
+
+
+
+    if (successModal) {
         const modalInstance = new bootstrap.Modal(successModal);
         modalInstance.show();
+    }
+
+
+    function showModal(message) {
+        document.getElementById("ModalUpload").innerText = message;
+        var myModal = new bootstrap.Modal(document.getElementById("uploadModal"));
+        myModal.show();
+    }
+
+    function showWarningModal(message) {
+        document.getElementById("modalMessage").innerText = message;
+        var warningModal = new bootstrap.Modal(document.getElementById("warningModal"));
+        warningModal.show();
     }
 
     function checkEndDate() {
         if (startDate.value && endDate.value) {
             if (new Date(endDate.value) < new Date(startDate.value)) {
-                alert("End Date cannot be less than Start Date.");
+                showModal("End Date cannot be less than Start Date.",false);
                 endDate.value = previousEndDate;
             } else {
                 previousEndDate = endDate.value;
@@ -38,108 +50,139 @@
     function checkStartDate() {
         if (startDate.value && endDate.value) {
             if (new Date(startDate.value) > new Date(endDate.value)) {
-                alert("Start Date cannot be greater than End Date.");
+                showModal("Start Date cannot be greater than End Date.", false);
                 startDate.value = previousStartDate;
             } else {
-                previousStartDate = startDate.value; // อัปเดตวันที่เริ่มต้นใหม่
+                previousStartDate = startDate.value;
             }
         }
     }
+
     startDate.addEventListener("change", checkStartDate);
     endDate.addEventListener("change", checkEndDate);
 
 
 
-
     if (fileInput) {
-        fileInput.addEventListener("change", function () {
-           
-
+        fileInput.addEventListener("change", async function () {
             if (this.files.length === 0) return;
 
-            const allowedExtensions = ["fo", "txt"];
-            const validPrefixes = ["TOTAL", "TAX", "ORDER"];
-            const newFiles = Array.from(this.files);
-            let invalidFiles = [];
-            let validFiles = [];
-            let bookFiles = {}; // เก็บรายการประเภทไฟล์ของแต่ละ BookID
+            let fairId = document.getElementById("SelectFairId").value;
 
-            newFiles.forEach(file => {
-                const fileExtension = file.name.split('.').pop().toLowerCase();
-                const match = file.name.match(/^(TOTAL|TAX|ORDER)(\d+)\./);
-
-                if (!allowedExtensions.includes(fileExtension)) {
-                    invalidFiles.push(file.name); // ❌ ไฟล์นามสกุลผิด
-                } else if (!match) {
-                    invalidFiles.push(file.name); // ❌ ชื่อไฟล์ไม่ตรงเงื่อนไข
-                } else {
-                    validFiles.push(file); // ✅ ไฟล์ที่ถูกต้อง
-                    const [, type, bookId] = match;
-
-                    if (!bookFiles[bookId]) {
-                        bookFiles[bookId] = new Set();
-                    }
-                    bookFiles[bookId].add(type);
-                }
-            });
-
-            // check filesextension
-            if (invalidFiles.length > 0) {
-                alert(`❌ รูปแบบนามสกุลไฟล์ไม่ถูกต้อง ต้องเป็น .fo หรือ .txt เท่านั้น\n\nไฟล์ที่ผิดพลาด:\n${invalidFiles.join("\n")}`);
-                this.value = ""; // เคลียร์ไฟล์ที่เลือกทั้งหมด
+            if (!fairId) {
+                this.value = ""; 
                 return;
             }
 
-            // check filestype
-            let completeBookIds = [];
-            let incompleteBookIds = [];
-            Object.keys(bookFiles).forEach(bookId => {
-                const fileTypes = bookFiles[bookId];
-                const missing = validPrefixes.filter(type => !fileTypes.has(type)); // หาไฟล์ที่ขาด
-                if (missing.length === 0) {
-                    completeBookIds.push(bookId); // ✅ ไฟล์ครบ 3 ประเภท
-                } else {
-                    incompleteBookIds.push(`BookID ${bookId} ขาดไฟล์: ${missing.join(", ")}`);
+            try {
+               
+                let response = await fetch(`/Index/GetFairHeadType?fairId=${fairId}`);
+                let data = await response.json();
+
+                if (!data.success) {
+                    this.value = "";
+                    return;
                 }
-            });
 
-            // 🛑 แจ้งเตือนหากมี `BookID` ที่ไฟล์ไม่ครบ
-            if (incompleteBookIds.length > 0) {
-                alert(`⚠️ ไฟล์ไม่ครบสำหรับบาง BookID ⚠️\n\n${incompleteBookIds.join("\n")}\n\n✅ จะอัปโหลดเฉพาะไฟล์ของ BookID ที่มีไฟล์ครบ 3 ประเภท: TOTAL, TAX, ORDER`);
+                let fairHeadType = data.fairHeadType;
+                let allowedExtensions = ["fo", "txt"];
+                let validPrefixes = [];
 
-                // 🔄 ลบค่าของไฟล์ที่ไม่เข้าเงื่อนไข
-                validFiles = validFiles.filter(file => {
-                    const match = file.name.match(/^(TOTAL|TAX|ORDER)(\d+)\./);
-                    if (match) {
-                        const [, , bookId] = match;
-                        return completeBookIds.includes(bookId); // กรองเฉพาะไฟล์ที่เกี่ยวข้องกับ BookID ที่ครบ
+                if (fairHeadType == "10") {
+                    validPrefixes = ["TOTAL", "TAX", "ORDER"];
+                } else if (fairHeadType == "20") {
+                    validPrefixes = ["SORD", "STAX", "STOT"];
+                } else {
+                    
+                    this.value = "";
+                    return;
+                }
+
+                const newFiles = Array.from(this.files);
+                let invalidFiles = [];
+                let fairTypeMismatchFiles = [];
+                let validFiles = [];
+                let bookFiles = {}; 
+
+                newFiles.forEach(file => {
+                    const fileExtension = file.name.split('.').pop().toLowerCase();
+                    const match = file.name.match(new RegExp(`^(${validPrefixes.join("|")})(\\d+)\\.`));
+
+                    if (!allowedExtensions.includes(fileExtension)) {
+                        invalidFiles.push(file.name); 
+                    } else if (!match) {
+                        fairTypeMismatchFiles.push(file.name); 
+                    } else {
+                        validFiles.push(file); 
+                        const [, type, bookId] = match;
+
+                        if (!bookFiles[bookId]) {
+                            bookFiles[bookId] = new Set();
+                        }
+                        bookFiles[bookId].add(type);
                     }
-                    return false;
                 });
 
+              
+                if (invalidFiles.length > 0) {
+                    showWarningModal(`❌ ไฟล์ที่ไม่ถูกต้อง:\n${invalidFiles.join("\n")}`);
+                    this.value = ""; 
+                    return;
+                }
+                 if (fairTypeMismatchFiles.length > 0) {
+                let message = fairHeadType == "10" 
+                    ? `⚠️ รูปแบบชื่อไฟล์ไม่ตรงกับ TWC:\n${fairTypeMismatchFiles.join("\n")}`
+                    : `⚠️ รูปแบบชื่อไฟล์ไม่ตรงกับ SRP:\n${fairTypeMismatchFiles.join("\n")}`;
+
+                showWarningModal(message);
+                this.value = ""; 
+                return;
             }
 
-    });
+               
+                let completeBookIds = [];
+                let incompleteBookIds = [];
+
+                Object.keys(bookFiles).forEach(bookId => {
+                    const fileTypes = bookFiles[bookId];
+                    const missing = validPrefixes.filter(type => !fileTypes.has(type)); 
+
+                    if (missing.length === 0) {
+                        completeBookIds.push(`BOOKID ${bookId} มีไฟล์ครบ: ${validPrefixes.join(", ")}`);
+                    } else {
+                        incompleteBookIds.push(`BOOKID ${bookId} ขาดไฟล์: ${missing.join(", ")}`);
+                    }
+                });
+
+                
+                if (incompleteBookIds.length > 0) {
+                    showModal(`⚠️ BOOKID ที่ไฟล์ไม่ครบ:\n\n${incompleteBookIds.join("\n")}\n\n✅ BOOKID ที่ไฟล์ครบ:\n\n${completeBookIds.join("\n")}`);
+
+                    
+                 
+                    validFiles = validFiles.filter(file => {
+                        const match = file.name.match(new RegExp(`^(${validPrefixes.join("|")})(\\d+)\\.`));
+                        if (match) {
+                            const [, , bookId] = match;
+                            return completeBookIds.some(msg => msg.includes(`BOOKID ${bookId}`));
+                        }
+                        return false;
+                    });
+                }
+
+            } catch (error) {
+                console.error("Error fetching Fair Head Type:", error);
+                showModal("❌ เกิดข้อผิดพลาดในการดึงข้อมูลจากเซิร์ฟเวอร์");
+                this.value = "";
+            }
+        });
     }
-
-    // ฟังก์ชันเพิ่มไฟล์ลงในรายการแสดงผล
-    function addFilesToList(file) {
-        console.log("✅ Adding files:", file);
-
-        const fileList = document.getElementById("fileList");
-        if (!fileList) {
-            console.error("❌ Error: Element with id 'fileList' not found!");
-            return;
-        }
-
-        const fileItem = document.createElement("li");
-        fileItem.textContent = file.name;
-        fileList.appendChild(fileItem);
-    }
-
 
 
     $(document).ready(function () {
+        
+
+
         $.get('/GetFileStatus', function (data) {
             if (data.success) {
                 $('#totalFiles').text(data.totalFiles);
@@ -154,8 +197,8 @@
     });
 
 
-})
+});
 $('.select2').select2({
-    width: '100%'  // ปรับ Select2 ให้กว้างเต็ม input
+    width: '100%'  
 });
 

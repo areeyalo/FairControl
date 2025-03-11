@@ -8,11 +8,12 @@
 @* @model FairControlManagement.Models.FairData *@
 <link href="~/css/select2.min.css" rel="stylesheet" />
 <link rel="stylesheet" href="~/css/custom.css" />
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
 
 
 <div class="container-fluid mt-4">
-    <!-- Card สำหรับนำเข้าข้อมูล -->
+  
     <div class="card shadow-lg p-3 mb-4 bg-white rounded">
         <div class="card-body">
             <h2 class="fw-bold pt-2" style="font-size: 24px;">นำเข้าข้อมูลการขาย</h2>
@@ -22,25 +23,28 @@
                     <div class="col-md-5">
                         <label for="FAIR_START_DATE">Fair Start Date</label>
                         <input id="FAIR_START_DATE" name="startDate" type="date" class="form-control"
-                               value="@(ViewBag.StartDate ?? DateTime.Now.AddMonths(-1).ToString("yyyy-MM-dd"))" />
+                        value="@(ViewBag.StartDate != null ? DateTime.ParseExact(ViewBag.StartDate, "dd/MM/yyyy", null).ToString("yyyy-MM-dd") : DateTime.Now.AddMonths(-1).ToString("yyyy-MM-dd"))"/>
                     </div>
+                  
+
                     <div class="col-md-5">
                         <label for="FAIR_END_DATE">Fair End Date</label>
                         <input id="FAIR_END_DATE" name="endDate" type="date" class="form-control"
-                               value="@(ViewBag.EndDate ?? DateTime.Now.ToString("yyyy-MM-dd"))" />
+                        value="@(ViewBag.EndDate != null ? DateTime.ParseExact(ViewBag.StartDate, "dd/MM/yyyy", null).ToString("yyyy-MM-dd") : DateTime.Now.ToString("yyyy-MM-dd"))" />
                     </div>
                     <div class="col-md-2 mt-4 text-center">
-                        <button type="submit" id="searchButton" class="btn w-100 fw-bold text-white" style="background-color: #0000FF; border-radius: 20px; border: none;">
+                        <button type="submit" id="searchButton" class="btn w-100 fw-bold text-white" style="background-color: #0033cc; border-radius: 20px; border: none;">
                             Search
                         </button>
                     </div>
-                   
+
                 </div>
             </form>
 
             <form asp-action="Import" asp-controller="Index" method="post" enctype="multipart/form-data">
                 <div class="row mt-2">
-                    <div class="col-md-5">
+                   
+                    <div class="col-md-5 mt-2">
                         <label for="FAIR_DESC" class="form-label">Fair Name:</label>
                         <select class="form-select select2" asp-items="Model.selectFairItems" asp-for="SelectFairId">
                             <option value="">Select Fair Name</option>
@@ -54,8 +58,8 @@
                         </select>
                     </div>
 
-                    <!-- ใส่ input file ข้างๆ select -->
-                    <div class="col-md-5">
+                  
+                    <div class="col-md-5 mt-2">
                         <label for="Files" class="form-label">Files:</label>
                         <input type="file" id="fileInput" name="files" class="form-control" multiple placeholder="No files chosen" />
                         <small class="text-danger">* Can upload only Text files</small>
@@ -64,12 +68,12 @@
 
                 <div class="row mt-4 justify-content-center">
                     <div class="col-md-2 text-center">
-                        <button type="reset" class="btn w-100 fw-bold text-white" style="background-color: #FF0000; border-radius: 20px; border: none;">
+                        <button type="reset" class="btn w-100 fw-bold text-white" style="background-color: #cc0000; border-radius: 20px; border: none;">
                             Cancel
                         </button>
                     </div>
                     <div class="col-md-2 text-center">
-                        <button type="submit" id="uploadFilesToDatabase" class="btn w-100 fw-bold text-white" style="background-color: #008000; border-radius: 20px; border: none;">
+                        <button type="submit" id="uploadFilesToDatabase" class="btn w-100 fw-bold text-white" style="background-color: #00802b; border-radius: 20px; border: none;">
                             Upload
                         </button>
                     </div>
@@ -80,11 +84,11 @@
         </div>
     </div>
 
-  
+
     <!-- Card แสดงข้อมูล -->
     <div class="card shadow-lg p-3 mb-4 bg-white rounded">
         <div class="card-body">
-            <!-- Row ของ Card 3 ใบ -->
+          
             <div class="row justify-content-center">
                 <div class="col-md-3">
                     <div class="card text-center shadow-lg p-3" style="background-color: #F8F9HE; border-radius: 15px; border: 1px solid #dee2e6;">
@@ -109,94 +113,375 @@
                         <div class="card-body">
                             <h5 class="card-title fw-bold" style="color: #FF0000;">Total Files Error</h5> 
                             <h3 id="totalError" style="color: #FF0000;"></h3> 
+                        </div>
+                    </div>
+                </div>
+
+
+              
+                <h4 class="fw-bold mt-4">ข้อมูลการขายทั้งหมด</h4>
+                <hr>
+                <div class="table-responsive" style="font-size : 14px;">
+                    <table class="table" >
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Book ID</th>
+                                <th>Fair ID</th>
+                                <th>Statement Code</th>
+                                <th>File Name</th>
+                                <th>Total Bill</th> 
+                                <th>Total Qty</th> 
+                                <th>Total Amount</th> 
+                                <th>Total BillTax  </th>
+                                <th>Sum Amount BillTax </th>
+                                <th>Status</th>
+                                <th>Annotation</th>
+                                <th>Files</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (Model.FairData != null && Model.FairData.Any())
+                            {
+                                var groupedData = Model.FairData
+                                .OrderBy(f => f.FILE_STATUS == "E" ? 0 : 1) 
+                                .ThenBy(f => f.BOOK_ID) 
+                                .GroupBy(f => f.BOOK_ID);
+                                int rowIndex = 1;
+
+                                foreach (var group in groupedData)
+                                {
+                                    var fairGroups = group.GroupBy(f => f.FAIR_ID);
+                                    bool firstBookRow = true;
+
+                                  
+
+                                    foreach (var fairGroup in fairGroups)
+                                    {
+                                        bool firstFairRow = true;
+                                        bool firstValidationRow = true;
+                                        bool firstFileStatus = true;
+
+                                        var totalFile = fairGroup.FirstOrDefault(f => f.FILE_NAME.Contains("TOTAL") || f.FILE_NAME.Contains("STOT"));
+                                        var orderFile = fairGroup.FirstOrDefault(f => f.FILE_NAME.Contains("ORDER") || f.FILE_NAME.Contains("SORD"));
+                                        var taxFile = fairGroup.FirstOrDefault(f => f.FILE_NAME.Contains("TAX") || f.FILE_NAME.Contains("STAX"));
+
+
+                                        var fileList = new List<FairDataDTO> { totalFile, orderFile, taxFile }.Where(f => f != null).ToList();
+                                        
+                                       
+
+                                        foreach (var item in fileList)
+                                        {
+                                            <tr>
+                                                @if (firstBookRow)
+                                                {
+                                                    <td rowspan="@fileList.Count" class="text-end">@rowIndex</td>
+                                                    <td rowspan="@fileList.Count" class="text-end">@group.Key</td> 
+                                                    firstBookRow = false;
+                                                }
+
+                                                @if (firstFairRow)
+                                                {
+                                                    <td rowspan="@fileList.Count" class="text-end">@item.FAIR_ID</td>
+                                                    <td rowspan="@fileList.Count" class="text-end">@item.FAIR_STATEMENT_CODE</td>
+                                                    firstFairRow = false;
+                                                }
+
+                                               
+
+                                                <td>@item.FILE_NAME</td>
+                                                <td class="@((item.VALIDATION_MESSAGE.Contains("Total Bill ไม่ตรงกัน")) ? "text-danger text-end" : "text-end")">
+                                                    @item.BILL_NO
+                                                </td>
+                                                <td class="@((item.VALIDATION_MESSAGE.Contains("Total Qty ไม่ตรงกัน")) ? "text-danger text-end" : "text-end")">
+                                                    @(item.TOTAL_QTY.HasValue && item.TOTAL_QTY != 0
+                                                        ? item.TOTAL_QTY.Value.ToString("N0")
+                                                        : "-")
+                                                </td>
+                                                <td class="@((item.VALIDATION_MESSAGE.Contains("Total Amount ไม่ตรงกัน")) ? "text-danger text-end" : "text-end")">
+                                                    @(item.TOTAL_AMT_INCVAT.HasValue && item.TOTAL_AMT_INCVAT != 0
+                                                        ? item.TOTAL_AMT_INCVAT.Value.ToString("N2")
+                                                        : "-")
+                                                </td>
+                                                <td class="@((item.VALIDATION_MESSAGE.Contains("Total BillTax ไม่ตรงกัน")) ? "text-danger text-end" : "text-end")">
+                                                    @(int.TryParse(item.BILL_TAX_ID, out var billTaxId) && billTaxId != 0
+                                                        ? billTaxId.ToString("N0")
+                                                        : "-")
+                                                </td>
+
+                                                <td class="@((item.VALIDATION_MESSAGE.Contains("Sum Amount BillTax ไม่ตรงกัน")) ? "text-danger text-end" : "text-end")">
+                                                    @(item.TOTAL_NETAMT_INCVAT.HasValue && item.TOTAL_NETAMT_INCVAT != 0
+                                                        ? item.TOTAL_NETAMT_INCVAT.Value.ToString("N2")
+                                                        : "-")
+                                                </td>
+
+
+
+                                                @if (firstFileStatus)
+                                                {
+                                                    <td rowspan="@fileList.Count" class="text-end">
+                                                        @if (item.FILE_STATUS == "P")
+                                                        {
+                                                            <i class="fas fa-check-circle" style="color: green;"></i>
+                                                        }
+                                                        else if (item.FILE_STATUS == "E")
+                                                        {
+                                                            <form asp-action="Delete" asp-controller="Index" method="post"
+                                                                  onsubmit=""
+                                                                  style="display:inline;">
+                                                                <input type="hidden" name="bookNo" value="@group.Key" />
+                                                                <button type="button" class="btn btn-link" style="padding:0; border:none;" data-bs-toggle="modal" data-bs-target="#confirmDeleteModal" data-bookno="@group.Key">
+                                                                    <i class="fas fa-trash-alt" style="color:red; font-size:15px;"></i>
+                                                                </button>
+                                                            </form>
+
+                                                        }
+                                                    </td>
+                                                    firstFileStatus = false;
+                                                  
+                                                }
+
+                                                @if (firstValidationRow)
+                                                {
+                                                    <td rowspan="@fileList.Count">
+                                                        @if (!string.IsNullOrEmpty(item.VALIDATION_MESSAGE))
+                                                        {
+                                                            @Html.Raw(item.VALIDATION_MESSAGE)
+                                                        }
+                                                        else
+                                                        {
+                                                            <span class="text-success">✅ ข้อมูลถูกต้อง</span>
+                                                        }
+                                                    </td>
+                                                    firstValidationRow = false;
+                                                }
+
+                                                <td>
+                                                    <button type="button" class="btn btn-light btn-sm open-modal"
+                                                            data-fileid="@item.FILE_ID"
+                                                            data-filename="@item.FILE_NAME">
+                                                        🔍
+                                                    </button>
+                                                </td>
+
+                                                <!-- Modal -->
+                                                <div class="modal fade" id="fileDetailModal" tabindex="-1" aria-labelledby="fileDetailModalLabel" aria-hidden="true">
+                                                    <div class="modal-dialog modal-xl">
+                                                        <div class="modal-content">
+                                                            <div class="modal-header">
+                                                                <h5 class="modal-title" id="modalTitle"></h5>
+                                                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                                            </div>
+                                                            <div class="modal-body">
+                                                                <div id="fileDetailContent">Loading...</div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+
+
+
+                                            </tr>
+                                        }
+                                    }
+
+                                    rowIndex++;
+                                }
+                            }
+                            else
+                            {
+                                <tr><td colspan="10" class="text-center">🚨 No data found!</td></tr>
+                            }
+
+                        </tbody>
+                        
+                        
+                         </table>
+
+
+                    @if (Model.FairData != null && Model.FairData.Any() && !Model.FairData.Any(f => f.FILE_STATUS == "E"))
+                    {
+                        <div class="row justify-content-end">
+                            <div class="col-md-2">
+                                <button type="button" class="btn w-50 fw-bold text-white" data-bs-toggle="modal" data-bs-target="#saveModal" style="background-color: #00802b;">
+                                    Save
+                                </button>
+                            </div>
+                        </div>
+                    }
+
+
+            </div>
+        </div>
+
+
+
+
+            <div class="modal fade" id="warningModal" tabindex="-1" aria-labelledby="warningModalLabel" aria-hidden="true">
+                <div class="modal-dialog modal-dialog-centered">
+                    <div class="modal-content">
+                        <div class="modal-header bg-warning text-black">
+                            <h5 class="modal-title" id="warningModalLabel">แจ้งเตือน</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                        </div>
+                        <div class="modal-body">
+                            <p id="modalMessage"></p>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                            <button type="button" class="btn btn-success" id="openUploadModal" style="display: none;">Upload</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+         
+            <div class="modal fade" id="uploadModal" tabindex="-1" aria-labelledby="uploadModalLabel" aria-hidden="true">
+                <div class="modal-dialog modal-dialog-centered">
+                    <div class="modal-content">
+                        <div class="modal-header bg-warning text-black">
+                            <h5 class="modal-title" id="uploadModalLabel">ยืนยันการอัปโหลด</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                        </div>
+                        <div class="modal-body">
+                            <p id="ModalUpload"></p> 
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">ยกเลิก</button>
+                            <button type="submit" class="btn" id="confirmUpload" style="background-color: #00802b;">ยืนยัน</button>
+                        </div>
                     </div>
                 </div>
             </div>
 
 
-            <!-- ตารางข้อมูล -->
-            <h4 class="fw-bold mt-4">ข้อมูลการขายทั้งหมด</h4>
-            <hr>
-            <div class="table-responsive">
-                <table class="table">
-                    <thead>
-                        <tr>
-                            <th>#</th>
-                            <th>Book ID</th>
-                            <th>Fair ID</th>
-                            <th>File Name</th>
-                            <th>Status</th>
-                            @* <th>Annotation</th> *@
-                            
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @if (Model.FairData != null && Model.FairData.Any())
-                        {
-                            var groupedData = Model.FairData.GroupBy(f => f.BOOK_ID);
-                            int rowIndex = 1;
 
-                            foreach (var group in groupedData)
-                            {
-                                var fairGroups = group.GroupBy(f => f.FAIR_ID); 
-                                bool firstRow = true;
+      
 
-                                foreach (var fairGroup in fairGroups)
-                                {
-                                    bool firstFairRow = true;
-
-                                    foreach (var item in fairGroup)
-                                    {
-                                        <tr>
-                                            @if (firstRow)
-                                            {
-                                                <td rowspan="@group.Count()">@rowIndex</td> 
-                                                <td rowspan="@group.Count()">@group.Key</td> 
-                                                firstRow = false;
-                                            }
-
-                                            @if (firstFairRow)
-                                            {
-                                                <td rowspan="@fairGroup.Count()">@item.FAIR_ID</td> 
-                                                firstFairRow = false;
-                                            }
-
-                                            <td>@item.FILE_NAME</td>
-                                            <td>
-                                                @if (item.FILE_STATUS == "P")
-                                                {
-                                                        <i class="fas fa-check-circle " style="color: green;"></i>
-                                                    }
-                                                else if (item.FILE_STATUS == "E")
-                                                {
-                                                        <i class="fas fa-times-circle text-red-500" style="color: red;"></i>
-                                                    }
-                                            </td>
-                                                @* <td> *@
-                                                   
-                                                @* </td> *@
-                                        </tr>
-                                    }
-                                }
-
-                                rowIndex++;
-                            }
-                        }
-                        else
-                        {
-                            <tr><td colspan="5">🚨 No data found!</td></tr>
-                        }
-                    </tbody>
-
-
-
-                </table>
+    </div>
+    <div class="modal fade" id="saveModal" tabindex="-1" aria-labelledby="saveModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="saveModalLabel">ยืนยันการบันทึก</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="saveForm" asp-action="Save" asp-controller="Index" method="post">
+                       
+                        <input type="hidden" name="SomeData" value="yourValue" />
+                        <p>คุณต้องการจะบันทึกไฟล์ใช่ไหม?</p>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">ยกเลิก</button>
+                    <button type="submit" form="saveForm" class="btn fw-bold text-white " style="background-color: #00802b;">บันทึก</button>
+                </div>
             </div>
         </div>
     </div>
-</div>
+    <div class="modal fade" id="confirmDeleteModal" tabindex="-1" aria-labelledby="confirmDeleteModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="confirmDeleteModalLabel">ยืนยันการลบไฟล์</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    คุณต้องการลบไฟล์ทั้งหมดสำหรับ BOOK_NO นี้ใช่หรือไม่?
+                </div>
+                <div class="modal-footer">
+                    <form id="deleteForm" asp-action="Delete" asp-controller="Index" method="post">
+                        <input type="hidden" name="bookNo" id="bookNoInput" />
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">ยกเลิก</button>
+                        <button type="submit" class="btn btn-danger">ลบ</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
 
 
 <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 <script src="~/js/select2.min.js"></script>
 <script src="~/js/Function.js"></script>
+@* <script src="~/js/Index.js"></script> *@
+
+    <script>
+
+                document.addEventListener("DOMContentLoaded", function () {
+              
+                var warningMessage = "@Html.Raw(ViewBag.WarningMessage)";
+                var showUploadButton = @((ViewBag.ShowUploadButton != null && (bool)ViewBag.ShowUploadButton) ? "true" : "false");
+
+                let openUploadModalButton = document.getElementById("openUploadModal");
+                let confirmUploadButton = document.getElementById("confirmUpload");
+
+            
+                if (warningMessage.trim() !== "") {
+                    document.getElementById("modalMessage").innerText = warningMessage;
+
+                    if (showUploadButton === "true" && openUploadModalButton) {
+                        openUploadModalButton.style.display = "block"; 
+                    }
+
+                    var warningModal = new bootstrap.Modal(document.getElementById("warningModal"));
+                    warningModal.show();
+                }
+
+              
+                if (openUploadModalButton) {
+                    openUploadModalButton.addEventListener("click", function () {
+                        var uploadModal = new bootstrap.Modal(document.getElementById("uploadModal"));
+                        uploadModal.show();
+                    });
+                }
+
+                if (confirmUploadButton) {
+                    confirmUploadButton.addEventListener("click", function () {
+                        document.getElementById("uploadFilesToDatabase").click();
+                    });
+                }
+            });
+    </script>
+
+
+    <script>
+        $(document).ready(function () {
+            $(".open-modal").click(function () {
+                var fileId = $(this).data("fileid");
+              
+
+               
+                $("#modalTitle");
+
+                
+                $("#fileDetailModal").modal("show");
+
+             
+                $.ajax({
+                    url: "/Index/GetFileDetail",
+                    type: "GET",
+                    data: { fileId: fileId },
+                    success: function (response) {
+                        $("#fileDetailContent").html(response);
+                    },
+                    error: function () {
+                        $("#fileDetailContent").html("<p class='text-danger'>Error loading data.</p>");
+                    }
+                });
+            });
+        });
+    </script>
+
+    <script>
+        var confirmDeleteModal = document.getElementById('confirmDeleteModal');
+        confirmDeleteModal.addEventListener('show.bs.modal', function (event) {
+            var button = event.relatedTarget;
+            var bookNo = button.getAttribute('data-bookno');
+            var bookNoInput = document.getElementById('bookNoInput');
+            bookNoInput.value = bookNo;
+        });
+    </script>
+   

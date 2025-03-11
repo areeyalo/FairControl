@@ -34,14 +34,14 @@ input[type="date"] {
         margin-top: 2px !important;
     }
 
-    /* ปรับลูกศร dropdown ให้ตรงกับ input */
+  
     .select2-container .select2-selection--single .select2-selection__arrow {
         height: 38px !important;
         top: 50% !important;
         transform: translateY(-50%);
     }
 
-/* ปรับให้ input file มีขนาดเท่ากับ Select2 และ input[type="date"] */
+
 .custom-file-container {
     height: 38px !important;
     display: flex;
@@ -51,5 +51,11 @@ input[type="date"] {
 #fileInput {
     height: 38px !important;
     padding: 5px !important;
+}
+.table-wrapper {
+    max-height: 700px;
+/*    max-width: 2000px;*/
+    overflow-y: auto;
+    display: block;
 }
 

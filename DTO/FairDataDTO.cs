@@ -1,4 +1,6 @@
-﻿namespace FairControlManagement.DTO
+﻿using FairControlManagement.Models;
+
+namespace FairControlManagement.DTO
 {
     public class FairDataDTO
     {
@@ -8,10 +10,31 @@
         public string FILE_NAME { get; set; }
         public string FILE_STATUS { get; set; }
         public DateTime? CREATED_ON { get; set; }
+        public DateTime? BILL_DATE { get; set; }
+        public string? BILL_STATUS { get; set; }
         public string CREATED_BY { get; set; }
         public string FILE_PATH { get; set; }
-        public string FAIR_DESC { get; set; } // คำอธิบายจากแฟร์
-        public string BOOK_ID { get; set; } // เพิ่มฟิลด์ใหม่แบบชั่วคราว
-
+        public string FAIR_DESC { get; set; } 
+        public string BOOK_ID { get; set; }
+        public string BOOK_NO { get; set; }
+        public string FAIR_HEAD_TYPE { get; set; }
+        public string FAIR_STATEMENT_CODE { get; set; }
+        public string BILL_NO { get; set; }
+        public int? TOTAL_QTY { get; set; }
+        public decimal? CUST_PAY_AMT { get; set; }
+        public string? CASHSHIRE_NAME { get; set; }
+        public string? PAYMENT_TYPE { get; set; }
+        public string? FLAG_DEL { get; set; }
+        public int? CREDITCARD_NO { get; set; }
+        //public string? COMPANY { get; set; }
+        public string? EMP_ID { get; set; }
+        public decimal? TOTAL_AMT_INCVAT { get; set; }
+        public string? BILL_TAX_ID { get; set; }
+        public decimal? TOTAL_NETAMT_INCVAT { get; set; }
+        public string VALIDATION_MESSAGE { get; set; }
+        public List<ImportTempTotalFile> ImportTempTotalFile { get; set; }
+        public List<ImportTempOrderFile> ImportTempOrderFile { get; set; }
+        public List<ImportTempTaxFile> ImportTempTaxFile { get; set; }
+        //public List<Company> Companies { get; set; }
     }
 }
