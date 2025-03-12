@@ -10,6 +10,8 @@
 <link rel="stylesheet" href="~/css/custom.css" />
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css">
+
 
 
 <div class="container-fluid mt-4">
@@ -125,6 +127,7 @@
                     <table class="table" >
                         <thead>
                             <tr>
+                              
                                 <th>#</th>
                                 <th>Book ID</th>
                                 <th>Fair ID</th>
@@ -132,12 +135,13 @@
                                 <th>File Name</th>
                                 <th>Total Bill</th> 
                                 <th>Total Qty</th> 
-                                <th>Total Amount</th> 
+                                <th>Total SumAmount</th> 
                                 <th>Total BillTax  </th>
                                 <th>Sum Amount BillTax </th>
                                 <th>Status</th>
                                 <th>Annotation</th>
                                 <th>Files</th>
+                                @* <th>Select All</th> *@
                             </tr>
                         </thead>
                         <tbody>
@@ -199,16 +203,18 @@
                                                         ? item.TOTAL_QTY.Value.ToString("N0")
                                                         : "-")
                                                 </td>
-                                                <td class="@((item.VALIDATION_MESSAGE.Contains("Total Amount ไม่ตรงกัน")) ? "text-danger text-end" : "text-end")">
+                                                <td class="@((item.VALIDATION_MESSAGE.Contains("Total SumAmount ไม่ตรงกัน")) ? "text-danger text-end" : "text-end")">
                                                     @(item.TOTAL_AMT_INCVAT.HasValue && item.TOTAL_AMT_INCVAT != 0
                                                         ? item.TOTAL_AMT_INCVAT.Value.ToString("N2")
                                                         : "-")
                                                 </td>
+                                               
                                                 <td class="@((item.VALIDATION_MESSAGE.Contains("Total BillTax ไม่ตรงกัน")) ? "text-danger text-end" : "text-end")">
                                                     @(int.TryParse(item.BILL_TAX_ID, out var billTaxId) && billTaxId != 0
                                                         ? billTaxId.ToString("N0")
                                                         : "-")
                                                 </td>
+
 
                                                 <td class="@((item.VALIDATION_MESSAGE.Contains("Sum Amount BillTax ไม่ตรงกัน")) ? "text-danger text-end" : "text-end")">
                                                     @(item.TOTAL_NETAMT_INCVAT.HasValue && item.TOTAL_NETAMT_INCVAT != 0
@@ -265,7 +271,7 @@
                                                     </button>
                                                 </td>
 
-                                                <!-- Modal -->
+                                              
                                                 <div class="modal fade" id="fileDetailModal" tabindex="-1" aria-labelledby="fileDetailModalLabel" aria-hidden="true">
                                                     <div class="modal-dialog modal-xl">
                                                         <div class="modal-content">
@@ -280,8 +286,7 @@
                                                     </div>
                                                 </div>
 
-
-
+                                               
                                             </tr>
                                         }
                                     }
@@ -291,7 +296,7 @@
                             }
                             else
                             {
-                                <tr><td colspan="10" class="text-center">🚨 No data found!</td></tr>
+                                <tr><td colspan="20" class="text-center">🚨 No data found!</td></tr>
                             }
 
                         </tbody>
@@ -341,15 +346,15 @@
                 <div class="modal-dialog modal-dialog-centered">
                     <div class="modal-content">
                         <div class="modal-header bg-warning text-black">
-                            <h5 class="modal-title" id="uploadModalLabel">ยืนยันการอัปโหลด</h5>
+                            <h5 class="modal-title" id="uploadModalLabel">แจ้งเตือน</h5>
                             <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                         </div>
                         <div class="modal-body">
                             <p id="ModalUpload"></p> 
                         </div>
                         <div class="modal-footer">
-                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">ยกเลิก</button>
-                            <button type="submit" class="btn" id="confirmUpload" style="background-color: #00802b;">ยืนยัน</button>
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                            <button type="submit" class="btn" id="confirmUpload" style="background-color: #00802b; color: white;">Upload</button>
                         </div>
                     </div>
                 </div>
@@ -375,8 +380,8 @@
                     </form>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">ยกเลิก</button>
-                    <button type="submit" form="saveForm" class="btn fw-bold text-white " style="background-color: #00802b;">บันทึก</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" form="saveForm" class="btn fw-bold text-white " style="background-color: #00802b;">Save</button>
                 </div>
             </div>
         </div>
@@ -394,13 +399,55 @@
                 <div class="modal-footer">
                     <form id="deleteForm" asp-action="Delete" asp-controller="Index" method="post">
                         <input type="hidden" name="bookNo" id="bookNoInput" />
-                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">ยกเลิก</button>
-                        <button type="submit" class="btn btn-danger">ลบ</button>
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-danger">Delete</button>
                     </form>
                 </div>
             </div>
         </div>
     </div>
+        <div class="modal fade" id="deleteSuccessModal" tabindex="-1" aria-labelledby="deleteSuccessLabel" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered modal-s">
+                <div class="modal-content">
+                    <div class="modal-header ">
+                        <h5 class="modal-body" ></h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body text-center">
+                        <h5 class="modal-body" id="deleteSuccessLabel">ลบไฟล์สำเร็จ</h5>
+                        <div class="mb-3">
+                            <i class="bi bi-check-circle-fill text-success" style="font-size: 5rem;"></i>
+                        </div>
+                        <p>@ViewBag.WarningMessage</p>
+                    </div>
+                    <div class="modal-footer justify-content-end">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" onclick="location.reload();">Close</button>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+        <div class="modal fade" id="saveSuccessModal" tabindex="-1" aria-labelledby="saveSuccessLabel" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered modal-m">
+                <div class="modal-content">
+                    <div class="modal-header ">
+                        <h5 class="modal-body"></h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body text-center">
+                        <h5 class="modal-body" id="saveSuccessLabel">บันทึกไฟล์สำเร็จ</h5>
+                        <div class="mb-3">
+                            <i class="bi bi-check-circle-fill text-success" style="font-size: 5rem;"></i>
+                        </div>
+                        <p>@ViewBag.WarningMessage</p>
+                    </div>
+                    <div class="modal-footer justify-content-end">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" onclick="">Close</button>
+                    </div>
+
+                </div>
+            </div>
+        </div>
 
 
 <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
@@ -410,27 +457,24 @@
 
     <script>
 
-                document.addEventListener("DOMContentLoaded", function () {
-              
+           document.addEventListener("DOMContentLoaded", function () {
                 var warningMessage = "@Html.Raw(ViewBag.WarningMessage)";
                 var showUploadButton = @((ViewBag.ShowUploadButton != null && (bool)ViewBag.ShowUploadButton) ? "true" : "false");
 
                 let openUploadModalButton = document.getElementById("openUploadModal");
                 let confirmUploadButton = document.getElementById("confirmUpload");
 
-            
                 if (warningMessage.trim() !== "") {
                     document.getElementById("modalMessage").innerText = warningMessage;
 
                     if (showUploadButton === "true" && openUploadModalButton) {
-                        openUploadModalButton.style.display = "block"; 
+                        openUploadModalButton.style.display = "block";
                     }
 
                     var warningModal = new bootstrap.Modal(document.getElementById("warningModal"));
                     warningModal.show();
                 }
 
-              
                 if (openUploadModalButton) {
                     openUploadModalButton.addEventListener("click", function () {
                         var uploadModal = new bootstrap.Modal(document.getElementById("uploadModal"));
@@ -443,45 +487,60 @@
                         document.getElementById("uploadFilesToDatabase").click();
                     });
                 }
-            });
-    </script>
-
-
-    <script>
-        $(document).ready(function () {
-            $(".open-modal").click(function () {
-                var fileId = $(this).data("fileid");
-              
 
                
-                $("#modalTitle");
 
-                
-                $("#fileDetailModal").modal("show");
+                $(document).ready(function () {
+                    $(".open-modal").click(function () {
+                        var fileId = $(this).data("fileid");
+                        $("#modalTitle");
+                        $("#fileDetailModal").modal("show");
 
-             
-                $.ajax({
-                    url: "/Index/GetFileDetail",
-                    type: "GET",
-                    data: { fileId: fileId },
-                    success: function (response) {
-                        $("#fileDetailContent").html(response);
-                    },
-                    error: function () {
-                        $("#fileDetailContent").html("<p class='text-danger'>Error loading data.</p>");
-                    }
+                        $.ajax({
+                            url: "/Index/GetFileDetail",
+                            type: "GET",
+                            data: { fileId: fileId },
+                            success: function (response) {
+                                $("#fileDetailContent").html(response);
+                            },
+                            error: function () {
+                                $("#fileDetailContent").html("<p class='text-danger'>Error loading data.</p>");
+                            }
+                        });
+                    });
                 });
-            });
-        });
-    </script>
 
-    <script>
-        var confirmDeleteModal = document.getElementById('confirmDeleteModal');
-        confirmDeleteModal.addEventListener('show.bs.modal', function (event) {
-            var button = event.relatedTarget;
-            var bookNo = button.getAttribute('data-bookno');
-            var bookNoInput = document.getElementById('bookNoInput');
-            bookNoInput.value = bookNo;
-        });
+                var confirmDeleteModal = document.getElementById('confirmDeleteModal');
+                if (confirmDeleteModal) {
+                    confirmDeleteModal.addEventListener('show.bs.modal', function (event) {
+                        var button = event.relatedTarget;
+                        var bookNo = button.getAttribute('data-bookno');
+                        var bookNoInput = document.getElementById('bookNoInput');
+                        bookNoInput.value = bookNo;
+                    });
+                }
+            });
+
     </script>
-   
+        @if (!string.IsNullOrEmpty(ViewBag.DeleteSuccess))
+        {
+            <script>
+                document.addEventListener("DOMContentLoaded", function () {
+                    var deleteSuccessModal = new bootstrap.Modal(document.getElementById("deleteSuccessModal"));
+                    deleteSuccessModal.show();
+                });
+            </script>
+        }
+
+        <script>
+        </script>
+        @if (!string.IsNullOrEmpty(ViewBag.SaveSuccess))
+        {
+            <script>
+                document.addEventListener("DOMContentLoaded", function () {
+                    var saveSuccessModal = new bootstrap.Modal(document.getElementById("saveSuccessModal"));
+                    saveSuccessModal.show();
+                });
+            </script>
+        }
+       

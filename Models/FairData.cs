@@ -48,6 +48,14 @@ public class ImportFile
     public string FILE_STATUS { get; set; }
     public DateTime? CREATED_ON { get; set; }
     public string CREATED_BY { get; set; }
+    public int? TOTAL_BILL { get; set; }
+    public int? TOTAL_QTY { get; set; }
+
+    public decimal? TOTAL_AMOUNT { get; set; }
+
+    public int? TOTAL_BILLTAX { get; set; }
+
+    public decimal? SUM_AMT_BILLTAX { get; set; }
     public int? NUM_SHEET { get; set; }
     public string? SHEET_LIST { get; set; }
     public string FILE_PATH { get; set; }
@@ -161,7 +169,17 @@ public class UploadsFile
     public string? SHEET_LIST { get; set; }
     public string FILE_PATH { get; set; }
 
+    public int? TOTAL_BILL { get; set; }
+    public int? TOTAL_QTY { get; set; }
+
+    public decimal? TOTAL_AMOUNT { get; set; }
+
+    public int? TOTAL_BILLTAX { get; set; }
+
+    public decimal? SUM_AMT_BILLTAX { get; set; }
+
     public string? FAIR_STATEMENT_CODE { get; set; }
+    public string? FAIR_HEAD_TYPE { get; set; }
     public string FLAG_DEL { get; set; }
 
     public int? FAIR_ID { get; set; }
@@ -200,7 +218,10 @@ public class ImportTotalFile
 
     public string? FLAG_DEL { get; set; }
 
+    public int FILE_ID { get; set; }
 
+    [ForeignKey("FILE_ID")]
+    public UploadsFile? UploadsFile { get; set; }
 }
 
 [Table("FCM_ORDER_DETAIL")]
@@ -223,6 +244,11 @@ public class ImportOrderFile
     public string? DOCUMENT { get; set; }
     public string? BILL_STATUS { get; set; }
     public string? FLAG_DEL { get; set; }
+
+    public int FILE_ID { get; set; }
+
+    [ForeignKey("FILE_ID")]
+    public UploadsFile? UploadsFile { get; set; }
 }
 
 
@@ -248,6 +274,11 @@ public class ImportTaxFile
     public string? CUST_ADDR { get; set; }
     public string? CUST_POST { get; set; }
     public string? FLAG_DEL { get; set; }
+
+    public int FILE_ID { get; set; }
+
+    [ForeignKey("FILE_ID")]
+    public UploadsFile? UploadsFile { get; set; }
 
 }
 

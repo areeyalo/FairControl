@@ -4,6 +4,7 @@ using System.Linq;
 using System.Reflection;
 using System.Text;
 using System.Text.RegularExpressions;
+using System.Xml.Linq;
 using FairControlManagement.DTO;
 using FairControlManagement.Models;
 using Microsoft.AspNetCore.Components.Forms;
@@ -253,7 +254,7 @@ namespace FairControlManagement.Controllers
 
                         if (isExistingFile)
                         {
-                            // เก็บไฟล์ที่ซ้ำ
+                           
                             if (!duplicateBookFiles.ContainsKey(bookId))
                             {
                                 duplicateBookFiles[bookId] = new List<string>();
@@ -276,7 +277,7 @@ namespace FairControlManagement.Controllers
                     if (duplicateBookFiles.Any())
                     {
                         var warningMessages = duplicateBookFiles
-                            //.Select(kvp => $"BOOKID {kvp.Key} มีไฟล์ซ้ำในระบบ: {string.Join(", ", kvp.Value.Select(f => f.Replace(kvp.Key, "").Trim('.')))}")
+                           
                             .Select(kvp => $"BOOKID {kvp.Key} ไม่สามารถอัปโหลดซ้ำได้ เนื่องจากมีข้อมูลในระบบแล้ว ")
                             .ToList();
 
@@ -364,7 +365,7 @@ namespace FairControlManagement.Controllers
                           {
                               var match = System.Text.RegularExpressions.Regex.Match(file.FileName, pattern);
                               string bookId = match.Success ? match.Groups[2].Value : null;
-                              return bookId; // Sort by BOOK_NO
+                              return bookId; 
                           })
                           .ThenBy(file =>
                           {
@@ -383,10 +384,11 @@ namespace FairControlManagement.Controllers
                               return 3;
                           });
 
-                     
+                        
                         foreach (var file in sortedFiles)
                         {
                             string filePath = Path.Combine(uploadsPath, file.FileName);
+
                             using (var stream = new FileStream(filePath, FileMode.Create))
                             {
                                 file.CopyTo(stream);
@@ -395,13 +397,30 @@ namespace FairControlManagement.Controllers
                             var match = System.Text.RegularExpressions.Regex.Match(file.FileName, pattern);
                             string bookId = match.Success ? match.Groups[2].Value : null;
 
+                            int numSheet = 1; 
+
+                            if (Path.GetExtension(file.FileName).ToLower() == ".fo")
+                            {
+                                try
+                                {
+                                    XDocument xmlDoc = XDocument.Load(filePath);
+                                    numSheet = xmlDoc.Descendants("{http://www.w3.org/1999/XSL/Format}page-sequence").Count();
+                                }
+                                catch (Exception ex)
+                                {
+                                    numSheet = 1; 
+                                }
+                            }
+
                             importedFiles.Add(new ImportFile
                             {
                                 FILE_NAME = file.FileName,
                                 CREATED_BY = "96127",
                                 FILE_STATUS = "U",
+                                CREATED_ON = DateTime.Now, 
                                 FILE_PATH = $"/uploads/{subFolder}/" + file.FileName,
                                 FAIR_ID = data.SelectFairId,
+                                NUM_SHEET = numSheet,
                                 FAIR_STATEMENT_CODE = fairStateMentCode,
                                 FLAG_DEL = "0",
                                 BOOK_NO = bookId,
@@ -460,8 +479,7 @@ namespace FairControlManagement.Controllers
                                         try
                                         {
                                             var fields = line.Split(',');
-                                            Console.WriteLine($"Field 0: {fields[0]}"); // เช็คค่าแต่ละคอลัมน์
-
+                                            Console.WriteLine($"Field 0: {fields[0]}"); 
                                             if (fields.Length < 14) continue; 
                                             int fileId = fileDictionary.ContainsKey(fileName) ? fileDictionary[fileName] : 0;
 
@@ -705,6 +723,7 @@ namespace FairControlManagement.Controllers
         {
             string pattern = @"\d+";
 
+
             var tempTotalList = _context.ImportTempTotalFile
             .Where(t => t.FLAG_DEL == "0") 
             .ToList();
@@ -776,9 +795,10 @@ namespace FairControlManagement.Controllers
                             decimal totalAmount = bookTotalList.Sum(t => t.TOTAL_AMT_INCVAT ?? 0);
                             decimal orderAmount = bookOrderList.Sum(o => o.AMOUNT_INVAT ?? 0);
                             decimal taxAmount = bookTaxList.Sum(t => t.TOTAL_NETAMT_INCVAT ?? 0);
+
                             if (totalAmount != orderAmount)
                             {
-                                validationMessage += "❌ Total Amount ไม่ตรงกัน <br/>";
+                                validationMessage += "❌ Total SumAmount ไม่ตรงกัน <br/>";
                             }
                         }
                         if (bookTotalList.Any() && bookTaxList.Any())
@@ -796,7 +816,7 @@ namespace FairControlManagement.Controllers
 
                             if (sumQtyTotalBill != sumQtyTaxBill)
                             {
-                                validationMessage += "❌ SumQty Bill ไม่ตรงกัน <br/>";
+                                validationMessage += "❌ TotalQty Bill ไม่ตรงกัน <br/>";
                             }
                         }
                         if (bookTotalList.Any() && bookTaxList.Any())
@@ -898,6 +918,19 @@ namespace FairControlManagement.Controllers
                     return fileList;
                 })
                 .ToList();
+            foreach (var file in fairDataTable)
+            {
+                var importFile = _context.ImportFiles.FirstOrDefault(f => f.FILE_ID == file.FILE_ID);
+                if (importFile != null)
+                {
+                    importFile.TOTAL_BILL = file.BILL_NO == "-" ? (int?)null : int.Parse(file.BILL_NO);
+                    importFile.TOTAL_QTY = file.TOTAL_QTY;
+                    importFile.TOTAL_AMOUNT = file.TOTAL_AMT_INCVAT;
+                    importFile.TOTAL_BILLTAX = file.BILL_TAX_ID == "-" ? (int?)null : int.Parse(file.BILL_TAX_ID);
+                    importFile.SUM_AMT_BILLTAX = file.TOTAL_NETAMT_INCVAT;
+                }
+            }
+            _context.SaveChanges();
 
             return fairDataTable;
         }
@@ -913,7 +946,7 @@ namespace FairControlManagement.Controllers
                     return NotFound("File not found.");
                 }
 
-                // ดึงข้อมูลเฉพาะไฟล์ที่เลือก
+               
                 var model = new UploadFairData();
 
                 if (file.FILE_NAME.StartsWith("TOTAL") || file.FILE_NAME.StartsWith("STOT"))
@@ -962,27 +995,29 @@ namespace FairControlManagement.Controllers
 
                 if (files.Any())
                 {
-                    files.ForEach(f => f.FLAG_DEL = "1");
-                    _context.SaveChanges(); 
+                    _context.ImportFiles.RemoveRange(files);
+                    _context.SaveChanges();
 
-               
-                    _context.ImportTempTotalFile
-                        .Where(f => f.BOOK_NO == bookno && f.FLAG_DEL != "1")
-                        .ToList()
-                        .ForEach(f => f.FLAG_DEL = "1");
 
-                    _context.ImportTempOrderFile
-                        .Where(f => f.BOOK_NO == bookno && f.FLAG_DEL != "1")
-                        .ToList()
-                        .ForEach(f => f.FLAG_DEL = "1");
+                    var tempTotalFiles = _context.ImportTempTotalFile
+                                         .Where(f => f.BOOK_NO == bookno && f.FLAG_DEL != "1")
+                                         .ToList();
+                    _context.ImportTempTotalFile.RemoveRange(tempTotalFiles);
 
-                    _context.ImportTempTaxFile
-                        .Where(f => f.BOOK_NO == bookno && f.FLAG_DEL != "1")
-                        .ToList()
-                        .ForEach(f => f.FLAG_DEL = "1");
+                    var tempOrderFiles = _context.ImportTempOrderFile
+                                                .Where(f => f.BOOK_NO == bookno && f.FLAG_DEL != "1")
+                                                .ToList();
+                    _context.ImportTempOrderFile.RemoveRange(tempOrderFiles);
 
-                    _context.SaveChanges(); 
-                    TempData["SuccessMessage"] = "ลบไฟล์สำเร็จ!";
+                    var tempTaxFiles = _context.ImportTempTaxFile
+                                              .Where(f => f.BOOK_NO == bookno && f.FLAG_DEL != "1")
+                                              .ToList();
+                    _context.ImportTempTaxFile.RemoveRange(tempTaxFiles);
+
+
+                    _context.SaveChanges();
+                    ViewBag.DeleteSuccess = "ลบไฟล์สำเร็จ!";
+                    ViewBag.ShowUploadButton = true;
 
                     string[] subFolders = { "TWC", "SRP" };
 
@@ -1063,15 +1098,26 @@ namespace FairControlManagement.Controllers
                         return RedirectToAction("Import");
                     }
 
+                    
+                  
                     var filesToSaveTemp = tempFiles.Select(temp => new UploadsFile
                     {
                         FILE_ID = temp.FILE_ID,
                         FILE_NAME = temp.FILE_NAME,
                         CREATED_BY = temp.CREATED_BY,
+                        NUM_SHEET = temp.NUM_SHEET,
                         FILE_STATUS = temp.FILE_STATUS,
+                        CREATED_ON = temp.CREATED_ON,
                         FILE_PATH = temp.FILE_NAME,
                         FAIR_ID = temp.FAIR_ID,
+                        TOTAL_BILL = temp.TOTAL_BILL,
+                        TOTAL_QTY = temp.TOTAL_QTY,
+                        TOTAL_AMOUNT = temp.TOTAL_AMOUNT,
+                        TOTAL_BILLTAX = temp.TOTAL_BILLTAX,
+                        SUM_AMT_BILLTAX = temp.SUM_AMT_BILLTAX,
                         FLAG_DEL = temp.FLAG_DEL,
+                        FAIR_STATEMENT_CODE = temp.FAIR_STATEMENT_CODE,
+                        FAIR_HEAD_TYPE = temp.FAIR_HEAD_TYPE
                     }).ToList();
 
                     
@@ -1095,7 +1141,9 @@ namespace FairControlManagement.Controllers
                         EMP_ID = tempTotal.EMP_ID,
                         BILL_TAX_ID = tempTotal.BILL_TAX_ID,
                         BILL_STATUS = tempTotal.BILL_STATUS,
-                        FLAG_DEL = tempTotal.FLAG_DEL
+                        FLAG_DEL = tempTotal.FLAG_DEL,
+                        FILE_ID = tempTotal.FILE_ID
+
 
                     }).ToList();
 
@@ -1119,7 +1167,8 @@ namespace FairControlManagement.Controllers
                         EMP_ID = tempOrder.EMP_ID,
                         DOCUMENT = tempOrder.DOCUMENT,
                         BILL_STATUS = tempOrder.BILL_STATUS,
-                        FLAG_DEL = tempOrder.FLAG_DEL
+                        FLAG_DEL = tempOrder.FLAG_DEL,
+                        FILE_ID = tempOrder.FILE_ID
                     }).ToList();
 
                     _context.ImportOrderFile.AddRange(orderFilesToSave);
@@ -1142,7 +1191,8 @@ namespace FairControlManagement.Controllers
                         CUST_NAME = tempTax.CUST_NAME,
                         CUST_ADDR = tempTax.CUST_ADDR,
                         CUST_POST = tempTax.CUST_POST,
-                        FLAG_DEL = tempTax.FLAG_DEL
+                        FLAG_DEL = tempTax.FLAG_DEL,
+                        FILE_ID = tempTax.FILE_ID
                     }).ToList();
 
                     _context.ImportTaxFile.AddRange(taxFilesToSave);
@@ -1186,12 +1236,14 @@ namespace FairControlManagement.Controllers
                         }
                     }
 
-                    TempData["Message"] = "Files have been successfully saved.";
+                    ViewBag.SaveSuccess = "บันทึกไฟล์สำเร็จ!";
+                    ViewBag.ShowUploadButton = true;
+
                 }
                 catch (Exception ex)
                 {
-                    transaction.Rollback(); 
-                    TempData["Error"] = "An error occurred while saving files: " + ex.Message;
+                    transaction.Rollback();
+                    ViewBag.SaveSuccess = "บันทึกไฟล์ไม่สำเร็จ!";
                 }
             }
 

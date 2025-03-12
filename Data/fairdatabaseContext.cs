@@ -82,6 +82,17 @@ public partial class fairdatabaseContext : DbContext
             entity.Property(e => e.CREATED_BY)
                 .HasMaxLength(10);
 
+            entity.Property(e => e.TOTAL_BILL)
+                .HasColumnType("int");
+            entity.Property(e => e.TOTAL_QTY)
+                .HasColumnType("int");
+
+            entity.Property(e => e.TOTAL_AMOUNT).HasColumnType("decimal(9,2)");
+
+            entity.Property(e => e.TOTAL_BILLTAX)
+              .HasColumnType("int");
+
+            entity.Property(e => e.SUM_AMT_BILLTAX).HasColumnType("decimal(9,2)");
 
             entity.Property(e => e.FILE_PATH)
              .HasColumnType("nvarchar(MAX)");
@@ -180,10 +191,7 @@ public partial class fairdatabaseContext : DbContext
             entity.Property(e => e.FLAG_DEL)
       .HasColumnType("nvarchar(1)")
       .HasDefaultValue("0");
-            //     entity.HasOne(e => e.ImportFiles)
-            //.WithMany()
-            //.HasForeignKey(e => e.FILE_ID)
-            //.HasConstraintName("FK_FCM_TEMP_FILES_FAIR");
+           
 
         });
         modelBuilder.Entity<UploadsFile>(entity =>
@@ -196,7 +204,19 @@ public partial class fairdatabaseContext : DbContext
                 .HasMaxLength(500);
 
             entity.Property(e => e.FAIR_ID)
-    .HasColumnType("int");
+                .HasColumnType("int");
+
+            entity.Property(e => e.TOTAL_BILL)
+                .HasColumnType("int");
+            entity.Property(e => e.TOTAL_QTY)
+                .HasColumnType("int");
+           
+            entity.Property(e => e.TOTAL_AMOUNT).HasColumnType("decimal(9,2)");
+
+            entity.Property(e => e.TOTAL_BILLTAX)
+              .HasColumnType("int");
+
+            entity.Property(e => e.SUM_AMT_BILLTAX).HasColumnType("decimal(9,2)");
 
 
             entity.Property(e => e.FILE_STATUS)
@@ -215,6 +235,8 @@ public partial class fairdatabaseContext : DbContext
 
             entity.Property(e => e.FAIR_STATEMENT_CODE)
                .HasMaxLength(20);
+            entity.Property(e => e.FAIR_HEAD_TYPE)
+            .HasMaxLength(20);
 
             entity.HasOne(e => e.Fair)
          .WithMany()
@@ -246,6 +268,10 @@ public partial class fairdatabaseContext : DbContext
                 entity.Property(e => e.FLAG_DEL)
      .HasColumnType("nvarchar(1)")
      .HasDefaultValue("0");
+                entity.HasOne(e => e.UploadsFile)
+      .WithMany()
+      .HasForeignKey(e => e.FILE_ID)
+      .HasConstraintName("FK_FCM_ORDER_HEAD_FILES");
 
 
             });
@@ -270,7 +296,10 @@ public partial class fairdatabaseContext : DbContext
                 entity.Property(e => e.FLAG_DEL)
      .HasColumnType("nvarchar(1)")
      .HasDefaultValue("0");
-
+                entity.HasOne(e => e.UploadsFile)
+     .WithMany()
+     .HasForeignKey(e => e.FILE_ID)
+     .HasConstraintName("FK_FCM_ORDER_HEAD_FILES");
 
             });
             modelBuilder.Entity<ImportTaxFile>(entity =>
@@ -295,6 +324,10 @@ public partial class fairdatabaseContext : DbContext
                 entity.Property(e => e.FLAG_DEL)
      .HasColumnType("nvarchar(1)")
      .HasDefaultValue("0");
+                entity.HasOne(e => e.UploadsFile)
+     .WithMany()
+     .HasForeignKey(e => e.FILE_ID)
+     .HasConstraintName("FK_FCM_ORDER_HEAD_FILES");
 
             });
 

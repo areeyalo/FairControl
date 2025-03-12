@@ -60,7 +60,7 @@
     <h5>FilesDetail BOOK NO @Model.ImportTempOrderFile.FirstOrDefault()?.BOOK_NO DATE @Model.ImportTempOrderFile.FirstOrDefault()?.BILL_DATE?.ToString("dd/MM/yyyy")</h5>
 
     <div class="table-wrapper">
-        <table class="table table-striped" style="text-align: right;">
+        <table class="table table-bordered" style="text-align: right;">
             <thead>
                 <tr>
                     <th>Bill No</th>
@@ -110,9 +110,10 @@
 {
     <h5>FilesDetail BOOK NO @Model.ImportTempTaxFile.FirstOrDefault()?.BOOK_NO DATE @Model.ImportTempTaxFile.FirstOrDefault()?.BILL_DATE?.ToString("dd/MM/yyyy")</h5>
     <div class="table-wrapper">
-        <table class="table table-sm">
+        <table class="table table-bordered">
             <thead>
                 <tr>
+                    <th>#</th>
                     <th>Bill No</th>
                     <th>Bill Tax Id</th>
                     <th>Customer Id Card</th>
@@ -128,6 +129,9 @@
                 </tr>
             </thead>
             <tbody style="text-align: right;">
+                @{
+                    int rowNumber = 1;
+                }
                 @foreach (var tax in Model.ImportTempTaxFile
                .OrderBy(file =>
                {
@@ -137,6 +141,7 @@
                )
                 {
                     <tr>
+                        <td>@rowNumber</td>
                         <td>@(string.IsNullOrWhiteSpace(tax.BILL_NO) || tax.BILL_NO == "0" || tax.BILL_NO.ToUpper() == "NULL" ? "-" : tax.BILL_NO)</td>
                         <td>@(string.IsNullOrWhiteSpace(tax.BILL_TAX_ID) || tax.BILL_TAX_ID == "0" || tax.BILL_TAX_ID.ToUpper() == "NULL" ? "-" : tax.BILL_TAX_ID)</td>
                         <td>@(string.IsNullOrWhiteSpace(tax.CUSTOMER_ID_CARD) || tax.CUSTOMER_ID_CARD == "0" || tax.CUSTOMER_ID_CARD.ToUpper() == "NULL" ? "-" : tax.CUSTOMER_ID_CARD)</td>
@@ -150,6 +155,7 @@
                         <td>@(string.IsNullOrWhiteSpace(tax.CUST_ADDR) || tax.CUST_ADDR == "0" || tax.CUST_ADDR.ToUpper() == "NULL" ? "-" : tax.CUST_ADDR)</td>
                         <td>@(string.IsNullOrWhiteSpace(tax.CUST_POST) || tax.CUST_POST == "0" || tax.CUST_POST.ToUpper() == "NULL" ? "-" : tax.CUST_POST)</td>
                     </tr>
+                    rowNumber++;
                 }
             </tbody>
         </table>
