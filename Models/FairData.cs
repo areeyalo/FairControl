@@ -37,6 +37,13 @@ public class Company
     public string? FAIR_HEAD_TYPE { get; set; }
 }
 
+[Table("FCM_MAS_STEP")]
+public class MasStep
+{
+    [Key]
+    public int? STEP_ID { get; set; }
+    public string? STEP_NAME { get; set; }
+}
 [Table("FCM_TEMP_FILES")]
 public class ImportFile
 {
@@ -65,6 +72,11 @@ public class ImportFile
     public string FLAG_DEL { get; set; }
 
     public int? FAIR_ID { get; set; }
+    public int? STEP_ID { get; set; }
+
+
+    [ForeignKey("STEP_ID")]
+    public MasStep? MasStep { get; set; }
 
     [ForeignKey("FAIR_ID")]
     public FairData? Fair { get; set; }
@@ -94,8 +106,6 @@ public class ImportTempTotalFile
     public string FLAG_DEL { get; set; }
     public int FILE_ID { get; set; }
 
-    //[ForeignKey("FILE_ID")]
-    //public ImportFile? ImportFiles { get; set; }
 }
 
 [Table("FCM_TEMP_ORDER_FILES")]
@@ -183,14 +193,10 @@ public class UploadsFile
     public string FLAG_DEL { get; set; }
 
     public int? FAIR_ID { get; set; }
+    public int? STEP_ID { get; set; }
 
-    [ForeignKey("FAIR_ID")]
-    public FairData? Fair { get; set; }
-
-    //public int? STEP_ID { get; set; }
-
-    //[ForeignKey("STEP_ID")]
-    //public Company? company { get; set; }
+   
+    
 
 
 }
@@ -282,3 +288,28 @@ public class ImportTaxFile
 
 }
 
+[Table("MASTER_USER_ROLE")]
+public class UserRoles
+{
+    [Key]
+    public int ID { get; set; }
+    public string? EMP_ID { get; set; }
+    public string? ROLE { get; set; }
+    public bool? FLAG_DEL { get; set; }
+   
+
+}
+
+
+[Table("MASTER_USERNAME")]
+public class UserName
+{
+    [Key]
+    public int ID { get; set; }
+    public string? EMP_ID { get; set; }
+    public string? EMP_NAME { get; set; }
+    public string? EMP_SURNAME { get; set; }
+
+    public string FLAG_DEL { get; set; }
+
+}

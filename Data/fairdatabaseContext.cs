@@ -2,6 +2,7 @@
 #nullable disable
 using System;
 using System.Collections.Generic;
+using FairControlManagement.DTO;
 using Microsoft.EntityFrameworkCore;
 using static FairControlManagement.Models.ImportTempOrderFile;
 
@@ -24,10 +25,14 @@ public partial class fairdatabaseContext : DbContext
     public DbSet<UploadsFile> UploadsFile { get; set; }
     public DbSet<Company> Company { get; set; }
 
+    public DbSet<UserRoles> UserRoles { get; set; }
 
+    public DbSet<MasStep> MasStep { get; set; }
+
+    public DbSet<UserName> Username { get; set; }
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
-        //  กำหนดตาราง FAIR
+       
         modelBuilder.Entity<FairData>(entity =>
         {
             entity.HasKey(e => e.FAIR_ID).HasName("PK_FairData");
@@ -63,6 +68,16 @@ public partial class fairdatabaseContext : DbContext
 
         });
 
+        modelBuilder.Entity<MasStep>(entity =>
+        {
+            entity.HasKey(e => e.STEP_ID).HasName("PK_MAS_STEP_ID");
+
+            entity.Property(e => e.STEP_NAME)
+                .HasMaxLength(50);
+
+
+
+        });
         modelBuilder.Entity<ImportFile>(entity =>
         {
             entity.ToTable("FCM_TEMP_FILES");
@@ -104,10 +119,18 @@ public partial class fairdatabaseContext : DbContext
             entity.Property(e => e.FAIR_STATEMENT_CODE)
                .HasMaxLength(20);
 
+            entity.Property(e => e.STEP_ID)
+           .HasColumnType("int");
+
             entity.Property(e => e.FAIR_HEAD_TYPE)
              .HasMaxLength(20);
 
             entity.HasOne(e => e.Fair)
+       .WithMany()
+       .HasForeignKey(e => e.STEP_ID)
+       .HasConstraintName("FK_FCM_MAS_STEP_FILES");
+
+            entity.HasOne(e => e.MasStep)
          .WithMany()
          .HasForeignKey(e => e.FAIR_ID)
          .HasConstraintName("FK_FCM_TEMP_FILES_FAIR");
@@ -136,10 +159,7 @@ public partial class fairdatabaseContext : DbContext
             entity.Property(e => e.FLAG_DEL)
       .HasColumnType("nvarchar(1)")
       .HasDefaultValue("0");
-            //     entity.HasOne(e => e.ImportFiles)
-            //.WithMany()
-            //.HasForeignKey(e => e.FILE_ID)
-            //.HasConstraintName("FK_FCM_TEMP_FILES_FAIR");
+          
 
         });
 
@@ -164,9 +184,7 @@ public partial class fairdatabaseContext : DbContext
             entity.Property(e => e.FLAG_DEL)
       .HasColumnType("nvarchar(1)")
       .HasDefaultValue("0");
-            //.WithMany()
-            //.HasForeignKey(e => e.FILE_ID)
-            //.HasConstraintName("FK_FCM_TEMP_FILES_FAIR");
+          
 
         });
         modelBuilder.Entity<ImportTempTaxFile>(entity =>
@@ -225,6 +243,8 @@ public partial class fairdatabaseContext : DbContext
             entity.Property(e => e.CREATED_BY)
                 .HasMaxLength(10);
 
+            entity.Property(e => e.STEP_ID)
+             .HasColumnType("int");
 
             entity.Property(e => e.FILE_PATH)
              .HasColumnType("nvarchar(MAX)");
@@ -238,10 +258,7 @@ public partial class fairdatabaseContext : DbContext
             entity.Property(e => e.FAIR_HEAD_TYPE)
             .HasMaxLength(20);
 
-            entity.HasOne(e => e.Fair)
-         .WithMany()
-         .HasForeignKey(e => e.FAIR_ID)
-         .HasConstraintName("FK_FCM_TEMP_FILES_FAIR");
+          
 
           
         });
@@ -249,7 +266,7 @@ public partial class fairdatabaseContext : DbContext
             {
                 entity.ToTable("FCM_ORDER_HEAD");
 
-                //entity.HasKey(e => new { e.BOOK_NO, e.BILL_NO }).HasName("PK_FCM_TOTAL_FILES");
+              
                 entity.HasKey(e => e.ORD_HEAD_ID).HasName("FCM_ORDER_HEAD_FILES");
                 entity.Property(e => e.BOOK_NO).HasColumnType("nvarchar(50)");
                 entity.Property(e => e.BILL_NO).HasColumnType("nvarchar(50)");
@@ -330,8 +347,38 @@ public partial class fairdatabaseContext : DbContext
      .HasConstraintName("FK_FCM_ORDER_HEAD_FILES");
 
             });
+        modelBuilder.Entity<UserRoles>(entity =>
+        {
+            entity.ToTable("MASTER_USER_ROLE");
 
-            OnModelCreatingPartial(modelBuilder);
+            entity.HasKey(e =>  e.ID ).HasName("PK_MASTER_USER_ROLES");
+
+            entity.Property(e => e.EMP_ID).HasMaxLength(10);
+            entity.Property(e => e.ROLE).HasMaxLength(50);
+            entity.Property(e => e.FLAG_DEL).HasColumnType("int");
+            entity.Property(e => e.FLAG_DEL)
+              .HasColumnType("bit") 
+              .HasDefaultValue(false); 
+          
+
+
+        });
+        modelBuilder.Entity<UserName>(entity =>
+        {
+            entity.ToTable("MASTER_USERNAME");
+
+            entity.HasKey(e => e.ID).HasName("PK_MASTER_USERNAME");
+
+            entity.Property(e => e.EMP_ID).HasMaxLength(10);
+            entity.Property(e => e.EMP_NAME).HasMaxLength(50);
+            entity.Property(e => e.EMP_SURNAME).HasMaxLength(100);
+            entity.Property(e => e.FLAG_DEL).HasMaxLength(10);
+          
+
+
+
+        });
+        OnModelCreatingPartial(modelBuilder);
         }
 
     partial void OnModelCreatingPartial(ModelBuilder modelBuilder);
