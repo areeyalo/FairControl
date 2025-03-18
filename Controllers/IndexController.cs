@@ -1141,100 +1141,74 @@ namespace FairControlManagement.Controllers
                     int orderFilesCountBefore = _context.ImportOrderFile.Count();
                     int taxFilesCountBefore = _context.ImportTaxFile.Count();
 
-                    if (!tempFiles.Any())
+                    if (!tempFiles.Any() && !tempTotalFiles.Any() && !tempOrderFiles.Any() && !tempTaxFiles.Any())
                     {
                         TempData["Message"] = "No data available to save.";
                         return RedirectToAction("Import");
                     }
 
 
-                    _context.UploadsFile.AddRange(tempFiles.Select(temp => new UploadsFile
-                    {
-                        FILE_ID = temp.FILE_ID,
-                        FILE_NAME = temp.FILE_NAME,
-                        CREATED_BY = temp.CREATED_BY,
-                        NUM_SHEET = temp.NUM_SHEET,
-                        FILE_STATUS = temp.FILE_STATUS,
-                        CREATED_ON = temp.CREATED_ON,
-                        FILE_PATH = temp.FILE_NAME,
-                        FAIR_ID = temp.FAIR_ID,
-                        TOTAL_BILL = temp.TOTAL_BILL,
-                        TOTAL_QTY = temp.TOTAL_QTY,
-                        TOTAL_AMOUNT = temp.TOTAL_AMOUNT,
-                        TOTAL_BILLTAX = temp.TOTAL_BILLTAX,
-                        SUM_AMT_BILLTAX = temp.SUM_AMT_BILLTAX,
-                        FLAG_DEL = temp.FLAG_DEL,
-                        FAIR_STATEMENT_CODE = temp.FAIR_STATEMENT_CODE,
-                        FAIR_HEAD_TYPE = temp.FAIR_HEAD_TYPE,
-                        STEP_ID =  temp.STEP_ID
-                    }));
 
+                    string insertUploadsFileSql = @"
+                INSERT INTO FCM_FILES (FILE_ID, FILE_NAME, CREATED_BY, NUM_SHEET, FILE_STATUS, CREATED_ON, FILE_PATH, FAIR_ID, 
+                                        TOTAL_BILL, TOTAL_QTY, TOTAL_AMOUNT, TOTAL_BILLTAX, SUM_AMT_BILLTAX, FLAG_DEL, 
+                                        FAIR_STATEMENT_CODE, FAIR_HEAD_TYPE, STEP_ID)
+                SELECT FILE_ID, FILE_NAME, CREATED_BY, NUM_SHEET, FILE_STATUS, CREATED_ON, FILE_NAME AS FILE_PATH, FAIR_ID, 
+                       TOTAL_BILL, TOTAL_QTY, TOTAL_AMOUNT, TOTAL_BILLTAX, SUM_AMT_BILLTAX, FLAG_DEL, FAIR_STATEMENT_CODE, 
+                       FAIR_HEAD_TYPE, STEP_ID
+                FROM FCM_TEMP_FILES
+                WHERE FLAG_DEL != '1'";
 
-                    _context.ImportTotalFile.AddRange(tempTotalFiles.Select(tempTotal => new ImportTotalFile
-                    {
-                        BOOK_NO = tempTotal.BOOK_NO,
-                        BILL_NO = tempTotal.BILL_NO,
-                        BILL_DATE = tempTotal.BILL_DATE,
-                        TOTAL_QTY = tempTotal.TOTAL_QTY,
-                        TOTAL_AMT_INCVAT = tempTotal.TOTAL_AMT_INCVAT,
-                        TOTAL_NETAMT_INCVAT = tempTotal.TOTAL_NETAMT_INCVAT,
-                        CUST_PAY_AMT = tempTotal.CUST_PAY_AMT,
-                        CASHSHIRE_NAME = tempTotal.CASHSHIRE_NAME,
-                        PAYMENT_TYPE = tempTotal.PAYMENT_TYPE,
-                        CREDITCARD_NO = tempTotal.CREDITCARD_NO,
-                        COMPANY = tempTotal.COMPANY,
-                        EMP_ID = tempTotal.EMP_ID,
-                        BILL_TAX_ID = tempTotal.BILL_TAX_ID,
-                        BILL_STATUS = tempTotal.BILL_STATUS,
-                        FLAG_DEL = tempTotal.FLAG_DEL,
-                        FILE_ID = tempTotal.FILE_ID
-                    }));
+                    _context.Database.ExecuteSqlRaw(insertUploadsFileSql);
 
+                   
+                    string insertTotalFileSql = @"
+                INSERT INTO FCM_ORDER_HEAD (BOOK_NO, BILL_NO, BILL_DATE, TOTAL_QTY, TOTAL_AMT_INCVAT, TOTAL_NETAMT_INCVAT, 
+                                            CUST_PAY_AMT, CASHSHIRE_NAME, PAYMENT_TYPE, CREDITCARD_NO, COMPANY, EMP_ID, 
+                                            BILL_TAX_ID, BILL_STATUS, FLAG_DEL, FILE_ID)
+                SELECT BOOK_NO, BILL_NO, BILL_DATE, TOTAL_QTY, TOTAL_AMT_INCVAT, TOTAL_NETAMT_INCVAT, CUST_PAY_AMT, CASHSHIRE_NAME, 
+                       PAYMENT_TYPE, CREDITCARD_NO, COMPANY, EMP_ID, BILL_TAX_ID, BILL_STATUS, FLAG_DEL, FILE_ID
+                FROM FCM_TEMP_TOTAL_FILES
+                WHERE FLAG_DEL != '1'";
 
-                    _context.ImportOrderFile.AddRange(tempOrderFiles.Select(tempOrder => new ImportOrderFile
-                    {
-                        BOOK_NO = tempOrder.BOOK_NO,
-                        BILL_NO = tempOrder.BILL_NO,
-                        LINE_ITEM = tempOrder.LINE_ITEM,
-                        BILL_DATE = tempOrder.BILL_DATE,
-                        TOTAL_QTY = tempOrder.TOTAL_QTY,
-                        ITEM_SKU = tempOrder.ITEM_SKU,
-                        NETPRICE_EXCVAT = tempOrder.NETPRICE_EXCVAT,
-                        NETPRICE_INCVAT = tempOrder.NETPRICE_INCVAT,
-                        AMOUNT_INVAT = tempOrder.AMOUNT_INVAT,
-                        DISCOUNT = tempOrder.DISCOUNT,
-                        NETAMOUNT_INCVAT = tempOrder.NETAMOUNT_INCVAT,
-                        EMP_ID = tempOrder.EMP_ID,
-                        DOCUMENT = tempOrder.DOCUMENT,
-                        BILL_STATUS = tempOrder.BILL_STATUS,
-                        FLAG_DEL = tempOrder.FLAG_DEL,
-                        FILE_ID = tempOrder.FILE_ID
-                    }));
+                    _context.Database.ExecuteSqlRaw(insertTotalFileSql);
 
-                    _context.ImportTaxFile.AddRange(tempTaxFiles.Select(tempTax => new ImportTaxFile
-                    {
-                        BOOK_NO = tempTax.BOOK_NO,
-                        BILL_NO = tempTax.BILL_NO,
-                        BILL_DATE = tempTax.BILL_DATE,
-                        BILL_TAX_ID = tempTax.BILL_TAX_ID,
-                        CUSTOMER_ID_CARD = tempTax.CUSTOMER_ID_CARD,
-                        EMP_ID = tempTax.EMP_ID,
-                        TOTAL_NETAMT_INCVAT = tempTax.TOTAL_NETAMT_INCVAT,
-                        VAT_AMT = tempTax.VAT_AMT,
-                        TOTAL_NETAMT_EXCVAT = tempTax.TOTAL_NETAMT_EXCVAT,
-                        TOTAL_QTY = tempTax.TOTAL_QTY,
-                        CUST_TEL = tempTax.CUST_TEL,
-                        CUST_NAME = tempTax.CUST_NAME,
-                        CUST_ADDR = tempTax.CUST_ADDR,
-                        CUST_POST = tempTax.CUST_POST,
-                        FLAG_DEL = tempTax.FLAG_DEL,
-                        FILE_ID = tempTax.FILE_ID
-                    }));
+                  
+                    string insertOrderFileSql = @"
+                INSERT INTO FCM_ORDER_DETAIL (BOOK_NO, BILL_NO, LINE_ITEM, BILL_DATE, TOTAL_QTY, ITEM_SKU, NETPRICE_EXCVAT, 
+                                            NETPRICE_INCVAT, AMOUNT_INVAT, DISCOUNT, NETAMOUNT_INCVAT, EMP_ID, DOCUMENT, 
+                                            BILL_STATUS, FLAG_DEL, FILE_ID)
+                SELECT BOOK_NO, BILL_NO, LINE_ITEM, BILL_DATE, TOTAL_QTY, ITEM_SKU, NETPRICE_EXCVAT, NETPRICE_INCVAT, 
+                       AMOUNT_INVAT, DISCOUNT, NETAMOUNT_INCVAT, EMP_ID, DOCUMENT, BILL_STATUS, FLAG_DEL, FILE_ID
+                FROM FCM_TEMP_ORDER_FILES
+                WHERE FLAG_DEL != '1'";
 
-                    _context.ImportFiles.RemoveRange(tempFiles);
-                    _context.ImportTempTotalFile.RemoveRange(tempTotalFiles);
-                    _context.ImportTempOrderFile.RemoveRange(tempOrderFiles);
-                    _context.ImportTempTaxFile.RemoveRange(tempTaxFiles);
+                    _context.Database.ExecuteSqlRaw(insertOrderFileSql);
+
+                   
+                    string insertTaxFileSql = @"
+                INSERT INTO FCM_ORDER_TAX (BOOK_NO, BILL_NO, BILL_DATE, BILL_TAX_ID, CUSTOMER_ID_CARD, EMP_ID, 
+                                           TOTAL_NETAMT_INCVAT, VAT_AMT, TOTAL_NETAMT_EXCVAT, TOTAL_QTY, CUST_TEL, 
+                                           CUST_NAME, CUST_ADDR, CUST_POST, FLAG_DEL, FILE_ID)
+                SELECT BOOK_NO, BILL_NO, BILL_DATE, BILL_TAX_ID, CUSTOMER_ID_CARD, EMP_ID, TOTAL_NETAMT_INCVAT, VAT_AMT, 
+                       TOTAL_NETAMT_EXCVAT, TOTAL_QTY, CUST_TEL, CUST_NAME, CUST_ADDR, CUST_POST, FLAG_DEL, FILE_ID
+                FROM FCM_TEMP_TAX_FILES
+                WHERE FLAG_DEL != '1'";
+
+                    _context.Database.ExecuteSqlRaw(insertTaxFileSql);
+
+                    
+                    string deleteTempFilesSql = "DELETE FROM FCM_TEMP_FILES WHERE FLAG_DEL != '1'";
+                    _context.Database.ExecuteSqlRaw(deleteTempFilesSql);
+
+                    string deleteTempTotalFilesSql = "DELETE FROM FCM_TEMP_TOTAL_FILES WHERE FLAG_DEL != '1'";
+                    _context.Database.ExecuteSqlRaw(deleteTempTotalFilesSql);
+
+                    string deleteTempOrderFilesSql = "DELETE FROM FCM_TEMP_ORDER_FILES WHERE FLAG_DEL != '1'";
+                    _context.Database.ExecuteSqlRaw(deleteTempOrderFilesSql);
+
+                    string deleteTempTaxFilesSql = "DELETE FROM FCM_TEMP_TAX_FILES WHERE FLAG_DEL != '1'";
+                    _context.Database.ExecuteSqlRaw(deleteTempTaxFilesSql);
 
                     _context.SaveChanges();
 
