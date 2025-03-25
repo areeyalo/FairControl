@@ -1,6 +1,7 @@
 using FairControlManagement.Interfaces;
 using FairControlManagement.Models;
 using FairControlManagement.Repositories;
+using FairControlManagement.Services;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -8,12 +9,17 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllersWithViews();
 
+builder.Services.AddHttpClient();
 
 builder.Services.AddDbContext<fairdatabaseContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
-builder.Services.AddScoped<IUploadRepository, UploadRepository>();
 
+builder.Services.AddDbContext<fairmonitoringContext>(options =>
+    options.UseSqlServer(builder.Configuration.GetConnectionString("SecondConnection")));
+
+builder.Services.AddScoped<IUploadRepository, UploadRepository>();
+builder.Services.AddScoped<AuthenServices, AuthenServices>();
 var app = builder.Build();
 
 if (!app.Environment.IsDevelopment())
@@ -31,7 +37,7 @@ app.UseAuthorization();
 // กำหนดเส้นทางเริ่มต้น
 app.MapControllerRoute(
     name: "default",
-    pattern: "{controller=Index}/{action=Import}");
+    pattern: "{controller=Approved}/{action=Approved}");
 
 // ตรวจสอบการเชื่อมต่อและจัดการฐานข้อมูล
 using (var scope = app.Services.CreateScope())

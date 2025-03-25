@@ -16,7 +16,13 @@ namespace FairControlManagement.DTO
         public string FILE_PATH { get; set; }
         public string FAIR_DESC { get; set; } 
         public string BOOK_ID { get; set; }
+        public decimal? SUM_AMOUNT { get; set; }
+
+        public int TOTAL_BILLTAX { get; set; }
+        public decimal? SUM_AMT_BILLTAX { get; set; }
         public string BOOK_NO { get; set; }
+        public decimal? TOTAL_AMOUNT { get; set; }
+        public int? STEP_ID { get; set; }
         public string FAIR_HEAD_TYPE { get; set; }
         public string FAIR_STATEMENT_CODE { get; set; }
         public string BILL_NO { get; set; }
@@ -26,8 +32,10 @@ namespace FairControlManagement.DTO
         public string? PAYMENT_TYPE { get; set; }
         public string? FLAG_DEL { get; set; }
         public int? CREDITCARD_NO { get; set; }
-        //public string? COMPANY { get; set; }
+        public int? TOTAL_BILL { get; set; }
+        public int? TOTAL_QTY_BILLTAX { get; set; }
         public string? EMP_ID { get; set; }
+       
         public decimal? TOTAL_AMT_INCVAT { get; set; }
         public string? BILL_TAX_ID { get; set; }
         public decimal? TOTAL_NETAMT_INCVAT { get; set; }
@@ -35,6 +43,6 @@ namespace FairControlManagement.DTO
         public List<ImportTempTotalFile> ImportTempTotalFile { get; set; }
         public List<ImportTempOrderFile> ImportTempOrderFile { get; set; }
         public List<ImportTempTaxFile> ImportTempTaxFile { get; set; }
-        //public List<Company> Companies { get; set; }
+       
     }
 }

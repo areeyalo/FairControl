@@ -26,10 +26,14 @@ public partial class fairdatabaseContext : DbContext
     public DbSet<Company> Company { get; set; }
 
     public DbSet<UserRoles> UserRoles { get; set; }
+    public DbSet<MasterRoles> MasterRoles { get; set; }
 
     public DbSet<MasStep> MasStep { get; set; }
 
-    public DbSet<UserName> Username { get; set; }
+    public DbSet<UsersName> UsersName { get; set; }
+
+    public DbSet<MasterPage> MasterPage { get; set; }
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
        
@@ -102,6 +106,7 @@ public partial class fairdatabaseContext : DbContext
             entity.Property(e => e.TOTAL_QTY)
                 .HasColumnType("int");
 
+            entity.Property(e => e.BOOK_NO).HasColumnType("nvarchar(50)");
             entity.Property(e => e.TOTAL_AMOUNT).HasColumnType("decimal(9,2)");
 
             entity.Property(e => e.TOTAL_BILLTAX)
@@ -236,7 +241,7 @@ public partial class fairdatabaseContext : DbContext
 
             entity.Property(e => e.SUM_AMT_BILLTAX).HasColumnType("decimal(9,2)");
 
-
+            entity.Property(e => e.BOOK_NO).HasColumnType("nvarchar(50)");
             entity.Property(e => e.FILE_STATUS)
                 .HasMaxLength(5);
 
@@ -351,19 +356,33 @@ public partial class fairdatabaseContext : DbContext
         {
             entity.ToTable("MASTER_USER_ROLE");
 
-            entity.HasKey(e =>  e.ID ).HasName("PK_MASTER_USER_ROLES");
+            entity.HasKey(e => e.ID).HasName("PK_MASTER_USER_ROLES");
 
             entity.Property(e => e.EMP_ID).HasMaxLength(10);
             entity.Property(e => e.ROLE).HasMaxLength(50);
-            entity.Property(e => e.FLAG_DEL).HasColumnType("int");
             entity.Property(e => e.FLAG_DEL)
-              .HasColumnType("bit") 
+              .HasColumnType("bit")
               .HasDefaultValue(false); 
           
 
 
         });
-        modelBuilder.Entity<UserName>(entity =>
+
+        modelBuilder.Entity<MasterRoles>(entity =>
+        {
+            entity.ToTable("MASTER_ROLES");
+
+            entity.HasKey(e => e.ROLE_ID).HasName("PK_MASTER_ROLES");
+
+            entity.Property(e => e.ROLE_NAME).HasMaxLength(50);
+            entity.Property(e => e.FLAG_DEL)
+              .HasColumnType("bit");
+
+
+
+
+        });
+        modelBuilder.Entity<UsersName>(entity =>
         {
             entity.ToTable("MASTER_USERNAME");
 
@@ -375,6 +394,26 @@ public partial class fairdatabaseContext : DbContext
             entity.Property(e => e.FLAG_DEL).HasMaxLength(10);
           
 
+
+
+        });
+
+        modelBuilder.Entity<MasterPage>(entity =>
+        {
+            entity.ToTable("FCM_MASTER_PAGE");
+
+            entity.HasKey(e => e.PAGE_ID).HasName("PK_MASTER_PAGE");
+
+
+            entity.Property(e => e.PAGE_NAME).HasMaxLength(500);
+            entity.Property(e => e.ROLE_ID).HasColumnType("int");
+            entity.Property(e => e.FLAG_DEL)
+             .HasColumnType("bit");
+
+            entity.HasOne(e => e.MasterRoles)
+        .WithMany()
+        .HasForeignKey(e => e.ROLE_ID)
+        .HasConstraintName("FK_FCM_MASTER_PAGE_MASTERROLES");
 
 
         });

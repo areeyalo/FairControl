@@ -8,7 +8,7 @@ document.addEventListener('DOMContentLoaded', function () {
     let endDate = document.querySelector("#FAIR_END_DATE");
     let previousStartDate = startDate ? startDate.value : "";
     let previousEndDate = endDate ? endDate.value : "";
-
+    
     let modalData = document.getElementById("modalData");
     let warningMessage = modalData ? modalData.getAttribute("data-warning-message") || "" : "";
     let showUploadButton = modalData ? modalData.getAttribute("data-show-upload-button") === "true" : false;
@@ -21,7 +21,9 @@ document.addEventListener('DOMContentLoaded', function () {
     var uploadButton = document.getElementById("uploadFilesToDatabase");
     var confirmSaveButton = document.getElementById("ConfirmSave");
     var saveForm = document.getElementById("saveForm");
-    
+
+
+
     if (warningMessage.trim() !== "") {
         document.getElementById("modalMessage").innerText = warningMessage;
         if (showUploadButton && openUploadModalButton) {
@@ -153,7 +155,7 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
-    
+   
     if (fileInput) {
         fileInput.addEventListener("change", async function () {
             if (this.files.length === 0) return;
@@ -307,6 +309,8 @@ document.addEventListener('DOMContentLoaded', function () {
                 }
             });
         });
+       
+    
 
         $.get('/GetFileStatus', function (data) {
             if (data.success) {
@@ -320,6 +324,8 @@ document.addEventListener('DOMContentLoaded', function () {
         }).fail(function () {
             alert("เกิดข้อผิดพลาดในการดึงข้อมูลไฟล์");
         });
+
+      
 
         $('.select2').select2({ width: '100%' });
     });

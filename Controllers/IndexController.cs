@@ -393,6 +393,7 @@ namespace FairControlManagement.Controllers
                         foreach (var file in sortedFiles)
                         {
                             string filePath = Path.Combine(uploadsPath, file.FileName);
+                           
 
                             using (var stream = new FileStream(filePath, FileMode.Create))
                             {
@@ -1035,35 +1036,42 @@ namespace FairControlManagement.Controllers
 
                 if (files.Any())
                 {
-                    _context.ImportFiles.RemoveRange(files);
-                    _context.SaveChanges();
 
+                    using (var transaction = _context.Database.BeginTransaction())
+                        try
+                        {
+                            string deleteImportFilesSql = @"
+                        DELETE FROM FCM_TEMP_FILES 
+                        WHERE BOOK_NO = {0} AND FILE_STATUS = 'E' AND FLAG_DEL != '1'";
+                            _context.Database.ExecuteSqlRaw(deleteImportFilesSql, bookno);
 
-                    var tempTotalFiles = _context.ImportTempTotalFile
-                                         .Where(f => f.BOOK_NO == bookno && f.FLAG_DEL != "1")
-                                         .ToList();
-                    _context.ImportTempTotalFile.RemoveRange(tempTotalFiles);
+                          
+                            string deleteTotalFilesSql = @"
+                        DELETE FROM FCM_TEMP_TOTAL_FILES 
+                        WHERE BOOK_NO = {0} AND FLAG_DEL != '1'";
+                            _context.Database.ExecuteSqlRaw(deleteTotalFilesSql, bookno);
 
-                    var tempOrderFiles = _context.ImportTempOrderFile
-                                                .Where(f => f.BOOK_NO == bookno && f.FLAG_DEL != "1")
-                                                .ToList();
-                    _context.ImportTempOrderFile.RemoveRange(tempOrderFiles);
+                            string deleteOrderFilesSql = @"
+                        DELETE FROM FCM_TEMP_ORDER_FILES 
+                        WHERE BOOK_NO = {0} AND FLAG_DEL != '1'";
+                            _context.Database.ExecuteSqlRaw(deleteOrderFilesSql, bookno);
 
-                    var tempTaxFiles = _context.ImportTempTaxFile
-                                              .Where(f => f.BOOK_NO == bookno && f.FLAG_DEL != "1")
-                                              .ToList();
-                    _context.ImportTempTaxFile.RemoveRange(tempTaxFiles);
+                           
+                            string deleteTaxFilesSql = @"
+                        DELETE FROM FCM_TEMP_TAX_FILES 
+                        WHERE BOOK_NO = {0} AND FLAG_DEL != '1'";
+                            _context.Database.ExecuteSqlRaw(deleteTaxFilesSql, bookno);
 
+                           
+                            transaction.Commit();
+                            ViewBag.DeleteSuccess = "ลบไฟล์สำเร็จ!";
+                            ViewBag.ShowUploadButton = true;
 
-                    _context.SaveChanges();
-                    ViewBag.DeleteSuccess = "ลบไฟล์สำเร็จ!";
-                    ViewBag.ShowUploadButton = true;
+                        string[] subFolders = { "TWC", "SRP" };
 
-                    string[] subFolders = { "TWC", "SRP" };
-
-                    foreach (var subFolder in subFolders)
-                    {
-                        string uploadsPath = Path.Combine(_env.WebRootPath, "uploads", subFolder);
+                        foreach (var subFolder in subFolders)
+                        {
+                            string uploadsPath = Path.Combine(_env.WebRootPath, "uploads", subFolder);
 
                         if (Directory.Exists(uploadsPath))
                         {
@@ -1078,8 +1086,16 @@ namespace FairControlManagement.Controllers
                         }
                     }
                 }
+                         catch (Exception ex)
+            {
+                transaction.Rollback();
+                TempData["ErrorMessage"] = "เกิดข้อผิดพลาด: " + ex.Message;
+            }
+        }
+                
                 else
                 {
+
                     TempData["ErrorMessage"] = "ไม่พบไฟล์หรือไม่สามารถลบได้";
                 }
             }
@@ -1152,10 +1168,10 @@ namespace FairControlManagement.Controllers
                     string insertUploadsFileSql = @"
                 INSERT INTO FCM_FILES (FILE_ID, FILE_NAME, CREATED_BY, NUM_SHEET, FILE_STATUS, CREATED_ON, FILE_PATH, FAIR_ID, 
                                         TOTAL_BILL, TOTAL_QTY, TOTAL_AMOUNT, TOTAL_BILLTAX, SUM_AMT_BILLTAX, FLAG_DEL, 
-                                        FAIR_STATEMENT_CODE, FAIR_HEAD_TYPE, STEP_ID)
+                                        FAIR_STATEMENT_CODE, FAIR_HEAD_TYPE, STEP_ID,BOOK_NO )
                 SELECT FILE_ID, FILE_NAME, CREATED_BY, NUM_SHEET, FILE_STATUS, CREATED_ON, FILE_NAME AS FILE_PATH, FAIR_ID, 
                        TOTAL_BILL, TOTAL_QTY, TOTAL_AMOUNT, TOTAL_BILLTAX, SUM_AMT_BILLTAX, FLAG_DEL, FAIR_STATEMENT_CODE, 
-                       FAIR_HEAD_TYPE, STEP_ID
+                       FAIR_HEAD_TYPE, STEP_ID ,BOOK_NO 
                 FROM FCM_TEMP_FILES
                 WHERE FLAG_DEL != '1'";
 

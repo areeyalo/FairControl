@@ -31,7 +31,7 @@
                .OrderBy(file =>
                {
                    int billNo;
-                   return int.TryParse(file.BILL_NO, out billNo) ? billNo : int.MaxValue; // ถ้าไม่ใช่เลขจะใช้ int.MaxValue
+                   return int.TryParse(file.BILL_NO, out billNo) ? billNo : int.MaxValue; 
                })
                )
                 {
