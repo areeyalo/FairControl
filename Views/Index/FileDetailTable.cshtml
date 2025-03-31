@@ -6,11 +6,14 @@
 <link rel="stylesheet" href="~/css/custom.css" />
 @if (Model.ImportTempTotalFile != null && Model.ImportTempTotalFile.Any())
 {
-    <h5>FilesDetail BOOK NO @Model.ImportTempTotalFile.FirstOrDefault()?.BOOK_NO DATE @Model.ImportTempTotalFile.FirstOrDefault()?.BILL_DATE?.ToString("dd/MM/yyyy")</h5>
+    <h5 class="table-header text-center text-black p-2 rounded" style="background-color: #bdbdbd;">
+        BOOK NO : @Model.ImportTempTotalFile.FirstOrDefault()?.BOOK_NO |
+        DATE: @Model.ImportTempTotalFile.FirstOrDefault()?.BILL_DATE?.ToString("dd/MM/yyyy")
+    </h5>
 
-    <div class="table-wrapper">
-        <table class="table table-bordered" style="text-align: right;">
-            <thead>
+    <div class="table-responsive table-wrapper">
+        <table class="table table-bordered table-striped text-center">
+            <thead class="thead-dark">
                 <tr>
                     <th>Bill No</th>
                     <th>Total Qty</th>
@@ -57,11 +60,13 @@
 
 @if (Model.ImportTempOrderFile != null && Model.ImportTempOrderFile.Any())
 {
-    <h5>FilesDetail BOOK NO @Model.ImportTempOrderFile.FirstOrDefault()?.BOOK_NO DATE @Model.ImportTempOrderFile.FirstOrDefault()?.BILL_DATE?.ToString("dd/MM/yyyy")</h5>
-
-    <div class="table-wrapper">
-        <table class="table table-bordered" style="text-align: right;">
-            <thead>
+    <h5 class="table-header text-center text-black p-2 rounded" style="background-color: #bdbdbd;">
+        BOOK NO : @Model.ImportTempOrderFile.FirstOrDefault()?.BOOK_NO |
+        DATE: @Model.ImportTempOrderFile.FirstOrDefault()?.BILL_DATE?.ToString("dd/MM/yyyy")
+    </h5>
+    <div class="table-responsive table-wrapper">
+        <table class="table table-bordered table-striped text-center">
+            <thead class="thead-dark">
                 <tr>
                     <th>Bill No</th>
                     <th>Line Item</th>
@@ -108,10 +113,13 @@
 
 @if (Model.ImportTempTaxFile != null && Model.ImportTempTaxFile.Any())
 {
-    <h5>FilesDetail BOOK NO @Model.ImportTempTaxFile.FirstOrDefault()?.BOOK_NO DATE @Model.ImportTempTaxFile.FirstOrDefault()?.BILL_DATE?.ToString("dd/MM/yyyy")</h5>
-    <div class="table-wrapper">
-        <table class="table table-bordered">
-            <thead>
+    <h5 class="table-header text-center text-black p-2 rounded" style="background-color: #bdbdbd;">
+        BOOK NO : @Model.ImportTempTaxFile.FirstOrDefault()?.BOOK_NO |
+        DATE: @Model.ImportTempTaxFile.FirstOrDefault()?.BILL_DATE?.ToString("dd/MM/yyyy")
+    </h5>
+    <div class="table-responsive table-wrapper">
+        <table class="table table-bordered table-striped text-center">
+            <thead class="thead-dark">
                 <tr>
                     <th>#</th>
                     <th>Bill No</th>

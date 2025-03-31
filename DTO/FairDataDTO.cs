@@ -32,10 +32,15 @@ namespace FairControlManagement.DTO
         public string? PAYMENT_TYPE { get; set; }
         public string? FLAG_DEL { get; set; }
         public int? CREDITCARD_NO { get; set; }
+        public int? BILL_NO_EXCVAT { get; set; }
+        public int? QTY_EXCVAT { get;set;}
         public int? TOTAL_BILL { get; set; }
+        public int? TOTAL_BILLNOTTAX { get; set; }
         public int? TOTAL_QTY_BILLTAX { get; set; }
         public string? EMP_ID { get; set; }
-       
+        public string? CUSTID { get; set; }
+
+        public decimal? TOTAL_AMT_EXCVAT { get; set; }
         public decimal? TOTAL_AMT_INCVAT { get; set; }
         public string? BILL_TAX_ID { get; set; }
         public decimal? TOTAL_NETAMT_INCVAT { get; set; }

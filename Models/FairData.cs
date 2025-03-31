@@ -20,7 +20,7 @@ public class FairData
 
     public string? FAIR_STATEMENT_CODE { get; set; }
 
-
+    public string? CUSTID { get; set; }
     public string? FAIR_HEAD_TYPE { get; set; }
 
     [ForeignKey("FAIR_HEAD_TYPE")]
@@ -57,11 +57,14 @@ public class ImportFile
     public string CREATED_BY { get; set; }
     public int? TOTAL_BILL { get; set; }
     public int? TOTAL_QTY { get; set; }
-
+    public string? CUSTID { get; set; }
     public decimal? TOTAL_AMOUNT { get; set; }
-
+    public decimal? TOTAL_AMT_EXCVAT { get; set; }
     public int? TOTAL_BILLTAX { get; set; }
 
+    public int? TOTAL_QTY_BILLTAX { get; set; }
+
+    public DateTime? BILL_DATE { get; set; }
     public decimal? SUM_AMT_BILLTAX { get; set; }
     public int? NUM_SHEET { get; set; }
     public string? SHEET_LIST { get; set; }
@@ -176,7 +179,10 @@ public class UploadsFile
     public int? NUM_SHEET { get; set; }
     public string? SHEET_LIST { get; set; }
     public string FILE_PATH { get; set; }
-
+    public decimal? TOTAL_AMT_EXCVAT { get; set; }
+    public DateTime? BILL_DATE { get; set; }
+    public int? TOTAL_QTY_BILLTAX { get; set; }
+    public string? CUSTID { get; set; }
     public int? TOTAL_BILL { get; set; }
     public int? TOTAL_QTY { get; set; }
     public string BOOK_NO { get; set; }
@@ -207,6 +213,7 @@ public class ImportTotalFile
     public int ORD_HEAD_ID { get; set; }
     public string? BOOK_NO { get; set; }
     public string? BILL_NO { get; set; }
+    public string FILE_NAME { get; set; }
     public DateTime? BILL_DATE { get; set; }
     public int? TOTAL_QTY { get; set; } 
     public decimal? TOTAL_AMT_INCVAT { get; set; } 
@@ -235,6 +242,7 @@ public class ImportOrderFile
     public int ORD_HEAD_ID { get; set; }
     public string? BOOK_NO { get; set; }
     public string? BILL_NO { get; set; }
+    public string FILE_NAME { get; set; }
     public int? LINE_ITEM { get; set; } 
     public DateTime? BILL_DATE { get; set; } 
     public int? TOTAL_QTY { get; set; } 
@@ -268,6 +276,7 @@ public class ImportTaxFile
     public DateTime? BILL_DATE { get; set; } 
     public string? BILL_TAX_ID { get; set; }
     public string? CUSTOMER_ID_CARD { get; set; }
+    public string FILE_NAME { get; set; }
     public string? EMP_ID { get; set; }
     public decimal? TOTAL_NETAMT_INCVAT { get; set; } 
     public decimal? VAT_AMT { get; set; } 

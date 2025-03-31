@@ -6,18 +6,21 @@
 <link rel="stylesheet" href="~/css/custom.css" />
 @if (Model.ImportTotalFile != null && Model.ImportTotalFile.Any())
 {
-    <h5>FilesDetail BOOK NO @Model.ImportTotalFile.FirstOrDefault()?.BOOK_NO DATE @Model.ImportTotalFile.FirstOrDefault()?.BILL_DATE?.ToString("dd/MM/yyyy")</h5>
+    <h5 class="table-header text-center text-black p-2 rounded" style="background-color: #bdbdbd;">
+         BOOK NO : @Model.ImportTotalFile.FirstOrDefault()?.BOOK_NO |
+        DATE: @Model.ImportTotalFile.FirstOrDefault()?.BILL_DATE?.ToString("dd/MM/yyyy")
+    </h5>
 
-    <div class="table-wrapper">
-        <table class="table table-bordered" style="text-align: right;">
-            <thead>
+    <div class="table-responsive table-wrapper">
+        <table class="table table-bordered table-striped text-center">
+            <thead class="thead-dark">
                 <tr>
                     <th>Bill No</th>
                     <th>Total Qty</th>
                     <th>Total Amount IncVat</th>
                     <th>Total Net Amount IncVat</th>
                     <th>Customer Payment Amount</th>
-                    <th>Cashshire Name</th>
+                    <th>Cashier Name</th>
                     <th>Payment Type</th>
                     <th>Credit Card No</th>
                     <th>Company</th>
@@ -27,13 +30,11 @@
                 </tr>
             </thead>
             <tbody>
-                @foreach (var file in Model.ImportTotalFile
-               .OrderBy(file =>
+                @foreach (var file in Model.ImportTotalFile.OrderBy(file =>
                {
                    int billNo;
                    return int.TryParse(file.BILL_NO, out billNo) ? billNo : int.MaxValue;
-               })
-               )
+               }))
                 {
                     <tr>
                         <td>@(string.IsNullOrWhiteSpace(file.BILL_NO) || file.BILL_NO == "0" || file.BILL_NO.ToUpper() == "NULL" ? "-" : file.BILL_NO)</td>
@@ -55,13 +56,17 @@
     </div>
 }
 
+
 @if (Model.ImportOrderFile != null && Model.ImportOrderFile.Any())
 {
-    <h5>FilesDetail BOOK NO @Model.ImportOrderFile.FirstOrDefault()?.BOOK_NO DATE @Model.ImportOrderFile.FirstOrDefault()?.BILL_DATE?.ToString("dd/MM/yyyy")</h5>
-
-    <div class="table-wrapper">
-        <table class="table table-bordered" style="text-align: right;">
-            <thead>
+    
+    <h5 class="table-header text-center text-black p-2 rounded" style="background-color: #bdbdbd;">
+        BOOK NO : @Model.ImportOrderFile.FirstOrDefault()?.BOOK_NO |
+        DATE: @Model.ImportOrderFile.FirstOrDefault()?.BILL_DATE?.ToString("dd/MM/yyyy")
+    </h5>
+    <div class="table-responsive table-wrapper">
+        <table class="table table-bordered table-striped text-center">
+            <thead class="thead-dark">
                 <tr>
                     <th>Bill No</th>
                     <th>Line Item</th>
@@ -108,10 +113,14 @@
 
 @if (Model.ImportTaxFile != null && Model.ImportTaxFile.Any())
 {
-    <h5>FilesDetail BOOK NO @Model.ImportTaxFile.FirstOrDefault()?.BOOK_NO DATE @Model.ImportTaxFile.FirstOrDefault()?.BILL_DATE?.ToString("dd/MM/yyyy")</h5>
-    <div class="table-wrapper">
-        <table class="table table-bordered">
-            <thead>
+  
+    <h5 class="table-header text-center text-black p-2 rounded" style="background-color: #bdbdbd;">
+        BOOK NO : @Model.ImportTaxFile.FirstOrDefault()?.BOOK_NO |
+        DATE: @Model.ImportTaxFile.FirstOrDefault()?.BILL_DATE?.ToString("dd/MM/yyyy")
+    </h5>
+    <div class="table-responsive table-wrapper">
+        <table class="table table-bordered table-striped text-center">
+            <thead class="thead-dark">
                 <tr>
                     <th>#</th>
                     <th>Bill No</th>

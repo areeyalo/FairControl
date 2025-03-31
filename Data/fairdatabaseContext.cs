@@ -55,6 +55,9 @@ public partial class fairdatabaseContext : DbContext
             entity.Property(e => e.FAIR_HEAD_TYPE)
               .HasMaxLength(20);
 
+            entity.Property(e => e.CUSTID)
+              .HasMaxLength(10);
+
             entity.HasOne(e => e.company)
         .WithMany()
         .HasForeignKey(e => e.FAIR_HEAD_TYPE)
@@ -92,9 +95,9 @@ public partial class fairdatabaseContext : DbContext
                 .HasMaxLength(500);
 
             entity.Property(e => e.FAIR_ID)
-            .HasColumnType("int");  
-            
+            .HasColumnType("int");
 
+            entity.Property(e => e.BILL_DATE).HasColumnType("date");
             entity.Property(e => e.FILE_STATUS)
                 .HasMaxLength(5);
 
@@ -106,6 +109,11 @@ public partial class fairdatabaseContext : DbContext
             entity.Property(e => e.TOTAL_QTY)
                 .HasColumnType("int");
 
+            entity.Property(e => e.CUSTID)
+            .HasMaxLength(10);
+            entity.Property(e => e.TOTAL_QTY_BILLTAX)
+                .HasColumnType("int");
+
             entity.Property(e => e.BOOK_NO).HasColumnType("nvarchar(50)");
             entity.Property(e => e.TOTAL_AMOUNT).HasColumnType("decimal(9,2)");
 
@@ -113,6 +121,8 @@ public partial class fairdatabaseContext : DbContext
               .HasColumnType("int");
 
             entity.Property(e => e.SUM_AMT_BILLTAX).HasColumnType("decimal(9,2)");
+
+            entity.Property(e => e.TOTAL_AMT_EXCVAT).HasColumnType("decimal(9,2)");
 
             entity.Property(e => e.FILE_PATH)
              .HasColumnType("nvarchar(MAX)");
@@ -229,15 +239,20 @@ public partial class fairdatabaseContext : DbContext
             entity.Property(e => e.FAIR_ID)
                 .HasColumnType("int");
 
+            entity.Property(e => e.BILL_DATE).HasColumnType("date");
             entity.Property(e => e.TOTAL_BILL)
                 .HasColumnType("int");
             entity.Property(e => e.TOTAL_QTY)
                 .HasColumnType("int");
-           
+
+            entity.Property(e => e.CUSTID)
+            .HasMaxLength(10);
             entity.Property(e => e.TOTAL_AMOUNT).HasColumnType("decimal(9,2)");
 
             entity.Property(e => e.TOTAL_BILLTAX)
               .HasColumnType("int");
+            entity.Property(e => e.TOTAL_QTY_BILLTAX)
+               .HasColumnType("int");
 
             entity.Property(e => e.SUM_AMT_BILLTAX).HasColumnType("decimal(9,2)");
 
@@ -247,6 +262,8 @@ public partial class fairdatabaseContext : DbContext
 
             entity.Property(e => e.CREATED_BY)
                 .HasMaxLength(10);
+            entity.Property(e => e.TOTAL_AMT_EXCVAT).HasColumnType("decimal(9,2)");
+
 
             entity.Property(e => e.STEP_ID)
              .HasColumnType("int");
@@ -287,6 +304,8 @@ public partial class fairdatabaseContext : DbContext
                 entity.Property(e => e.EMP_ID).HasMaxLength(50);
                 entity.Property(e => e.BILL_TAX_ID).HasMaxLength(50);
                 entity.Property(e => e.BILL_STATUS).HasMaxLength(50);
+                entity.Property(e => e.FILE_NAME)
+               .HasMaxLength(500);
                 entity.Property(e => e.FLAG_DEL)
      .HasColumnType("nvarchar(1)")
      .HasDefaultValue("0");
@@ -315,6 +334,8 @@ public partial class fairdatabaseContext : DbContext
                 entity.Property(e => e.AMOUNT_INVAT).HasColumnType("decimal(9,2)");
                 entity.Property(e => e.DISCOUNT).HasColumnType("decimal(9,2)");
                 entity.Property(e => e.NETAMOUNT_INCVAT).HasColumnType("decimal(9,2)");
+                entity.Property(e => e.FILE_NAME)
+               .HasMaxLength(500);
                 entity.Property(e => e.FLAG_DEL)
      .HasColumnType("nvarchar(1)")
      .HasDefaultValue("0");
@@ -343,6 +364,8 @@ public partial class fairdatabaseContext : DbContext
                 entity.Property(e => e.VAT_AMT).HasColumnType("decimal(9,2)");
                 entity.Property(e => e.TOTAL_NETAMT_EXCVAT).HasColumnType("decimal(9,2)");
                 entity.Property(e => e.TOTAL_QTY).HasColumnType("int");
+                entity.Property(e => e.FILE_NAME)
+               .HasMaxLength(500);
                 entity.Property(e => e.FLAG_DEL)
      .HasColumnType("nvarchar(1)")
      .HasDefaultValue("0");

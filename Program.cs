@@ -37,7 +37,7 @@ app.UseAuthorization();
 // กำหนดเส้นทางเริ่มต้น
 app.MapControllerRoute(
     name: "default",
-    pattern: "{controller=Approved}/{action=Approved}");
+    pattern: "{controller=Login}/{action=Login}");
 
 // ตรวจสอบการเชื่อมต่อและจัดการฐานข้อมูล
 using (var scope = app.Services.CreateScope())

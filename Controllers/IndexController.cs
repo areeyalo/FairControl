@@ -36,16 +36,21 @@ namespace FairControlManagement.Controllers
 
         public IActionResult Import()
         {
-      
+
+            DateTime startDate = DateTime.Now.AddMonths(-1);
+            DateTime endDate = DateTime.Now;
+
+           
             var fairs = _context.FairData
-                .OrderBy(f => f.FAIR_ID)
+                .Where(f => f.FAIR_START_DATE >= startDate && f.FAIR_END_DATE <= endDate)
+                .OrderByDescending(f => f.FAIR_ID)
                 .Select(f => new SelectListItem
                 {
                     Value = f.FAIR_ID.ToString(),
-                    Text = $"{f.FAIR_ID} - {f.FAIR_DESC} - ({f.FAIR_START_DATE:dd/MM/yyyy} - {f.FAIR_END_DATE::dd/MM/yyyy})"
-
+                    Text = $"{f.FAIR_ID} - {f.FAIR_DESC} - ({f.FAIR_START_DATE:dd/MM/yyyy} - {f.FAIR_END_DATE:dd/MM/yyyy})"
                 })
                 .ToList();
+
             List<FairDataDTO> fairData = GetFairData();
            
             List<SelectListItem> list = new List<SelectListItem>();
@@ -65,23 +70,12 @@ namespace FairControlManagement.Controllers
         public IActionResult Search(DateTime? startDate = null, DateTime? endDate = null, string fairDesc = "")
         {
          
-            var fairsQuery = _context.FairData.AsQueryable();
-
-
-            if (startDate.HasValue && endDate.HasValue)
-            {
-                fairsQuery = fairsQuery
-                    .Where(f => f.FAIR_START_DATE >= startDate.Value && f.FAIR_END_DATE <= endDate.Value);
-            }
-            else if (startDate.HasValue)
-            {
-                fairsQuery = fairsQuery.Where(f => f.FAIR_START_DATE >= startDate.Value);
-            }
-
-
-
-            var fairs = fairsQuery
-                .OrderBy(f => f.FAIR_ID)
+           
+            var fairs = _context.FairData
+                .AsNoTracking()
+                .Where(f => (startDate == null || f.FAIR_START_DATE >= startDate) &&
+                            (endDate == null || f.FAIR_END_DATE <= endDate))
+                .OrderByDescending(f => f.FAIR_ID)
                 .Select(f => new SelectListItem
                 {
                     Value = f.FAIR_ID.ToString(),
@@ -89,11 +83,6 @@ namespace FairControlManagement.Controllers
                 })
                 .ToList();
 
-           
-            if (!string.IsNullOrEmpty(fairDesc))
-            {
-                fairs = fairs.Where(f => f.Text.Contains(fairDesc)).ToList();
-            }
 
             List<SelectListCompany> listcompanies = new List<SelectListCompany>();
             List<SelectListItem> list = new List<SelectListItem>();
@@ -198,6 +187,10 @@ namespace FairControlManagement.Controllers
                         .Where(f => f.FAIR_ID == data.SelectFairId)
                         .Select(f => f.FAIR_HEAD_TYPE)
                         .FirstOrDefault();
+            var CustomerId = _context.FairData
+                       .Where(f => f.FAIR_ID == data.SelectFairId)
+                       .Select(f => f.CUSTID)
+                       .FirstOrDefault();
             var fairStateMentCode = _context.FairData
                        .Where(f => f.FAIR_ID == data.SelectFairId)
                        .Select(f => f.FAIR_STATEMENT_CODE)
@@ -431,7 +424,9 @@ namespace FairControlManagement.Controllers
                                 STEP_ID = 10,
                                 FLAG_DEL = "0",
                                 BOOK_NO = bookId,
-                                FAIR_HEAD_TYPE = fairHeadType
+                                FAIR_HEAD_TYPE = fairHeadType,
+                                CUSTID = CustomerId
+
                             });
                         }
 
@@ -664,15 +659,17 @@ namespace FairControlManagement.Controllers
 
 
 
-
+                    DateTime startDate = DateTime.Now.AddMonths(-1);
+                    DateTime endDate = DateTime.Now;
                     var fairs = _context.FairData
-                        .OrderBy(f => f.FAIR_ID)
-                        .Select(f => new SelectListItem
-                        {
-                            Value = f.FAIR_ID.ToString(),
-                            Text = $"{f.FAIR_ID} - {f.FAIR_DESC} - ({f.FAIR_START_DATE:dd/MM/yyyy} - {f.FAIR_END_DATE::dd/MM/yyyy})"
-                        })
-                        .ToList();
+                       .Where(f => f.FAIR_START_DATE >= startDate && f.FAIR_END_DATE <= endDate)
+                       .OrderByDescending(f => f.FAIR_ID)
+                       .Select(f => new SelectListItem
+                       {
+                           Value = f.FAIR_ID.ToString(),
+                           Text = $"{f.FAIR_ID} - {f.FAIR_DESC} - ({f.FAIR_START_DATE:dd/MM/yyyy} - {f.FAIR_END_DATE:dd/MM/yyyy})"
+                       })
+                       .ToList();
                     List<FairDataDTO> fairData = GetFairData();
                     
 
@@ -883,8 +880,15 @@ namespace FairControlManagement.Controllers
                                 FILE_STATUS = totalFile.FILE_STATUS,
                                 BOOK_ID = bookId,
                                 BILL_NO = bookTotalList.Any() ? bookTotalList.Count().ToString() : "-",
+                                BILL_DATE = bookTotalList.Any(t => t.BILL_DATE.HasValue)
+                                ? bookTotalList.Max(t => t.BILL_DATE)?.Date
+                                : null,
+
                                 TOTAL_QTY = bookTotalList.Sum(t => t.TOTAL_QTY ?? 0),
                                 TOTAL_AMT_INCVAT = bookTotalList.Sum(t => t.TOTAL_AMT_INCVAT ?? 0),
+                                TOTAL_AMT_EXCVAT = bookTotalList
+                                .Where(t => string.IsNullOrWhiteSpace(t.BILL_TAX_ID))
+                                .Sum(t => t.TOTAL_AMT_INCVAT ?? 0),
                                 BILL_TAX_ID = bookTotalList.Count(t => !string.IsNullOrWhiteSpace(t.BILL_TAX_ID)) == 0 ? "-" : bookTotalList.Count(t => !string.IsNullOrWhiteSpace(t.BILL_TAX_ID)).ToString(),
                                 TOTAL_QTY_BILLTAX = bookTotalList
                                 .Where(t => !string.IsNullOrWhiteSpace(t.BILL_TAX_ID))
@@ -899,6 +903,8 @@ namespace FairControlManagement.Controllers
                               .Sum(t => t.TOTAL_AMT_INCVAT ?? 0) == 0 ? (decimal?)null : bookTotalList
                               .Where(t => !string.IsNullOrWhiteSpace(t.BILL_TAX_ID))
                               .Sum(t => t.TOTAL_AMT_INCVAT ?? 0),
+
+
 
                                 VALIDATION_MESSAGE = validationMessage 
 
@@ -923,7 +929,9 @@ namespace FairControlManagement.Controllers
                                     .Count()
                                     .ToString()
                                 : "-",
-
+                                BILL_DATE = bookOrderList.Any(t => t.BILL_DATE.HasValue)
+                                ? bookOrderList.Max(t => t.BILL_DATE)?.Date
+                                : null,
                                 TOTAL_QTY = bookOrderList.Sum(o => o.TOTAL_QTY ?? 0),
                                 TOTAL_AMT_INCVAT = bookOrderList.Sum(o => o.AMOUNT_INVAT ?? 0),
                                 BILL_TAX_ID = "-",
@@ -946,6 +954,9 @@ namespace FairControlManagement.Controllers
                                 BILL_NO =  "-",
                                 TOTAL_QTY = 0 ,
                                 TOTAL_AMT_INCVAT =  0,
+                                BILL_DATE = bookTaxList.Any(t => t.BILL_DATE.HasValue)
+                                ? bookTaxList.Max(t => t.BILL_DATE)?.Date
+                                : null,
                                 BILL_TAX_ID = bookTaxList.Count(t => !string.IsNullOrWhiteSpace(t.BILL_TAX_ID)).ToString(),
                                 TOTAL_QTY_BILLTAX = bookTaxList.Sum(t => t.TOTAL_QTY ?? 0),
                                 TOTAL_NETAMT_INCVAT = bookTaxList.Sum(t => t.TOTAL_NETAMT_INCVAT ?? 0),
@@ -966,9 +977,12 @@ namespace FairControlManagement.Controllers
                     importFile.TOTAL_BILL = string.IsNullOrEmpty(file.BILL_NO) || file.BILL_NO == "-" ? 0 : int.Parse(file.BILL_NO);
                     importFile.TOTAL_QTY = file.TOTAL_QTY ?? 0;
                     importFile.TOTAL_AMOUNT = file.TOTAL_AMT_INCVAT ?? 0;
+                    importFile.TOTAL_AMT_EXCVAT = file.TOTAL_AMT_EXCVAT ?? 0;
                     importFile.TOTAL_BILLTAX = string.IsNullOrEmpty(file.BILL_TAX_ID) || file.BILL_TAX_ID == "-" ? 0 : int.Parse(file.BILL_TAX_ID);
+                    importFile.TOTAL_QTY_BILLTAX = file.TOTAL_QTY_BILLTAX ?? 0;
                     importFile.SUM_AMT_BILLTAX = file.TOTAL_NETAMT_INCVAT ?? 0;
-
+                    importFile.BILL_DATE = file.BILL_DATE?.Date;
+                   
                 }
             }
             _context.SaveChanges();
@@ -1103,12 +1117,17 @@ namespace FairControlManagement.Controllers
             {
                 TempData["ErrorMessage"] = "เกิดข้อผิดพลาด: " + ex.Message;
             }
-        
 
 
 
-        var fairs = _context.FairData
-                .OrderBy(f => f.FAIR_ID)
+
+            DateTime startDate = DateTime.Now.AddMonths(-1);
+            DateTime endDate = DateTime.Now;
+
+
+            var fairs = _context.FairData
+                .Where(f => f.FAIR_START_DATE >= startDate && f.FAIR_END_DATE <= endDate)
+                .OrderByDescending(f => f.FAIR_ID)
                 .Select(f => new SelectListItem
                 {
                     Value = f.FAIR_ID.ToString(),
@@ -1167,11 +1186,11 @@ namespace FairControlManagement.Controllers
 
                     string insertUploadsFileSql = @"
                 INSERT INTO FCM_FILES (FILE_ID, FILE_NAME, CREATED_BY, NUM_SHEET, FILE_STATUS, CREATED_ON, FILE_PATH, FAIR_ID, 
-                                        TOTAL_BILL, TOTAL_QTY, TOTAL_AMOUNT, TOTAL_BILLTAX, SUM_AMT_BILLTAX, FLAG_DEL, 
-                                        FAIR_STATEMENT_CODE, FAIR_HEAD_TYPE, STEP_ID,BOOK_NO )
-                SELECT FILE_ID, FILE_NAME, CREATED_BY, NUM_SHEET, FILE_STATUS, CREATED_ON, FILE_NAME AS FILE_PATH, FAIR_ID, 
-                       TOTAL_BILL, TOTAL_QTY, TOTAL_AMOUNT, TOTAL_BILLTAX, SUM_AMT_BILLTAX, FLAG_DEL, FAIR_STATEMENT_CODE, 
-                       FAIR_HEAD_TYPE, STEP_ID ,BOOK_NO 
+                                        TOTAL_BILL, TOTAL_QTY, TOTAL_AMOUNT,BILL_DATE, TOTAL_BILLTAX, SUM_AMT_BILLTAX, FLAG_DEL, 
+                                        FAIR_STATEMENT_CODE,TOTAL_QTY_BILLTAX, FAIR_HEAD_TYPE, STEP_ID,BOOK_NO,TOTAL_AMT_EXCVAT,CUSTID )
+                SELECT FILE_ID, FILE_NAME, CREATED_BY, NUM_SHEET, FILE_STATUS, CREATED_ON, FILE_PATH, FAIR_ID, 
+                       TOTAL_BILL, TOTAL_QTY, TOTAL_AMOUNT,BILL_DATE, TOTAL_BILLTAX, SUM_AMT_BILLTAX, FLAG_DEL, FAIR_STATEMENT_CODE,TOTAL_QTY_BILLTAX, 
+                       FAIR_HEAD_TYPE, STEP_ID ,BOOK_NO,TOTAL_AMT_EXCVAT ,CUSTID
                 FROM FCM_TEMP_FILES
                 WHERE FLAG_DEL != '1'";
 
@@ -1181,9 +1200,9 @@ namespace FairControlManagement.Controllers
                     string insertTotalFileSql = @"
                 INSERT INTO FCM_ORDER_HEAD (BOOK_NO, BILL_NO, BILL_DATE, TOTAL_QTY, TOTAL_AMT_INCVAT, TOTAL_NETAMT_INCVAT, 
                                             CUST_PAY_AMT, CASHSHIRE_NAME, PAYMENT_TYPE, CREDITCARD_NO, COMPANY, EMP_ID, 
-                                            BILL_TAX_ID, BILL_STATUS, FLAG_DEL, FILE_ID)
+                                            BILL_TAX_ID, BILL_STATUS, FLAG_DEL, FILE_ID,FILE_NAME)
                 SELECT BOOK_NO, BILL_NO, BILL_DATE, TOTAL_QTY, TOTAL_AMT_INCVAT, TOTAL_NETAMT_INCVAT, CUST_PAY_AMT, CASHSHIRE_NAME, 
-                       PAYMENT_TYPE, CREDITCARD_NO, COMPANY, EMP_ID, BILL_TAX_ID, BILL_STATUS, FLAG_DEL, FILE_ID
+                       PAYMENT_TYPE, CREDITCARD_NO, COMPANY, EMP_ID, BILL_TAX_ID, BILL_STATUS, FLAG_DEL, FILE_ID,FILE_NAME
                 FROM FCM_TEMP_TOTAL_FILES
                 WHERE FLAG_DEL != '1'";
 
@@ -1193,9 +1212,9 @@ namespace FairControlManagement.Controllers
                     string insertOrderFileSql = @"
                 INSERT INTO FCM_ORDER_DETAIL (BOOK_NO, BILL_NO, LINE_ITEM, BILL_DATE, TOTAL_QTY, ITEM_SKU, NETPRICE_EXCVAT, 
                                             NETPRICE_INCVAT, AMOUNT_INVAT, DISCOUNT, NETAMOUNT_INCVAT, EMP_ID, DOCUMENT, 
-                                            BILL_STATUS, FLAG_DEL, FILE_ID)
+                                            BILL_STATUS, FLAG_DEL, FILE_ID,FILE_NAME)
                 SELECT BOOK_NO, BILL_NO, LINE_ITEM, BILL_DATE, TOTAL_QTY, ITEM_SKU, NETPRICE_EXCVAT, NETPRICE_INCVAT, 
-                       AMOUNT_INVAT, DISCOUNT, NETAMOUNT_INCVAT, EMP_ID, DOCUMENT, BILL_STATUS, FLAG_DEL, FILE_ID
+                       AMOUNT_INVAT, DISCOUNT, NETAMOUNT_INCVAT, EMP_ID, DOCUMENT, BILL_STATUS, FLAG_DEL, FILE_ID,FILE_NAME
                 FROM FCM_TEMP_ORDER_FILES
                 WHERE FLAG_DEL != '1'";
 
@@ -1205,9 +1224,9 @@ namespace FairControlManagement.Controllers
                     string insertTaxFileSql = @"
                 INSERT INTO FCM_ORDER_TAX (BOOK_NO, BILL_NO, BILL_DATE, BILL_TAX_ID, CUSTOMER_ID_CARD, EMP_ID, 
                                            TOTAL_NETAMT_INCVAT, VAT_AMT, TOTAL_NETAMT_EXCVAT, TOTAL_QTY, CUST_TEL, 
-                                           CUST_NAME, CUST_ADDR, CUST_POST, FLAG_DEL, FILE_ID)
+                                           CUST_NAME, CUST_ADDR, CUST_POST, FLAG_DEL, FILE_ID,FILE_NAME)
                 SELECT BOOK_NO, BILL_NO, BILL_DATE, BILL_TAX_ID, CUSTOMER_ID_CARD, EMP_ID, TOTAL_NETAMT_INCVAT, VAT_AMT, 
-                       TOTAL_NETAMT_EXCVAT, TOTAL_QTY, CUST_TEL, CUST_NAME, CUST_ADDR, CUST_POST, FLAG_DEL, FILE_ID
+                       TOTAL_NETAMT_EXCVAT, TOTAL_QTY, CUST_TEL, CUST_NAME, CUST_ADDR, CUST_POST, FLAG_DEL, FILE_ID,FILE_NAME
                 FROM FCM_TEMP_TAX_FILES
                 WHERE FLAG_DEL != '1'";
 
@@ -1301,8 +1320,13 @@ namespace FairControlManagement.Controllers
                 }
             }
 
+            DateTime startDate = DateTime.Now.AddMonths(-1);
+            DateTime endDate = DateTime.Now;
+
+
             var fairs = _context.FairData
-                .OrderBy(f => f.FAIR_ID)
+                .Where(f => f.FAIR_START_DATE >= startDate && f.FAIR_END_DATE <= endDate)
+                .OrderByDescending(f => f.FAIR_ID)
                 .Select(f => new SelectListItem
                 {
                     Value = f.FAIR_ID.ToString(),

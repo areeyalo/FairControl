@@ -42,16 +42,10 @@
                    
                     <div class="col-md-5 mt-2">
                         <label for="FAIR_DESC" class="form-label">Fair Name:</label>
-                        <select class="form-select select2" asp-items="Model.selectFairItems" asp-for="SelectFairId">
+                        <select class="form-select select2" asp-for="SelectFairId" asp-items="Model.selectFairItems">
                             <option value="">Select Fair Name</option>
-                            @if (Model.selectFairItems != null)
-                            {
-                                @foreach (var item in Model.selectFairItems)
-                                {
-                                    <option value="@item.Value">@item.Text</option>
-                                }
-                            }
                         </select>
+
                     </div>
 
                   
@@ -85,12 +79,13 @@
 
     @if (Model.FairData != null && Model.FairData.Any())
     {
+       
         <div class="card shadow-lg p-3 mb-4 bg-white rounded">
             <div class="card-body">
 
                 <div class="row justify-content-center">
                     <div class="col-md-3">
-                        <div class="card text-center shadow-lg p-3" style="background-color:#FFC2D1; border-radius: 15px; border: 1px solid #dee2e6;">
+                        <div class="card text-center shadow-lg p-3" style="background-color:#EFCFD4; border-radius: 15px; border: 1px solid #dee2e6;">
                             <div class="card-body">
                                 <h5 class="card-title fw-bold" style="color: #000000;">Total BookNo</h5>
                                 <h3 id="totalBookNo" style="color: #000000;"></h3>
@@ -99,7 +94,7 @@
                     </div>
 
                     <div class="col-md-3">
-                        <div class="card text-center shadow-lg p-3" style="background-color: #5e72e4; border-radius: 15px; border: 1px solid #dee2e6;">
+                        <div class="card text-center shadow-lg p-3" style="background-color: #AFD5F0; border-radius: 15px; border: 1px solid #dee2e6;">
                             <div class="card-body">
                                 <h5 class="card-title fw-bold" style="color: #000000;">Total Files Import</h5>
                                 <h3 id="totalFiles" style="color: #000000;"></h3>
@@ -108,7 +103,7 @@
                     </div>
 
                     <div class="col-md-3">
-                        <div class="card text-center shadow-lg p-3" style="background-color: #2dce89; border-radius: 15px; border: 1px solid #dee2e6;">
+                        <div class="card text-center shadow-lg p-3" style="background-color: #CDEBC5; border-radius: 15px; border: 1px solid #dee2e6;">
                             <div class="card-body">
                                 <h5 class="card-title fw-bold" style="color: #000000;">Total Files Success</h5>
                                 <h3 id="totalSuccess" style="color: #000000;"></h3>
@@ -117,7 +112,7 @@
                     </div>
 
                     <div class="col-md-3">
-                        <div class="card text-center shadow-lg p-3" style="background-color: #f5365c; border-radius: 15px; border: 1px solid #dee2e6;">
+                        <div class="card text-center shadow-lg p-3" style="background-color: #FF9997; border-radius: 15px; border: 1px solid #dee2e6;">
                             <div class="card-body">
                                 <h5 class="card-title fw-bold" style="color: #000000;">Total Files Error</h5>
                                 <h3 id="totalError" style="color: #000000;"></h3>
@@ -136,7 +131,8 @@
                                 <th>#</th>
                                 <th>BookID</th>
                                 <th>FairID</th>
-                                <th style="white-space: nowrap;">Statement Code</th>
+                                <th>Statement Code</th>
+                                <th style="white-space: nowrap;">Bill Date</th>
                                 <th>File Name</th>
                                 <th style="white-space: nowrap;">Total Bill</th>
                                 <th style="white-space: nowrap;">Total Qty</th>
@@ -191,7 +187,12 @@
                                                 @if (firstFairRow)
                                                 {
                                                     <td rowspan="@fileList.Count" class="text-end">@item.FAIR_ID</td>
-                                                    <td rowspan="@fileList.Count" class="text-end">@item.FAIR_STATEMENT_CODE</td>
+                                                    <td rowspan="@fileList.Count" class="text-end">@item.FAIR_STATEMENT_CODE</td>  
+                                                    <td rowspan="@fileList.Count" class="text-end">
+                                                        @(item.BILL_DATE?.ToString("dd/MM/yyyy"))
+                                                    </td>
+
+
                                                     firstFairRow = false;
                                                 }
 

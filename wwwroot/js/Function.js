@@ -325,7 +325,11 @@ document.addEventListener('DOMContentLoaded', function () {
             alert("เกิดข้อผิดพลาดในการดึงข้อมูลไฟล์");
         });
 
-      
+        document.getElementById("toggleSidebar").addEventListener("click", function () {
+            document.getElementById("sidebar").classList.toggle("active");
+            document.getElementById("main-content").classList.toggle("active");
+            document.getElementById("navbar").classList.toggle("active");
+        });
 
         $('.select2').select2({ width: '100%' });
     });

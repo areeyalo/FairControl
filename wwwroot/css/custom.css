@@ -54,11 +54,19 @@ input[type="date"] {
 }
 
 .table-wrapper {
-    max-height: 700px;
-/*    max-width: 2000px;*/
-    overflow-y: auto;
-    display: block;
+    max-height: 700px; 
+    overflow-y: auto; 
+    position: relative;
 }
+
+.table-wrapper thead {
+        position: sticky;
+        top: 0;
+        z-index: 100; 
+        background-color: #bdbdbd !important;
+        color: black;
+        display: table-header-group; 
+    }
 
 .loading-spinner {
     width: 50px;
@@ -87,4 +95,42 @@ thead {
 th {
     border: 1px solid #dee2e6; 
     padding: 8px; 
+}
+.sidebar {
+    width: 220px;
+    height: 100vh;
+    background-color: #FFFFFF;
+    color: black;
+    position: fixed;
+    top: 0;
+    left: -220px;
+    transition: all 0.3s ease;
+    padding-top: 20px;
+    z-index: 1050;
+}
+
+    .sidebar.active {
+        left: 0;
+    }
+
+#main-content {
+    width: 100%;
+    transition: margin-left 0.3s ease;
+    padding: 20px;
+}
+
+#navbar {
+    transition: margin-left 0.3s ease;
+    z-index: 1000;
+    position: relative;
+}
+
+@media (min-width: 768px) {
+    #main-content.active {
+        margin-left: 220px; 
+    }
+
+    #navbar.active {
+        margin-left: 220px; 
+    }
 }
