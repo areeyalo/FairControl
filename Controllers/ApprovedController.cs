@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.FileSystemGlobbing.Internal;
+using Newtonsoft.Json;
 
 namespace FairControlManagement.Controllers
 {
@@ -21,37 +22,56 @@ namespace FairControlManagement.Controllers
             _logger = logger;
             _context = context;
         }
-       
+
         public IActionResult Approved(int? fairId)
         {
-            try
+
+            var userProfile = HttpContext.Session.GetString("UserProfile");
+            if (string.IsNullOrEmpty(userProfile))
             {
-                
-
-                List<FairDataDTO> fairData = fairId.HasValue ? GetFairData(fairId.Value) : new List<FairDataDTO>();
-
-                UploadFairData response = new UploadFairData
-                {
-                 
-                    FairData = fairData
-                };
-
-                ViewBag.SelectedFairId = fairId;
-
-                if (!fairId.HasValue)
-                {
-                    ViewBag.TotalBill = "0";
-                    ViewBag.TotalQty = "0";
-                    ViewBag.TotalAmount = "0";
-                    ViewBag.TotalBillTax = "0";
-                }
-
-                return View(response);
+                return RedirectToAction("Login", "Login");
             }
-            catch (Exception ex)
+
+            string rolesJson = HttpContext.Session.GetString("Roles");
+            List<int> roleIds = rolesJson != null ? JsonConvert.DeserializeObject<List<int>>(rolesJson) : new List<int>();
+
+
+            if (roleIds.Contains(4) )
             {
-                _logger.LogError(ex, "Error fetching file status");
-                return View();
+                try
+                {
+
+
+                    List<FairDataDTO> fairData = fairId.HasValue ? GetFairData(fairId.Value) : new List<FairDataDTO>();
+
+                    UploadFairData response = new UploadFairData
+                    {
+
+                        FairData = fairData
+                    };
+
+                    ViewBag.SelectedFairId = fairId;
+
+                    if (!fairId.HasValue)
+                    {
+                        ViewBag.TotalBill = "0";
+                        ViewBag.TotalQty = "0";
+                        ViewBag.TotalAmount = "0.00";
+                        ViewBag.TotalBillTax = "0";
+                    }
+
+                    return View(response);
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogError(ex, "Error fetching file status");
+                    return View();
+                }
+            }
+            else
+            {
+
+                return RedirectToAction("Login", "Login");
             }
         }
         public IActionResult Search(DateTime? startDate = null, DateTime? endDate = null, string fairDesc = "")
@@ -115,7 +135,7 @@ namespace FairControlManagement.Controllers
 
             ViewBag.TotalBill = "0";
             ViewBag.TotalQty = "0";
-            ViewBag.TotalAmount = "0";
+            ViewBag.TotalAmount = "0.00";
             ViewBag.TotalBillTax = "0";
 
             ViewBag.FairList = fairs;
@@ -147,7 +167,7 @@ namespace FairControlManagement.Controllers
 
             ViewBag.TotalBill = groupedData.Sum(g => g.TotalBill).ToString("N0");
             ViewBag.TotalQty = groupedData.Sum(g => g.TotalQty).ToString("N0");
-            ViewBag.TotalAmount = groupedData.Sum(g => g.TotalAmount).ToString("N0");
+            ViewBag.TotalAmount = groupedData.Sum(g => g.TotalAmount).ToString("N2");
             ViewBag.TotalBillTax = groupedData.Sum(g => g.TotalBillTax).ToString("N0");
 
 

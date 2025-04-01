@@ -3,30 +3,37 @@
     const selectAllCheckbox = document.getElementById("selectAllCheckbox");
     const rowCheckboxes = document.querySelectorAll(".row-checkbox");
     var confirmSaveButton = document.getElementById("ConfirmSave");
- 
-
-    confirmSaveButton.addEventListener("click", function (event) {
-        var checkboxes = document.querySelectorAll(".row-checkbox:checked");
-        var warningModalEl = document.getElementById("warningModal");
-        var saveModalEl = document.getElementById("saveModal");
-
-        var warningModal = new bootstrap.Modal(warningModalEl);
-        var saveModal = new bootstrap.Modal(saveModalEl);
-
-       
-        if (checkboxes.length === 0) {
-            event.preventDefault(); 
-            saveModalEl.classList.remove("show"); 
-            document.body.classList.remove("modal-open");
-            warningModal.show(); 
-        } else {
-            warningModalEl.classList.remove("show"); 
-            document.body.classList.remove("modal-open");
-            saveModal.show(); 
+    let startDate = document.querySelector("#FAIR_START_DATE");
+    let endDate = document.querySelector("#FAIR_END_DATE");
+    let previousStartDate = startDate ? startDate.value : "";
+    let previousEndDate = endDate ? endDate.value : "";
+    var checkboxes = document.querySelectorAll(".row-checkbox:checked");
+    var saveModalEl = document.getElementById("saveModal");
+    var saveModal = new bootstrap.Modal(saveModalEl);
+    var modalMessage = document.getElementById("modalMessage");
+    var warningModalEl = document.getElementById("warningModal");
+    var warningModal = new bootstrap.Modal(warningModalEl);
+    var checkboxes = document.querySelectorAll("input[type='checkbox']:checked");
+    function showWarningModal(message) {
+        if (modalMessage) {
+            modalMessage.textContent = message; 
         }
-    });
+        saveModal.hide(); 
+        warningModal.show(); 
+    }
 
- 
+
+     
+
+    confirmSaveButton.addEventListener("click", function () {
+        if (checkboxes.length === 0) {
+            event.preventDefault();
+            showWarningModal("กรุณาเลือก BOOKID เพื่อทำการอนุมัติ");
+        } else {
+            saveModal.show();
+        }
+       
+    });
 
     selectAllCheckbox.addEventListener("change", function () {
         rowCheckboxes.forEach(checkbox => {
@@ -41,6 +48,36 @@
             selectAllCheckbox.checked = allChecked;
         });
     });
+
+
+
+    function checkEndDate() {
+        if (startDate.value && endDate.value) {
+            if (new Date(endDate.value) < new Date(startDate.value)) {
+                showWarningModal("End Date cannot be less than Start Date.");
+                endDate.value = previousEndDate; 
+            } else {
+                previousEndDate = endDate.value; 
+            }
+        }
+    }
+
+   
+    function checkStartDate() {
+        if (startDate.value && endDate.value) {
+            if (new Date(startDate.value) > new Date(endDate.value)) {
+                showWarningModal("Start Date cannot be greater than End Date.");
+                startDate.value = previousStartDate; 
+            } else {
+                previousStartDate = startDate.value; 
+            }
+        }
+    }
+
+   
+    startDate.addEventListener("change", checkStartDate);
+    endDate.addEventListener("change", checkEndDate);
+
 
     $(document).ready(function () {
         $(".open-modal").click(function () {

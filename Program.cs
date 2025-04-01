@@ -8,7 +8,13 @@ var builder = WebApplication.CreateBuilder(args);
 
 
 builder.Services.AddControllersWithViews();
-
+builder.Services.AddSession(options =>
+{
+    options.IdleTimeout = TimeSpan.FromMinutes(30); 
+    options.Cookie.HttpOnly = true;
+    options.Cookie.IsEssential = true;
+});
+builder.Services.AddHttpContextAccessor(); 
 builder.Services.AddHttpClient();
 
 builder.Services.AddDbContext<fairdatabaseContext>(options =>
@@ -20,6 +26,8 @@ builder.Services.AddDbContext<fairmonitoringContext>(options =>
 
 builder.Services.AddScoped<IUploadRepository, UploadRepository>();
 builder.Services.AddScoped<AuthenServices, AuthenServices>();
+builder.Services.AddScoped<RoleEntitiesServices, RoleEntitiesServices>();
+builder.Services.AddScoped<LogServices, LogServices>();
 var app = builder.Build();
 
 if (!app.Environment.IsDevelopment())
@@ -33,13 +41,13 @@ app.UseStaticFiles();
 
 app.UseRouting();
 app.UseAuthorization();
+app.UseAuthorization();
+app.UseSession();
 
-// กำหนดเส้นทางเริ่มต้น
 app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Login}/{action=Login}");
 
-// ตรวจสอบการเชื่อมต่อและจัดการฐานข้อมูล
 using (var scope = app.Services.CreateScope())
 {
     var services = scope.ServiceProvider;

@@ -7,6 +7,7 @@ using System.Text.RegularExpressions;
 using System.Xml.Linq;
 using FairControlManagement.DTO;
 using FairControlManagement.Models;
+using FairControlManagement.Services;
 using Microsoft.AspNetCore.Components.Forms;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc;
@@ -14,6 +15,7 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.FileSystemGlobbing.Internal;
+using Newtonsoft.Json;
 using static System.Net.Mime.MediaTypeNames;
 using static System.Runtime.InteropServices.JavaScript.JSType;
 using static FairControlManagement.Models.ImportTempOrderFile;
@@ -26,44 +28,70 @@ namespace FairControlManagement.Controllers
         private readonly IWebHostEnvironment _env;
         private readonly ILogger<IndexController> _logger;
         private readonly fairdatabaseContext _context;
+        private readonly AuthenServices _authenService;
+        private readonly LogServices _logService;
 
-        public IndexController(ILogger<IndexController> logger, fairdatabaseContext context, IWebHostEnvironment env)
+        public IndexController(ILogger<IndexController> logger, fairdatabaseContext context, LogServices logService, AuthenServices authenService ,IWebHostEnvironment env)
         {
             _env = env;
             _logger = logger;
             _context = context;
+            _authenService = authenService;
+            _logService = logService;
         }
 
         public IActionResult Import()
         {
 
-            DateTime startDate = DateTime.Now.AddMonths(-1);
-            DateTime endDate = DateTime.Now;
 
-           
-            var fairs = _context.FairData
-                .Where(f => f.FAIR_START_DATE >= startDate && f.FAIR_END_DATE <= endDate)
-                .OrderByDescending(f => f.FAIR_ID)
-                .Select(f => new SelectListItem
-                {
-                    Value = f.FAIR_ID.ToString(),
-                    Text = $"{f.FAIR_ID} - {f.FAIR_DESC} - ({f.FAIR_START_DATE:dd/MM/yyyy} - {f.FAIR_END_DATE:dd/MM/yyyy})"
-                })
-                .ToList();
-
-            List<FairDataDTO> fairData = GetFairData();
-           
-            List<SelectListItem> list = new List<SelectListItem>();
-
-            UploadFairData response = new UploadFairData
+            var userProfile = HttpContext.Session.GetString("UserProfile");
+            if (string.IsNullOrEmpty(userProfile))
             {
-                selectFairItems = fairs,
-                FairData = fairData
-            };
-            ViewBag.FairList = fairs;
-                
+                return RedirectToAction("Login", "Login");
+            }
 
-            return View(response);
+            string rolesJson = HttpContext.Session.GetString("Roles");
+            List<int> roleIds = rolesJson != null ? JsonConvert.DeserializeObject<List<int>>(rolesJson) : new List<int>();
+
+            
+            if (roleIds.Contains(1) || roleIds.Contains(2))
+            {
+                DateTime startDate = DateTime.Now.AddMonths(-1);
+                DateTime endDate = DateTime.Now;
+
+
+                var fairs = _context.FairData
+                    .Where(f => f.FAIR_START_DATE >= startDate && f.FAIR_END_DATE <= endDate)
+                    .OrderByDescending(f => f.FAIR_ID)
+                    .Select(f => new SelectListItem
+                    {
+                        Value = f.FAIR_ID.ToString(),
+                        Text = $"{f.FAIR_ID} - {f.FAIR_DESC} - ({f.FAIR_START_DATE:dd/MM/yyyy} - {f.FAIR_END_DATE:dd/MM/yyyy})"
+                    })
+                    .ToList();
+
+                List<FairDataDTO> fairData = GetFairData();
+
+                List<SelectListItem> list = new List<SelectListItem>();
+
+                UploadFairData response = new UploadFairData
+                {
+                    selectFairItems = fairs,
+                    FairData = fairData
+                };
+                ViewBag.FairList = fairs;
+
+
+                return View(response);
+
+            }
+            else
+            {
+              
+                return RedirectToAction("Login", "Login");
+            }
+
+        
    
         }
         [HttpGet]
@@ -123,10 +151,13 @@ namespace FairControlManagement.Controllers
 
      
         [HttpPost("Import")]
-        public IActionResult Import([FromForm] UploadFairData data)
+        public async Task<IActionResult> Import([FromForm] UploadFairData data)
         {
             List<IFormFile> files = data.files;
-
+            var userProfile = HttpContext.Session.GetString("UserProfile");
+            string empId = HttpContext.Session.GetString("EMP_ID") ?? "Unknown";  
+            string url = HttpContext.Request.Path;
+            string ip = HttpContext.Connection.RemoteIpAddress?.ToString();
             if ((data.SelectFairId == null || data.SelectFairId == 0) || (files == null || files.Count == 0))
             {
                 string warningMessage = "";
@@ -155,15 +186,21 @@ namespace FairControlManagement.Controllers
                     }
                 }
 
-                var fairsQuery = _context.FairData.AsQueryable();
-                var fairs = fairsQuery
-                    .OrderBy(f => f.FAIR_ID)
+
+                DateTime startDate = DateTime.Now.AddMonths(-1);
+                DateTime endDate = DateTime.Now;
+
+
+                var fairs = _context.FairData
+                    .Where(f => f.FAIR_START_DATE >= startDate && f.FAIR_END_DATE <= endDate)
+                    .OrderByDescending(f => f.FAIR_ID)
                     .Select(f => new SelectListItem
                     {
                         Value = f.FAIR_ID.ToString(),
                         Text = $"{f.FAIR_ID} - {f.FAIR_DESC} - ({f.FAIR_START_DATE:dd/MM/yyyy} - {f.FAIR_END_DATE:dd/MM/yyyy})"
                     })
                     .ToList();
+
                 List<FairDataDTO> fairData = GetFairData();
                 UploadFairData respData = new UploadFairData()
                 {
@@ -437,7 +474,7 @@ namespace FairControlManagement.Controllers
                     else
                     {
                         
-                        //ViewBag.ShowUploadButton = false;
+                        
                         return View("Import");
                     }
 
@@ -481,7 +518,7 @@ namespace FairControlManagement.Controllers
                                         try
                                         {
                                             var fields = line.Split(',');
-                                            Console.WriteLine($"Field 0: {fields[0]}"); 
+                                          
                                             if (fields.Length < 14) continue; 
                                             int fileId = fileDictionary.ContainsKey(fileName) ? fileDictionary[fileName] : 0;
 
@@ -655,7 +692,7 @@ namespace FairControlManagement.Controllers
                     }
                     _context.SaveChanges();
                     transaction.Commit();
-
+                    await _logService.SaveLog("UPLOAD", $"UPLOAD FILES: ", "อัปโหลดข้อมูลสำเร็จ", empId, url, ip);
 
 
 
@@ -883,7 +920,7 @@ namespace FairControlManagement.Controllers
                                 BILL_DATE = bookTotalList.Any(t => t.BILL_DATE.HasValue)
                                 ? bookTotalList.Max(t => t.BILL_DATE)?.Date
                                 : null,
-
+                                CUSTID = totalFile.CUSTID ?? "-",
                                 TOTAL_QTY = bookTotalList.Sum(t => t.TOTAL_QTY ?? 0),
                                 TOTAL_AMT_INCVAT = bookTotalList.Sum(t => t.TOTAL_AMT_INCVAT ?? 0),
                                 TOTAL_AMT_EXCVAT = bookTotalList
@@ -921,6 +958,7 @@ namespace FairControlManagement.Controllers
                                 FILE_NAME = orderFile.FILE_NAME,
                                 FILE_STATUS = orderFile.FILE_STATUS,
                                 BOOK_ID = bookId,
+                                CUSTID = orderFile.CUSTID ?? "-",
                                 BILL_NO = bookOrderList.Any()
                                 ? bookOrderList
                                     .Where(o => !string.IsNullOrWhiteSpace(o.BILL_NO)) 
@@ -951,6 +989,7 @@ namespace FairControlManagement.Controllers
                                 FILE_NAME = taxFile.FILE_NAME,
                                 FILE_STATUS = taxFile.FILE_STATUS,
                                 BOOK_ID = bookId,
+                                CUSTID = taxFile.CUSTID ?? "-",
                                 BILL_NO =  "-",
                                 TOTAL_QTY = 0 ,
                                 TOTAL_AMT_INCVAT =  0,
@@ -1037,10 +1076,12 @@ namespace FairControlManagement.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public IActionResult Delete(string bookno)
+       public async Task<IActionResult> Delete(string bookno)
         {
 
-
+            string empId = HttpContext.Session.GetString("EMP_ID") ?? "Unknown";
+            string url = HttpContext.Request.Path; 
+            string ip = HttpContext.Connection.RemoteIpAddress?.ToString(); 
             try
             {
              
@@ -1079,6 +1120,7 @@ namespace FairControlManagement.Controllers
                            
                             transaction.Commit();
                             ViewBag.DeleteSuccess = "ลบไฟล์สำเร็จ!";
+                            await _logService.SaveLog("DELETE", $"DELETE BOOKNO: {bookno}", "ลบข้อมูลสำเร็จ", empId, url, ip);
                             ViewBag.ShowUploadButton = true;
 
                         string[] subFolders = { "TWC", "SRP" };
@@ -1152,8 +1194,11 @@ namespace FairControlManagement.Controllers
 
 
         [HttpPost("Save")]
-        public IActionResult Save()
+        public async Task<IActionResult> Save()
         {
+            string empId = HttpContext.Session.GetString("EMP_ID") ?? "Unknown";
+            string url = HttpContext.Request.Path;
+            string ip = HttpContext.Connection.RemoteIpAddress?.ToString();
             using (var transaction = _context.Database.BeginTransaction())
             {
                 try
@@ -1263,8 +1308,8 @@ namespace FairControlManagement.Controllers
 
 
                     transaction.Commit();
+                    await _logService.SaveLog("SAVE", $"SAVE FILES: {tempFiles}", "บันทึกข้อมูลสำเร็จ", empId, url, ip);
 
-                  
                     string subFolder1 = "TWC";
                     string subFolder2 = "SRP";
 

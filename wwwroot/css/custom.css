@@ -109,9 +109,9 @@ th {
     z-index: 1050;
 }
 
-    .sidebar.active {
-        left: 0;
-    }
+.sidebar.active {
+    left: 0;
+}
 
 #main-content {
     width: 100%;

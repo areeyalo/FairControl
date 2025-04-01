@@ -10,7 +10,10 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.VisualStudio.Web.CodeGenerators.Mvc.Templates.BlazorIdentity.Pages.Manage;
+using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
+using static System.Runtime.InteropServices.JavaScript.JSType;
 
 
 namespace FairControlManagement.Controllers
@@ -22,47 +25,27 @@ namespace FairControlManagement.Controllers
         private readonly ILogger<LoginController> _logger;
         private readonly fairdatabaseContext _context;
         private readonly AuthenServices _authenService;
+        private readonly RoleEntitiesServices _roleEntitiesServices;
         private readonly IHttpClientFactory _httpClientFactory;
     
         public LoginController(ILogger<LoginController> logger, fairdatabaseContext context,
-                           IWebHostEnvironment env, AuthenServices authenService, IHttpClientFactory httpClientFactory) 
+                           IWebHostEnvironment env, AuthenServices authenService,IHttpClientFactory httpClientFactory, RoleEntitiesServices roleEntitiesService) 
         {
             _env = env;
             _logger = logger;
             _context = context;
             _authenService = authenService;
             _httpClientFactory = httpClientFactory;
+            _roleEntitiesServices = roleEntitiesService;
         }
       
         public IActionResult Login()
         {
 
-
             return View();
 
         }
-        //public async Task<IActionResult> Login(string origin, string empid, string emp_id, string login_id)
-        //{
-        //    string empIdSession = CheckSession(empid, emp_id, login_id, null);
-
-        //    if (!string.IsNullOrEmpty(empIdSession))
-        //    {
-        //        bool validUser = CheckValidUser(empIdSession, out string errorMsg);
-        //        if (validUser)
-        //        {
-                   
-        //            return await AuthByEmpId(empIdSession, origin); 
-        //        }
-        //        else
-        //        {
-        //            ViewBag.ErrorMessage = errorMsg;
-        //        }
-        //    }
-
-        //    return View();
-        //}
-
-
+      
         private bool CheckValidUser(string empId, out string errorMsg)
         {
             errorMsg = string.Empty;
@@ -114,16 +97,19 @@ namespace FairControlManagement.Controllers
                     string encoded = Convert.ToBase64String(Encoding.GetEncoding("ISO-8859-1").GetBytes(username + ":" + password));
                     client.DefaultRequestHeaders.Add("Authorization", "Basic " + encoded);
 
-                    var response = client.GetAsync(DefaultConfigData.webUrl).Result;  
+                    string warningMessage = "";
+                    bool showUploadButton = true;
+
+                    var response = await client.GetAsync(DefaultConfigData.webUrl);
 
                     if (!response.IsSuccessStatusCode)
                     {
                         globalErrMsg = "เกิดข้อผิดพลาดขณะร้องขอข้อมูล";
-                        ViewData["ErrorMessage"] = globalErrMsg;
-                        return View("Index");
+                        ViewBag.WarningMessage = globalErrMsg; 
+                        return View("Login");
                     }
 
-                    string responseString = response.Content.ReadAsStringAsync().Result; 
+                    string responseString = await response.Content.ReadAsStringAsync();
                     string decodedResponse = System.Text.RegularExpressions.Regex.Unescape(responseString);
                     var json = JObject.Parse(decodedResponse);
 
@@ -136,158 +122,180 @@ namespace FairControlManagement.Controllers
                     }
                     else
                     {
-                        bool validUser = CheckValidUser(username, out globalErrMsg);  
+                        bool validUser = CheckValidUser(username, out globalErrMsg);
 
                         if (validUser)
                         {
                             var jData = json["data"] as JObject;
                             if (jData != null)
                             {
+                                var empId = jData["cn"]?.ToString();
+                                var empName = jData["msDS-PhoneticFirstName"]?.ToString();
+                                var empSurname = jData["msDS-PhoneticLastName"]?.ToString();
+
                                 var userProfile = new UserName
                                 {
-                                    EMP_ID = jData["uid"]?.ToString(),
-                                    EMP_NAME = jData["empNameTh"]?.ToString(),
-                                    EMP_SURNAME = jData["empSurnameTh"]?.ToString(),
-                                 
+                                    EMP_ID = empId,
+                                    EMP_NAME = empName,
+                                    EMP_SURNAME = empSurname
                                 };
 
-                                await _authenService.SaveLogsUserLoginAsync(userProfile.EMP_ID, userProfile.EMP_NAME, userProfile.EMP_SURNAME);
-                                return Redirect("https://localhost:5283/Index/Import");
+                                HttpContext.Session.SetString("UserProfile", JsonConvert.SerializeObject(userProfile));
 
+                                await _authenService.SaveLogsUserLoginAsync(userProfile.EMP_ID, userProfile.EMP_NAME, userProfile.EMP_SURNAME);
+
+                                return RedirectToAction("CheckRedirectPage", new { empId = userProfile.EMP_ID });
                             }
                         }
-                        else
-                        {
-                            globalErrMsg = "ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง";
-                            ViewData["ErrorMessage"] = globalErrMsg;
-                            return View("Login");
-                        }
+                      
                     }
                 }
             }
             catch (Exception ex)
             {
                 globalErrMsg = ex.Message;
-                ViewData["ErrorMessage"] = globalErrMsg;
+                ViewBag.WarningMessage = globalErrMsg;
                 return View("Login");
             }
-
+            globalErrMsg = "ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง";
+            ViewBag.WarningMessage = globalErrMsg;
             return View("Login");
+          
         }
-        //public async Task<IActionResult> CheckRedirectPage(string empId)
+
+        public async Task<IActionResult> CheckRedirectPage(string empId)
+        {
+            string warningMessage = "";
+            bool showUploadButton = true;
+            List<int> userRoleIds = new List<int>();
+
+            var dtRole = await _authenService.GetUsernameRoleAsync(empId);
+
+            if (dtRole == null || dtRole.Rows.Count == 0)
+            {
+                warningMessage = "ไม่พบ Role ในการเข้าใช้งาน กรุณาติดต่อแอดมิน #423";
+                showUploadButton = false;
+
+                ViewBag.WarningMessage = warningMessage;
+                ViewBag.ShowUploadButton = showUploadButton;
+                return View("Login");
+            }
+            else
+            {
+                foreach (DataRow row in dtRole.Rows)
+                {
+                    int roleId = Convert.ToInt32(row["ROLE_ID"]);
+                    userRoleIds.Add(roleId);
+                }
+
+                HttpContext.Session.SetString("EMP_ID", empId);
+                HttpContext.Session.SetString("Roles", JsonConvert.SerializeObject(userRoleIds));
+
+                bool redirected = false;
+
+                foreach (int roleId in userRoleIds)
+                {
+                    string pageLink = await _roleEntitiesServices.FindFirstPageLinkByRoleIdAsync(roleId);
+                    Console.WriteLine($"RoleId: {roleId}, PageLink: '{pageLink}'");
+
+                    if (!string.IsNullOrEmpty(pageLink))
+                    {
+                      
+                        if (!pageLink.StartsWith("http"))
+                        {
+                            string baseUrl = $"{Request.Scheme}://{Request.Host}/"; 
+                            pageLink = $"{baseUrl}{pageLink}"; 
+                        }
+
+                        redirected = true;
+                        return Redirect(pageLink);
+                    }
+                }
+
+
+            }
+
+
+            ViewBag.WarningMessage = warningMessage;
+            ViewBag.ShowUploadButton = showUploadButton;
+            return View();
+        }
+
+
+
+
+
+
+
+
+        //public async Task<IActionResult> AuthByEmpId(string empId, string origin)
         //{
-        //    string msgErr = string.Empty;
-        //    UserProfileSessionModels userRole = new UserProfileSessionModels();
+        //    string globalErrMsg = string.Empty;
+        //    JObject json;
 
-        //    // Call GetUsernameRoleAsync from AuthenService
-        //    var dtRole = await _authenService.GetUsernameRoleAsync(empId);  // Asynchronously fetch role data
-
-        //    if (dtRole.Rows.Count > 0)
+        //    try
         //    {
-        //        if (dtRole.Rows.Count == 1)
+        //        var client = _httpClientFactory.CreateClient();
+        //        string requestUrl = DefaultConfigData.webUrl + "?username=" + empId;
+
+
+
+
+        //        var response = await client.GetAsync(requestUrl); 
+
+        //        if (response.IsSuccessStatusCode)
         //        {
-        //            string roleName = dtRole.Rows[0]["ROLE"].ToString().Trim();
 
-        //            // Get first page link by role name
-        //            string firstPageLink = await _authenService.FindFirstPageLinkByRoleNameAsync(empId, roleName);
+        //            var responseString = await response.Content.ReadAsStringAsync();
+        //            string decoderesponseString = System.Text.RegularExpressions.Regex.Unescape(responseString);
 
-        //            if (!string.IsNullOrEmpty(firstPageLink))
+        //            var jsonResponse = JsonSerializer.Deserialize<JsonElement>(decoderesponseString);
+
+        //            var error = jsonResponse.GetProperty("error").GetString();
+        //            var status = jsonResponse.GetProperty("status").GetString();
+
+        //            if (!string.IsNullOrEmpty(error))
         //            {
-        //                userRole.RoleName = roleName;
-        //                userRole.OnSet();
-
-        //                string redirectLink = string.Format("~/{0}", firstPageLink);
-        //                return Redirect(redirectLink);
+        //                globalErrMsg += error;
         //            }
         //            else
         //            {
-        //                msgErr = "ไม่พบหน้าเว็บสำหรับเข้าใช้งาน กรุณาตรวจสอบ";
+        //                var data = jsonResponse.GetProperty("data");
+        //                var uid = data.GetProperty("uid").GetString();
+        //                var nameTh = data.GetProperty("empNameTh").GetString();
+        //                var surnameTh = data.GetProperty("empSurnameTh").GetString();
+
+
+        //                var userProfile = new UsersName
+        //                {
+        //                    EMP_ID = uid,
+        //                    EMP_NAME = nameTh,
+        //                    EMP_SURNAME = surnameTh
+
+        //                };
+
+
+
+
+
+        //                var dtRole = await _authenService.GetUsernameRoleAsync(uid);
+
+
+
         //            }
         //        }
         //        else
         //        {
-        //            return RedirectToAction("Index", "Import");
+        //            globalErrMsg += "Error in response from LDAP.";
         //        }
         //    }
-        //    else
+        //    catch (Exception ex)
         //    {
-        //        msgErr = "ไม่พบ Role ในการเข้าใช้งาน กรุณาติดต่อแอดมิน #423";
+        //        globalErrMsg += ex.Message;
         //    }
 
-        //    // Send back error message if we couldn't find the role
-        //    ViewBag.ErrorMessage = msgErr;
-        //    return View("Error");  // Or any other view you want to show
+        //    ViewBag.ErrorMessage = globalErrMsg;
+        //    return View("Index");  
         //}
-
-
-        public async Task<IActionResult> AuthByEmpId(string empId, string origin)
-        {
-            string globalErrMsg = string.Empty;
-            JObject json;
-
-            try
-            {
-                var client = _httpClientFactory.CreateClient();
-                string requestUrl = DefaultConfigData.webUrl + "?username=" + empId;
-
-
-
-
-                var response = await client.GetAsync(requestUrl); 
-
-                if (response.IsSuccessStatusCode)
-                {
-                    
-                    var responseString = await response.Content.ReadAsStringAsync();
-                    string decoderesponseString = System.Text.RegularExpressions.Regex.Unescape(responseString);
-
-                    var jsonResponse = JsonSerializer.Deserialize<JsonElement>(decoderesponseString);
-
-                    var error = jsonResponse.GetProperty("error").GetString();
-                    var status = jsonResponse.GetProperty("status").GetString();
-
-                    if (!string.IsNullOrEmpty(error))
-                    {
-                        globalErrMsg += error;
-                    }
-                    else
-                    {
-                        var data = jsonResponse.GetProperty("data");
-                        var uid = data.GetProperty("uid").GetString();
-                        var nameTh = data.GetProperty("empNameTh").GetString();
-                        var surnameTh = data.GetProperty("empSurnameTh").GetString();
-
-                       
-                        var userProfile = new UsersName
-                        {
-                            EMP_ID = uid,
-                            EMP_NAME = nameTh,
-                            EMP_SURNAME = surnameTh
-                            
-                        };
-
-
-
-
-
-                        var dtRole = await _authenService.GetUsernameRoleAsync(uid);
-                      
-
-
-                    }
-                }
-                else
-                {
-                    globalErrMsg += "Error in response from LDAP.";
-                }
-            }
-            catch (Exception ex)
-            {
-                globalErrMsg += ex.Message;
-            }
-
-            ViewBag.ErrorMessage = globalErrMsg;
-            return View("Index");  
-        }
     }
 }

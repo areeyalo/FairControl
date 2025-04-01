@@ -132,6 +132,7 @@
                                 <th>BookID</th>
                                 <th>FairID</th>
                                 <th>Statement Code</th>
+                                <th >Cust No</th>
                                 <th style="white-space: nowrap;">Bill Date</th>
                                 <th>File Name</th>
                                 <th style="white-space: nowrap;">Total Bill</th>
@@ -187,7 +188,8 @@
                                                 @if (firstFairRow)
                                                 {
                                                     <td rowspan="@fileList.Count" class="text-end">@item.FAIR_ID</td>
-                                                    <td rowspan="@fileList.Count" class="text-end">@item.FAIR_STATEMENT_CODE</td>  
+                                                    <td rowspan="@fileList.Count" class="text-end">@item.FAIR_STATEMENT_CODE</td>
+                                                    <td rowspan="@fileList.Count" class="text-end">@item.CUSTID</td>
                                                     <td rowspan="@fileList.Count" class="text-end">
                                                         @(item.BILL_DATE?.ToString("dd/MM/yyyy"))
                                                     </td>

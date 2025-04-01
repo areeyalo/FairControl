@@ -22,7 +22,7 @@
 
     <div class="container mt--8 pb-5">
         <div class="row justify-content-center">
-            <div class="col-lg-5 col-md-7">
+            <div class="col-lg-5 col-md-7"> 
                 <div class="card bg-white border-0 mb-0 shadow-lg rounded-4">
 
                     
@@ -44,7 +44,7 @@
                                         <input type="password" name="Password" class="form-control form-control-user" placeholder="Password" required>
                                     </div>
                                 </div>
-                                @* <input type="hidden" name="empId" value="@Model.EmpId" /> *@
+                               
                                 <div class="text-center">
                                     <button type="submit" class="btn btn-primary my-4">Sign In</button>
                                 </div>
@@ -60,3 +60,35 @@
     </div>
 
 </div>
+<div class="modal fade" id="warningModal" tabindex="-1" aria-labelledby="warningModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header bg-warning text-black">
+                <h5 class="modal-title" id="warningModalLabel">แจ้งเตือน</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p id="modalMessage">@ViewBag.WarningMessage</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+@if (!string.IsNullOrEmpty(ViewBag.WarningMessage))
+{
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            setTimeout(function () { // Delay เพื่อให้ Modal โหลดครบก่อนแสดง
+                var modalMessage = document.getElementById("modalMessage");
+                if (modalMessage) {
+                    modalMessage.innerHTML = "@Html.Raw(ViewBag.WarningMessage)";
+                }
+                var warningModal = new bootstrap.Modal(document.getElementById("warningModal"));
+                warningModal.show();
+            }, 500); // รอ 500ms ก่อนแสดง Modal
+        });
+    </script>
+}
+

@@ -198,7 +198,7 @@
                                             </td>
                                             <td class="text-end" style=" background-color: #E6D1F1" ;>
                                                 @(item.TOTAL_AMT_EXCVAT.HasValue && item.TOTAL_AMT_EXCVAT.HasValue && item.TOTAL_AMT_EXCVAT.Value != 0
-                                                    ? item.TOTAL_AMT_EXCVAT.Value.ToString("N0")
+                                                    ? item.TOTAL_AMT_EXCVAT.Value.ToString("N2")
                                                     : "-")
                                             </td>
 
@@ -210,7 +210,7 @@
                                             </td>
                                             <td class="text-end" style=" background-color: #C3EEFA" ;>
                                                 @(item.TOTAL_NETAMT_INCVAT.HasValue && item.TOTAL_NETAMT_INCVAT.HasValue && item.TOTAL_NETAMT_INCVAT.Value != 0
-                                                    ? item.TOTAL_NETAMT_INCVAT.Value.ToString("N0")
+                                                    ? item.TOTAL_NETAMT_INCVAT.Value.ToString("N2")
                                                     : "-")
                                             </td>
 
@@ -224,12 +224,12 @@
                                          
                                             <td class="text-end" style="background-color: #DDF2D1" ;>
                                                 @(item.TOTAL_AMT_EXCVAT.HasValue && item.TOTAL_AMT_EXCVAT.HasValue && item.TOTAL_AMT_EXCVAT.Value != 0 
-                                                     ? item.TOTAL_AMT_EXCVAT.Value.ToString("N0") 
+                                                     ? item.TOTAL_AMT_EXCVAT.Value.ToString("N2") 
                                                      : "-") 
                                              </td>
                                             <td class="text-end" style="background-color: #DDF2D1" ;>
                                                 @(item.TOTAL_AMOUNT.HasValue && item.TOTAL_AMOUNT.HasValue && item.TOTAL_AMOUNT.Value != 0 
-                                                     ? item.TOTAL_AMOUNT.Value.ToString("N0") 
+                                                     ? item.TOTAL_AMOUNT.Value.ToString("N2") 
                                                      : "-") 
                                              </td> 
 
@@ -274,7 +274,7 @@
                         else
                         {
                             <tr>
-                                <td colspan="20" class="text-center">🚨 No data found!</td>
+                                <td colspan="30" class="text-center">🚨 No data found!</td>
                             </tr>
                         }
                     </tbody>
@@ -297,17 +297,17 @@
                                 <td class="text-center" colspan="8">รวม</td>
                                 <td class="text-end" style="background-color: #E6D1F1">@totalBillEcxVat</td>
                                 <td class="text-end" style="background-color: #E6D1F1">@totalQtyExVat.ToString("N0")</td>
-                                <td class="text-end" style="background-color: #E6D1F1">@totalAmtExVat.ToString("N0")</td>
+                                <td class="text-end" style="background-color: #E6D1F1">@totalAmtExVat.ToString("N2")</td>
 
                                 <td class="text-end" style="background-color: #C3EEFA">@totalBillTax.ToString("N0")</td>
                                 <td class="text-end" style="background-color: #C3EEFA">@totalQtyBillTax.ToString("N0")</td>
-                                <td class="text-end" style="background-color: #C3EEFA">@totalNetAmtIncVat.ToString("N0")</td>
+                                <td class="text-end" style="background-color: #C3EEFA">@totalNetAmtIncVat.ToString("N2")</td>
 
                                 <td class="text-end" style="background-color: #CDEBC5">@totalBill</td>
                                 <td class="text-end" style="background-color: #CDEBC5">@totalQty.ToString("N0")</td>
 
-                                <td class="text-end" style="background-color: #DDF2D1">@totalAmtExVat.ToString("N0")</td>
-                                <td class="text-end" style="background-color: #DDF2D1">@totalAmount.ToString("N0")</td>
+                                <td class="text-end" style="background-color: #DDF2D1">@totalAmtExVat.ToString("N2")</td>
+                                <td class="text-end" style="background-color: #DDF2D1">@totalAmount.ToString("N2")</td>
 
                                 <td colspan="3"></td> 
                             </tr>
@@ -348,15 +348,15 @@
 <div class="modal fade" id="warningModal" tabindex="-1" aria-labelledby="warningModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content">
-            <div class="modal-header bg-warning">
+            <div class="modal-header bg-warning text-black">
                 <h5 class="modal-title" id="warningModalLabel">แจ้งเตือน</h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body">
-                กรุณาเลือก BookId เพื่อทำการอนุมัติ
+                <p id="modalMessage"></p>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">OK</button>
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
             </div>
         </div>
     </div>

@@ -19,19 +19,26 @@ namespace FairControlManagement.Services
 
         public async Task SaveLogsUserLoginAsync(string empId, string nameTh, string surnameTh)
         {
+            
+
+            if (string.IsNullOrWhiteSpace(empId))
+            {
+                Console.WriteLine("⚠️ empId เป็นค่าว่างหรือ null!");
+                return;
+            }
             string errMsg = string.Empty;
 
             using (SqlConnection conn = new SqlConnection(_connectionString))
             {
                 try
                 {
-                    string queryString = @"INSERT INTO LOG_USER_LOGIN(LOG_USERNAME, LOG_EMPNAME, LOG_EMPSURNAME) 
-                                           VALUES(@username, @empname, @empsurname)";
+                    string queryString = @"INSERT INTO FCM_LOG_USER_LOGIN(LOG_USERNAME, LOG_EMPNAME, LOG_EMPSURNAME, LOG_TIMESTAMP) 
+                                           VALUES(@empId, @empname, @empsurname, GETDATE())";
                     await conn.OpenAsync();
 
                     using (SqlCommand command = new SqlCommand(queryString, conn))
                     {
-                        command.Parameters.Add("@username", SqlDbType.NVarChar).Value = empId;
+                        command.Parameters.Add("@empId", SqlDbType.NVarChar).Value = empId;
                         command.Parameters.Add("@empname", SqlDbType.NVarChar).Value = nameTh;
                         command.Parameters.Add("@empsurname", SqlDbType.NVarChar).Value = surnameTh;
 
@@ -52,7 +59,7 @@ namespace FairControlManagement.Services
             }
         }
 
-      
+
         public async Task SaveLogMasterUserAsync(string empId, string nameTh, string surnameTh)
         {
             string errMsg = string.Empty;
@@ -89,7 +96,7 @@ namespace FairControlManagement.Services
                 catch (Exception ex)
                 {
                     errMsg = ex.Message;
-                  
+
                 }
             }
         }
@@ -100,7 +107,11 @@ namespace FairControlManagement.Services
             DataTable dt = new DataTable();
             string errMsg = string.Empty;
 
-            string queryStr = "SELECT * FROM MASTER_USER_ROLE WHERE EMP_ID = @empId AND FLAG_DEL != '1'";
+            string queryStr = @"
+        SELECT mur.EMP_ID, mur.ROLE, mr.ROLE_ID
+        FROM MASTER_USER_ROLE mur
+        JOIN MASTER_ROLES mr ON mur.ROLE = mr.ROLE_NAME
+        WHERE mur.EMP_ID = @empId AND mur.FLAG_DEL != '1'";
 
             using (SqlConnection conn = new SqlConnection(_connectionString))
             {
@@ -109,7 +120,6 @@ namespace FairControlManagement.Services
                     await conn.OpenAsync();
                     using (SqlCommand command = new SqlCommand(queryStr, conn))
                     {
-                      
                         if (string.IsNullOrEmpty(empId))
                         {
                             throw new ArgumentNullException("empId", "empId cannot be null or empty");
@@ -126,36 +136,13 @@ namespace FairControlManagement.Services
                 catch (Exception ex)
                 {
                     errMsg = ex.Message;
-                   
                 }
             }
 
             return dt;
         }
 
-        public async Task<string> FindFirstPageLinkByRoleIdAsync(string roleId)
-        {
-            string pageLink = string.Empty;
-            string query = "SELECT TOP 1 PAGE_NAME FROM FCM_MASTER_PAGE WHERE ROLE_ID = @roleId ORDER BY PAGE_ORDER ASC";
 
-            using (SqlConnection conn = new SqlConnection(_connectionString))
-            {
-                await conn.OpenAsync();
-                using (SqlCommand command = new SqlCommand(query, conn))
-                {
-                    command.Parameters.Add("@roleId", SqlDbType.NVarChar).Value = roleId;
-                    using (SqlDataReader reader = await command.ExecuteReaderAsync())
-                    {
-                        if (reader.Read())
-                        {
-                            pageLink = reader["PAGE_NAME"].ToString();
-                        }
-                    }
-                }
-            }
-
-            return pageLink;
-        }
 
         public UserName FindUsername(string empId, ref string errMsg)
         {
@@ -180,7 +167,7 @@ namespace FairControlManagement.Services
                                     EMP_ID = reader["EMP_ID"].ToString(),
                                     EMP_NAME = reader["EMP_NAME"].ToString(),
                                     EMP_SURNAME = reader["EMP_SURNAME"].ToString(),
-                                 
+
                                 };
                             }
                         }
