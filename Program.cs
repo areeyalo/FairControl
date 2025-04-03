@@ -38,7 +38,7 @@ if (!app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 app.UseStaticFiles();
-
+app.UsePathBase("/FCM"); 
 app.UseRouting();
 app.UseAuthorization();
 app.UseAuthorization();

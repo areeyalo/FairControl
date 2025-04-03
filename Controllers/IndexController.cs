@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System.Collections.Concurrent;
+using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using System.Reflection;
@@ -149,7 +150,7 @@ namespace FairControlManagement.Controllers
 
 
 
-     
+        private static ConcurrentDictionary<string, bool> uploadLocks = new ConcurrentDictionary<string, bool>();
         [HttpPost("Import")]
         public async Task<IActionResult> Import([FromForm] UploadFairData data)
         {
@@ -219,7 +220,14 @@ namespace FairControlManagement.Controllers
 
         }
 
+            if (uploadLocks.Any(x => x.Value))
+            {
+                ViewBag.WarningMessage = "มีพนักงานท่านอื่นกำลังอัปโหลดไฟล์ กรุณารอให้เสร็จก่อน";
+                return View("Import");
+            }
+            uploadLocks[empId] = true;
 
+            uploadLocks[empId] = true;
             var fairHeadType = _context.FairData
                         .Where(f => f.FAIR_ID == data.SelectFairId)
                         .Select(f => f.FAIR_HEAD_TYPE)
@@ -471,6 +479,7 @@ namespace FairControlManagement.Controllers
                         _context.SaveChanges();
 
                     }
+
                     else
                     {
                         
@@ -714,7 +723,9 @@ namespace FairControlManagement.Controllers
                     {
                         selectFairItems = fairs,
                         FairData = fairData
+
                     };
+
                     ViewBag.FairList = fairs;
                     return View(response);
 
@@ -726,6 +737,11 @@ namespace FairControlManagement.Controllers
                     transaction.Rollback();
                     _logger.LogError(ex, "Error while uploading file.");
                     return Json(new { success = false, message = "❌ เกิดข้อผิดพลาดในการอัปโหลดไฟล์! กรุณาลองใหม่" });
+                }
+                finally
+                {
+                   
+                    uploadLocks[empId] = false;
                 }
             }
         }

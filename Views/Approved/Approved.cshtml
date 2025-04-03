@@ -192,7 +192,10 @@
                                                 firstFairRow = false;
                                             }
 
-                                            <td class="text-end" style=" background-color: #E6D1F1" ;>@item.BILL_NO_EXCVAT</td>
+                                            <td class="text-end" style="background-color: #E6D1F1">
+                                                @(item.BILL_NO_EXCVAT == 0 ? "-" : item.BILL_NO_EXCVAT.ToString())
+                                            </td>
+
                                             <td class="text-end" style=" background-color: #E6D1F1" ;>
                                                 @(item.QTY_EXCVAT.HasValue && item.QTY_EXCVAT != 0 ? item.QTY_EXCVAT.Value.ToString("N0") : "-")
                                             </td>
@@ -204,7 +207,11 @@
 
 
 
-                                            <td class="text-end" style=" background-color: #C3EEFA" ;>@item.BILL_TAX_ID</td>
+                                          
+                                            <td class="text-end" style="background-color: #C3EEFA">
+                                                @(string.IsNullOrEmpty(item.BILL_TAX_ID) || item.BILL_TAX_ID == "0" ? "-" : item.BILL_TAX_ID)
+                                            </td>
+
                                             <td class="text-end" style=" background-color: #C3EEFA" ;>
                                                 @(item.TOTAL_QTY_BILLTAX.HasValue && item.TOTAL_QTY_BILLTAX != 0 ? item.TOTAL_QTY_BILLTAX.Value.ToString("N0") : "-")
                                             </td>
@@ -214,8 +221,12 @@
                                                     : "-")
                                             </td>
 
-                                            <td class="text-end" style=" background-color: #CDEBC5" ;>@item.TOTAL_BILL</td>
 
+
+
+                                            <td class="text-end" style="background-color: #CDEBC5">
+                                                @(item.TOTAL_BILL == 0 ? "-" : item.TOTAL_BILL.ToString())
+                                            </td>
                                             <td class="text-end" style=" background-color: #CDEBC5" ;>
                                                 @(item.TOTAL_QTY.HasValue && item.TOTAL_QTY != 0 ? item.TOTAL_QTY.Value.ToString("N0") : "-") 
                                              </td>

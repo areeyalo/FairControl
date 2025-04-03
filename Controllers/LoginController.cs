@@ -27,9 +27,9 @@ namespace FairControlManagement.Controllers
         private readonly AuthenServices _authenService;
         private readonly RoleEntitiesServices _roleEntitiesServices;
         private readonly IHttpClientFactory _httpClientFactory;
-    
+
         public LoginController(ILogger<LoginController> logger, fairdatabaseContext context,
-                           IWebHostEnvironment env, AuthenServices authenService,IHttpClientFactory httpClientFactory, RoleEntitiesServices roleEntitiesService) 
+                           IWebHostEnvironment env, AuthenServices authenService, IHttpClientFactory httpClientFactory, RoleEntitiesServices roleEntitiesService)
         {
             _env = env;
             _logger = logger;
@@ -38,19 +38,19 @@ namespace FairControlManagement.Controllers
             _httpClientFactory = httpClientFactory;
             _roleEntitiesServices = roleEntitiesService;
         }
-      
+
         public IActionResult Login()
         {
 
             return View();
 
         }
-      
+
         private bool CheckValidUser(string empId, out string errorMsg)
         {
             errorMsg = string.Empty;
 
-           
+
             string errMsg = string.Empty;
 
             UserName userName = _authenService.FindUsername(empId, ref errMsg);
@@ -62,7 +62,7 @@ namespace FairControlManagement.Controllers
             }
 
 
-            if (userName.FLAG_DEL == "1")  
+            if (userName.FLAG_DEL == "1")
             {
                 errorMsg = "คุณไม่มีสิทธิ์เข้าใช้งานในระบบ กรุณาขอเพิ่มสิทธิ์ผ่าน Memo Workflow (หากมีข้อสงสัยกรุณาติดต่อเบอร์ 423)";
                 return false;
@@ -105,7 +105,7 @@ namespace FairControlManagement.Controllers
                     if (!response.IsSuccessStatusCode)
                     {
                         globalErrMsg = "เกิดข้อผิดพลาดขณะร้องขอข้อมูล";
-                        ViewBag.WarningMessage = globalErrMsg; 
+                        ViewBag.WarningMessage = globalErrMsg;
                         return View("Login");
                     }
 
@@ -147,7 +147,7 @@ namespace FairControlManagement.Controllers
                                 return RedirectToAction("CheckRedirectPage", new { empId = userProfile.EMP_ID });
                             }
                         }
-                      
+
                     }
                 }
             }
@@ -160,7 +160,7 @@ namespace FairControlManagement.Controllers
             globalErrMsg = "ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง";
             ViewBag.WarningMessage = globalErrMsg;
             return View("Login");
-          
+
         }
 
         public async Task<IActionResult> CheckRedirectPage(string empId)
@@ -191,111 +191,37 @@ namespace FairControlManagement.Controllers
                 HttpContext.Session.SetString("EMP_ID", empId);
                 HttpContext.Session.SetString("Roles", JsonConvert.SerializeObject(userRoleIds));
 
-                bool redirected = false;
-
-                foreach (int roleId in userRoleIds)
+                if (userRoleIds.Count == 1)
                 {
-                    string pageLink = await _roleEntitiesServices.FindFirstPageLinkByRoleIdAsync(roleId);
-                    Console.WriteLine($"RoleId: {roleId}, PageLink: '{pageLink}'");
+                    string pageLink = await _roleEntitiesServices.FindFirstPageLinkByRoleIdAsync(userRoleIds[0]);
+                    Console.WriteLine($"RoleId: {userRoleIds[0]}, PageLink: '{pageLink}'");
 
                     if (!string.IsNullOrEmpty(pageLink))
                     {
-                      
                         if (!pageLink.StartsWith("http"))
                         {
-                            string baseUrl = $"{Request.Scheme}://{Request.Host}/"; 
-                            pageLink = $"{baseUrl}{pageLink}"; 
+                            string baseUrl = $"{Request.Scheme}://{Request.Host}/";
+                            pageLink = $"{baseUrl}{pageLink}";
                         }
-
-                        redirected = true;
                         return Redirect(pageLink);
                     }
                 }
-
-
+                else
+                {
+                    return RedirectToAction("Role", "Role");
+                }
             }
-
 
             ViewBag.WarningMessage = warningMessage;
             ViewBag.ShowUploadButton = showUploadButton;
             return View();
         }
 
+    
 
 
 
 
 
-
-
-        //public async Task<IActionResult> AuthByEmpId(string empId, string origin)
-        //{
-        //    string globalErrMsg = string.Empty;
-        //    JObject json;
-
-        //    try
-        //    {
-        //        var client = _httpClientFactory.CreateClient();
-        //        string requestUrl = DefaultConfigData.webUrl + "?username=" + empId;
-
-
-
-
-        //        var response = await client.GetAsync(requestUrl); 
-
-        //        if (response.IsSuccessStatusCode)
-        //        {
-
-        //            var responseString = await response.Content.ReadAsStringAsync();
-        //            string decoderesponseString = System.Text.RegularExpressions.Regex.Unescape(responseString);
-
-        //            var jsonResponse = JsonSerializer.Deserialize<JsonElement>(decoderesponseString);
-
-        //            var error = jsonResponse.GetProperty("error").GetString();
-        //            var status = jsonResponse.GetProperty("status").GetString();
-
-        //            if (!string.IsNullOrEmpty(error))
-        //            {
-        //                globalErrMsg += error;
-        //            }
-        //            else
-        //            {
-        //                var data = jsonResponse.GetProperty("data");
-        //                var uid = data.GetProperty("uid").GetString();
-        //                var nameTh = data.GetProperty("empNameTh").GetString();
-        //                var surnameTh = data.GetProperty("empSurnameTh").GetString();
-
-
-        //                var userProfile = new UsersName
-        //                {
-        //                    EMP_ID = uid,
-        //                    EMP_NAME = nameTh,
-        //                    EMP_SURNAME = surnameTh
-
-        //                };
-
-
-
-
-
-        //                var dtRole = await _authenService.GetUsernameRoleAsync(uid);
-
-
-
-        //            }
-        //        }
-        //        else
-        //        {
-        //            globalErrMsg += "Error in response from LDAP.";
-        //        }
-        //    }
-        //    catch (Exception ex)
-        //    {
-        //        globalErrMsg += ex.Message;
-        //    }
-
-        //    ViewBag.ErrorMessage = globalErrMsg;
-        //    return View("Index");  
-        //}
     }
 }

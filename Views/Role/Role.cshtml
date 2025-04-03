@@ -19,68 +19,42 @@
         </div>
 
     </div>
-
     <div class="container mt--8 pb-5">
         <div class="row justify-content-center">
             <div class="col-lg-5 col-md-7">
                 <div class="card bg-white border-0 mb-0 shadow-lg rounded-4">
-
-
-                  
                     <div class="card-body text-center">
-                        <form asp-controller="Role" asp-action="Index" method="post">
-
+                        <form asp-controller="Role" asp-action="SelectRole" method="post">
                             <div class="mt-3">
-                                @* @foreach (var role in Model.Roles) *@
-                                @* { *@
-                                <div class="form-check">
-                                    <input type="radio" class="form-check-input" name="SelectedRole" value="" id="">
-                                    <label class="form-check-label" for="></label>
-                                </div>
-                                @* } *@
+                                @if (ViewBag.Roles != null)
+                                {
+                                    @foreach (var role in ViewBag.Roles)
+                                    {
+                                        <div class="form-check">
+                                            <input type="radio" class="form-check-input" name="roleId" value="@role.ID" id="role_@role.ID">
+                                            <label class="form-check-label" for="role_@role.ID">@role.ROLE</label>
+                                        </div>
+                                    }
+                                }
+                                else
+                                {
+                                    <p class="text-danger">ไม่พบข้อมูล Role</p>
+                                }
                             </div>
 
                             <div class="text-center mt-4">
                                 <button type="submit" class="btn btn-primary">Submit</button>
                             </div>
                         </form>
-                    </div>
 
+
+                    </div>
                 </div>
             </div>
         </div>
     </div>
 
+
+
 </div>
-@* <div class="modal fade" id="warningModal" tabindex="-1" aria-labelledby="warningModalLabel" aria-hidden="true"> *@
-@*     <div class="modal-dialog modal-dialog-centered"> *@
-@*         <div class="modal-content"> *@
-@*             <div class="modal-header bg-warning text-black"> *@
-@*                 <h5 class="modal-title" id="warningModalLabel">แจ้งเตือน</h5> *@
-@*                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button> *@
-@*             </div> *@
-@*             <div class="modal-body"> *@
-@*                 <p id="modalMessage">@ViewBag.WarningMessage</p> *@
-@*             </div> *@
-@*             <div class="modal-footer"> *@
-@*                 <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button> *@
-@*             </div> *@
-@*         </div> *@
-@*     </div> *@
-@* </div> *@
-@* @if (!string.IsNullOrEmpty(ViewBag.WarningMessage)) *@
-@* { *@
-@*     <script> *@
-@*         document.addEventListener("DOMContentLoaded", function () { *@
-@*             setTimeout(function () { // Delay เพื่อให้ Modal โหลดครบก่อนแสดง *@
-@*                 var modalMessage = document.getElementById("modalMessage"); *@
-@*                 if (modalMessage) { *@
-@*                     modalMessage.innerHTML = "@Html.Raw(ViewBag.WarningMessage)"; *@
-@*                 } *@
-@*                 var warningModal = new bootstrap.Modal(document.getElementById("warningModal")); *@
-@*                 warningModal.show(); *@
-@*             }, 500); // รอ 500ms ก่อนแสดง Modal *@
-@*         }); *@
-@*     </script> *@
-@* } *@
 

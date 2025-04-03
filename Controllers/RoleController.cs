@@ -3,6 +3,9 @@ using System.Data;
 using Microsoft.AspNetCore.Mvc;
 using Newtonsoft.Json;
 using FairControlManagement.Models;
+using Microsoft.IdentityModel.Tokens;
+using Microsoft.AspNetCore.Http;
+using FairControlManagement.DTO;
 
 namespace FairControlManagement.Controllers
 {
@@ -25,66 +28,64 @@ namespace FairControlManagement.Controllers
             _httpClientFactory = httpClientFactory;
             _roleEntitiesServices = roleEntitiesService;
         }
-        public IActionResult Role()
+
+        public async Task<IActionResult> Role()
         {
-            return View();
-        }
-        public async Task<IActionResult> CheckRedirectPage(string empId)
-        {
-            string warningMessage = "";
-            bool showUploadButton = true;
-            List<int> userRoleIds = new List<int>();
+            string empId = HttpContext.Session.GetString("EMP_ID");
+            if (string.IsNullOrEmpty(empId))
+            {
+                return RedirectToAction("Login", "Login");
+            }
 
             var dtRole = await _authenService.GetUsernameRoleAsync(empId);
-
             if (dtRole == null || dtRole.Rows.Count == 0)
             {
-                warningMessage = "ไม่พบ Role ในการเข้าใช้งาน กรุณาติดต่อแอดมิน #423";
-                showUploadButton = false;
-
-                ViewBag.WarningMessage = warningMessage;
-                ViewBag.ShowUploadButton = showUploadButton;
+                ViewBag.WarningMessage = "ไม่พบ Role ในการเข้าใช้งาน กรุณาติดต่อแอดมิน #423";
+                ViewBag.ShowUploadButton = false;
                 return View("Login");
             }
-            else
+
+            List<UserRole> roles = new List<UserRole>();
+            foreach (DataRow row in dtRole.Rows)
             {
-                foreach (DataRow row in dtRole.Rows)
+                roles.Add(new UserRole
                 {
-                    int roleId = Convert.ToInt32(row["ROLE_ID"]);
-                    userRoleIds.Add(roleId);
-                }
-
-                HttpContext.Session.SetString("EMP_ID", empId);
-                HttpContext.Session.SetString("Roles", JsonConvert.SerializeObject(userRoleIds));
-
-                bool redirected = false;
-
-                foreach (int roleId in userRoleIds)
-                {
-                    string pageLink = await _roleEntitiesServices.FindFirstPageLinkByRoleIdAsync(roleId);
-                    Console.WriteLine($"RoleId: {roleId}, PageLink: '{pageLink}'");
-
-                    if (!string.IsNullOrEmpty(pageLink))
-                    {
-
-                        if (!pageLink.StartsWith("http"))
-                        {
-                            string baseUrl = $"{Request.Scheme}://{Request.Host}/";
-                            pageLink = $"{baseUrl}{pageLink}";
-                        }
-
-                        redirected = true;
-                        return Redirect(pageLink);
-                    }
-                }
-
-
+                    ID = Convert.ToInt32(row["ROLE_ID"]),
+                    ROLE = row["ROLE"].ToString().Trim()
+                });
             }
 
-
-            ViewBag.WarningMessage = warningMessage;
-            ViewBag.ShowUploadButton = showUploadButton;
+            ViewBag.Roles = roles; 
             return View();
         }
+
+        [HttpPost]
+        public async Task<IActionResult> SelectRole(int roleId)
+        {
+            if (roleId <= 0)
+            {
+                ViewBag.WarningMessage = "กรุณาเลือกสิทธิ์การใช้งาน";
+                return View("Role");
+            }
+
+          
+            HttpContext.Session.SetString("SelectedRole", roleId.ToString());
+
+           
+            string firstPageLink = await _roleEntitiesServices.FindFirstPageLinkByRoleIdAsync(roleId);
+
+            if (string.IsNullOrEmpty(firstPageLink))
+            {
+                ViewBag.WarningMessage = "ไม่พบหน้าเว็บสำหรับเข้าใช้งาน กรุณาตรวจสอบ";
+                return View("Role");
+            }
+
+            return Redirect($"/{firstPageLink}");
+        }
+
+
+
+
+
     }
 }

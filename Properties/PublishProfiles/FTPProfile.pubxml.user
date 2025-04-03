@@ -5,7 +5,8 @@
     <TimeStampOfAssociatedLegacyPublishXmlFile />
     <EncryptedPassword>AQAAANCMnd8BFdERjHoAwE/Cl+sBAAAAQN5dcqkGakaCQPxyk9FYMQAAAAACAAAAAAADZgAAwAAAABAAAACSTd52OSFCHRwAddi5ruM2AAAAAASAAACgAAAAEAAAAFvVYHHE8W6W6P05DMDqKAYYAAAAY57XmCZAHPQFx7/hZ4y1bAf+1cwxBr2SFAAAAJPcc4sSEBjI0SSzqZnzWHvLuw8P</EncryptedPassword>
     <_PublishTargetUrl>ftp://10.11.11.157/FCM</_PublishTargetUrl>
-    <History>False|2025-04-01T09:31:52.9417568Z||;</History>
+    <History>True|2025-04-02T10:01:44.9915584Z||;False|2025-04-02T16:03:49.3724689+07:00||;False|2025-04-02T15:31:01.9404614+07:00||;True|2025-04-02T11:32:21.8137170+07:00||;False|2025-04-01T16:31:52.9417568+07:00||;</History>
+    <LastFailureDetails />
   </PropertyGroup>
   <ItemGroup>
     <File Include="af/Humanizer.resources.dll">
@@ -126,19 +127,22 @@
       <publishTime>01/29/2022 22:04:04</publishTime>
     </File>
     <File Include="FairControlManagement.deps.json">
-      <publishTime>04/01/2025 15:36:06</publishTime>
+      <publishTime>04/02/2025 16:40:47</publishTime>
+    </File>
+    <File Include="FairControlManagement.dll">
+      <publishTime>04/02/2025 16:40:15</publishTime>
     </File>
     <File Include="FairControlManagement.exe">
-      <publishTime>04/01/2025 15:35:58</publishTime>
+      <publishTime>04/02/2025 16:40:15</publishTime>
     </File>
     <File Include="FairControlManagement.pdb">
-      <publishTime>04/01/2025 15:35:58</publishTime>
+      <publishTime>04/02/2025 16:40:15</publishTime>
     </File>
     <File Include="FairControlManagement.runtimeconfig.json">
       <publishTime>04/01/2025 15:36:06</publishTime>
     </File>
     <File Include="FairControlManagement.staticwebassets.endpoints.json">
-      <publishTime>04/01/2025 15:36:26</publishTime>
+      <publishTime>04/02/2025 16:40:55</publishTime>
     </File>
     <File Include="fi-FI/Humanizer.resources.dll">
       <publishTime>01/29/2022 22:04:06</publishTime>
@@ -320,8 +324,50 @@
     <File Include="Microsoft.DotNet.Scaffolding.Shared.dll">
       <publishTime>10/31/2024 09:17:58</publishTime>
     </File>
+    <File Include="Microsoft.EntityFrameworkCore.Abstractions.dll">
+      <publishTime>11/12/2024 09:19:32</publishTime>
+    </File>
+    <File Include="Microsoft.EntityFrameworkCore.dll">
+      <publishTime>11/12/2024 09:20:08</publishTime>
+    </File>
+    <File Include="Microsoft.EntityFrameworkCore.Relational.dll">
+      <publishTime>11/12/2024 09:20:30</publishTime>
+    </File>
+    <File Include="Microsoft.EntityFrameworkCore.SqlServer.dll">
+      <publishTime>11/12/2024 09:21:52</publishTime>
+    </File>
+    <File Include="Microsoft.Extensions.Caching.Abstractions.dll">
+      <publishTime>11/12/2024 04:06:14</publishTime>
+    </File>
+    <File Include="Microsoft.Extensions.Caching.Memory.dll">
+      <publishTime>11/12/2024 04:15:40</publishTime>
+    </File>
+    <File Include="Microsoft.Extensions.Configuration.Abstractions.dll">
+      <publishTime>11/12/2024 04:12:58</publishTime>
+    </File>
+    <File Include="Microsoft.Extensions.DependencyInjection.Abstractions.dll">
+      <publishTime>11/12/2024 04:05:06</publishTime>
+    </File>
+    <File Include="Microsoft.Extensions.DependencyInjection.dll">
+      <publishTime>11/12/2024 04:15:20</publishTime>
+    </File>
     <File Include="Microsoft.Extensions.DependencyModel.dll">
       <publishTime>09/17/2024 06:09:50</publishTime>
+    </File>
+    <File Include="Microsoft.Extensions.Logging.Abstractions.dll">
+      <publishTime>11/12/2024 04:10:06</publishTime>
+    </File>
+    <File Include="Microsoft.Extensions.Logging.dll">
+      <publishTime>11/12/2024 04:15:40</publishTime>
+    </File>
+    <File Include="Microsoft.Extensions.Options.dll">
+      <publishTime>11/12/2024 04:13:40</publishTime>
+    </File>
+    <File Include="Microsoft.Extensions.Primitives.dll">
+      <publishTime>11/12/2024 04:05:24</publishTime>
+    </File>
+    <File Include="Microsoft.Identity.Client.dll">
+      <publishTime>07/06/2024 05:09:28</publishTime>
     </File>
     <File Include="Microsoft.Identity.Client.Extensions.Msal.dll">
       <publishTime>06/07/2024 05:14:52</publishTime>
@@ -347,6 +393,9 @@
     <File Include="Microsoft.NET.StringTools.dll">
       <publishTime>10/20/2023 03:53:06</publishTime>
     </File>
+    <File Include="Microsoft.SqlServer.Server.dll">
+      <publishTime>01/28/2022 00:19:08</publishTime>
+    </File>
     <File Include="Microsoft.VisualStudio.Web.CodeGeneration.Core.dll">
       <publishTime>10/31/2024 09:18:10</publishTime>
     </File>
@@ -360,7 +409,7 @@
       <publishTime>10/31/2024 09:18:06</publishTime>
     </File>
     <File Include="Microsoft.VisualStudio.Web.CodeGeneration.Utils.dll">
-      <publishTime>10/31/2024 09:18:00</publishTime>
+      <publishTime>01/01/0001 00:00:00</publishTime>
     </File>
     <File Include="Microsoft.VisualStudio.Web.CodeGenerators.Mvc.dll">
       <publishTime>10/31/2024 09:18:16</publishTime>
@@ -382,6 +431,9 @@
     </File>
     <File Include="nb/Humanizer.resources.dll">
       <publishTime>01/29/2022 22:04:08</publishTime>
+    </File>
+    <File Include="Newtonsoft.Json.dll">
+      <publishTime>08/03/2023 14:09:54</publishTime>
     </File>
     <File Include="nl/Humanizer.resources.dll">
       <publishTime>01/29/2022 22:04:10</publishTime>
@@ -507,7 +559,7 @@
       <publishTime>08/12/2023 01:56:18</publishTime>
     </File>
     <File Include="runtimes/win/lib/net6.0/Microsoft.Data.SqlClient.dll">
-      <publishTime>08/28/2024 01:23:00</publishTime>
+      <publishTime>01/01/0001 00:00:00</publishTime>
     </File>
     <File Include="runtimes/win/lib/net6.0/System.Runtime.Caching.dll">
       <publishTime>10/23/2021 06:52:44</publishTime>
@@ -552,13 +604,19 @@
       <publishTime>10/18/2022 23:15:46</publishTime>
     </File>
     <File Include="System.Composition.Hosting.dll">
-      <publishTime>10/18/2022 23:16:00</publishTime>
+      <publishTime>01/01/0001 00:00:00</publishTime>
     </File>
     <File Include="System.Composition.Runtime.dll">
       <publishTime>10/18/2022 23:15:46</publishTime>
     </File>
     <File Include="System.Composition.TypedParts.dll">
       <publishTime>10/18/2022 23:16:02</publishTime>
+    </File>
+    <File Include="System.Configuration.ConfigurationManager.dll">
+      <publishTime>10/18/2022 23:17:20</publishTime>
+    </File>
+    <File Include="System.Diagnostics.DiagnosticSource.dll">
+      <publishTime>11/12/2024 04:09:22</publishTime>
     </File>
     <File Include="System.Drawing.Common.dll">
       <publishTime>10/18/2022 23:17:04</publishTime>
@@ -568,6 +626,9 @@
     </File>
     <File Include="System.IdentityModel.Tokens.Jwt.dll">
       <publishTime>12/01/2023 11:31:48</publishTime>
+    </File>
+    <File Include="System.IO.Pipelines.dll">
+      <publishTime>11/12/2024 04:04:58</publishTime>
     </File>
     <File Include="System.Memory.Data.dll">
       <publishTime>04/08/2021 23:45:54</publishTime>
@@ -583,6 +644,12 @@
     </File>
     <File Include="System.Security.Permissions.dll">
       <publishTime>10/18/2022 23:17:12</publishTime>
+    </File>
+    <File Include="System.Text.Encodings.Web.dll">
+      <publishTime>11/12/2024 04:05:10</publishTime>
+    </File>
+    <File Include="System.Text.Json.dll">
+      <publishTime>11/12/2024 04:15:22</publishTime>
     </File>
     <File Include="System.Windows.Extensions.dll">
       <publishTime>10/18/2022 23:17:10</publishTime>
@@ -627,7 +694,7 @@
       <publishTime>01/29/2022 22:04:12</publishTime>
     </File>
     <File Include="web.config">
-      <publishTime>04/01/2025 15:36:44</publishTime>
+      <publishTime>04/02/2025 16:41:21</publishTime>
     </File>
     <File Include="wwwroot/assets/css/bootstrap.min.css">
       <publishTime>03/28/2025 10:24:02</publishTime>
@@ -14606,14 +14673,23 @@
     <File Include="wwwroot/scss/custom/_vendors.scss">
       <publishTime>03/17/2025 14:52:28</publishTime>
     </File>
+    <File Include="wwwroot/uploads/TWC/ORDER1055.FO">
+      <publishTime>04/02/2025 16:37:49</publishTime>
+    </File>
     <File Include="wwwroot/uploads/TWC/ORDER1120.FO">
-      <publishTime>04/01/2025 13:43:04</publishTime>
+      <publishTime>04/02/2025 16:37:49</publishTime>
+    </File>
+    <File Include="wwwroot/uploads/TWC/TAX1055.FO">
+      <publishTime>04/02/2025 16:37:49</publishTime>
     </File>
     <File Include="wwwroot/uploads/TWC/TAX1120.FO">
-      <publishTime>04/01/2025 13:43:04</publishTime>
+      <publishTime>04/02/2025 16:37:49</publishTime>
+    </File>
+    <File Include="wwwroot/uploads/TWC/TOTAL1055.FO">
+      <publishTime>04/02/2025 16:37:48</publishTime>
     </File>
     <File Include="wwwroot/uploads/TWC/TOTAL1120.FO">
-      <publishTime>04/01/2025 13:43:04</publishTime>
+      <publishTime>04/02/2025 16:37:49</publishTime>
     </File>
     <File Include="wwwroot/vendor/%40fortawesome/fontawesome-free/css/all.min.css">
       <publishTime>03/18/2025 09:09:26</publishTime>
@@ -21993,139 +22069,139 @@
       <publishTime>03/18/2025 09:09:59</publishTime>
     </File>
     <File Include="wwwroot/vendor/prismjs/plugins/command-line/prism-command-line.css">
-      <publishTime>03/18/2025 09:10:00</publishTime>
+      <publishTime>01/01/0001 00:00:00</publishTime>
     </File>
     <File Include="wwwroot/vendor/prismjs/plugins/command-line/prism-command-line.min.js">
-      <publishTime>03/18/2025 09:10:00</publishTime>
+      <publishTime>01/01/0001 00:00:00</publishTime>
     </File>
     <File Include="wwwroot/vendor/prismjs/plugins/copy-to-clipboard/prism-copy-to-clipboard.min.js">
-      <publishTime>03/18/2025 09:10:00</publishTime>
+      <publishTime>01/01/0001 00:00:00</publishTime>
     </File>
     <File Include="wwwroot/vendor/prismjs/plugins/custom-class/prism-custom-class.min.js">
-      <publishTime>03/18/2025 09:10:00</publishTime>
+      <publishTime>01/01/0001 00:00:00</publishTime>
     </File>
     <File Include="wwwroot/vendor/prismjs/plugins/data-uri-highlight/prism-data-uri-highlight.min.js">
-      <publishTime>03/18/2025 09:10:00</publishTime>
+      <publishTime>01/01/0001 00:00:00</publishTime>
     </File>
     <File Include="wwwroot/vendor/prismjs/plugins/diff-highlight/prism-diff-highlight.css">
-      <publishTime>03/18/2025 09:10:00</publishTime>
+      <publishTime>01/01/0001 00:00:00</publishTime>
     </File>
     <File Include="wwwroot/vendor/prismjs/plugins/diff-highlight/prism-diff-highlight.min.js">
-      <publishTime>03/18/2025 09:10:00</publishTime>
+      <publishTime>01/01/0001 00:00:00</publishTime>
     </File>
     <File Include="wwwroot/vendor/prismjs/plugins/download-button/prism-download-button.min.js">
-      <publishTime>03/18/2025 09:10:00</publishTime>
+      <publishTime>01/01/0001 00:00:00</publishTime>
     </File>
     <File Include="wwwroot/vendor/prismjs/plugins/file-highlight/prism-file-highlight.min.js">
-      <publishTime>03/18/2025 09:10:00</publishTime>
+      <publishTime>01/01/0001 00:00:00</publishTime>
     </File>
     <File Include="wwwroot/vendor/prismjs/plugins/filter-highlight-all/prism-filter-highlight-all.min.js">
-      <publishTime>03/18/2025 09:10:00</publishTime>
+      <publishTime>01/01/0001 00:00:00</publishTime>
     </File>
     <File Include="wwwroot/vendor/prismjs/plugins/highlight-keywords/prism-highlight-keywords.min.js">
-      <publishTime>03/18/2025 09:10:00</publishTime>
+      <publishTime>01/01/0001 00:00:00</publishTime>
     </File>
     <File Include="wwwroot/vendor/prismjs/plugins/inline-color/prism-inline-color.css">
-      <publishTime>03/18/2025 09:10:00</publishTime>
+      <publishTime>01/01/0001 00:00:00</publishTime>
     </File>
     <File Include="wwwroot/vendor/prismjs/plugins/inline-color/prism-inline-color.min.js">
-      <publishTime>03/18/2025 09:10:00</publishTime>
+      <publishTime>01/01/0001 00:00:00</publishTime>
     </File>
     <File Include="wwwroot/vendor/prismjs/plugins/jsonp-highlight/prism-jsonp-highlight.min.js">
-      <publishTime>03/18/2025 09:10:00</publishTime>
+      <publishTime>01/01/0001 00:00:00</publishTime>
     </File>
     <File Include="wwwroot/vendor/prismjs/plugins/keep-markup/prism-keep-markup.min.js">
-      <publishTime>03/18/2025 09:10:00</publishTime>
+      <publishTime>01/01/0001 00:00:00</publishTime>
     </File>
     <File Include="wwwroot/vendor/prismjs/plugins/line-highlight/prism-line-highlight.css">
-      <publishTime>03/18/2025 09:10:00</publishTime>
+      <publishTime>01/01/0001 00:00:00</publishTime>
     </File>
     <File Include="wwwroot/vendor/prismjs/plugins/line-highlight/prism-line-highlight.min.js">
-      <publishTime>03/18/2025 09:10:00</publishTime>
+      <publishTime>01/01/0001 00:00:00</publishTime>
     </File>
     <File Include="wwwroot/vendor/prismjs/plugins/line-numbers/prism-line-numbers.css">
-      <publishTime>03/18/2025 09:10:00</publishTime>
+      <publishTime>01/01/0001 00:00:00</publishTime>
     </File>
     <File Include="wwwroot/vendor/prismjs/plugins/line-numbers/prism-line-numbers.min.js">
-      <publishTime>03/18/2025 09:10:00</publishTime>
+      <publishTime>01/01/0001 00:00:00</publishTime>
     </File>
     <File Include="wwwroot/vendor/prismjs/plugins/match-braces/prism-match-braces.css">
-      <publishTime>03/18/2025 09:10:00</publishTime>
+      <publishTime>01/01/0001 00:00:00</publishTime>
     </File>
     <File Include="wwwroot/vendor/prismjs/plugins/match-braces/prism-match-braces.min.js">
-      <publishTime>03/18/2025 09:10:00</publishTime>
+      <publishTime>01/01/0001 00:00:00</publishTime>
     </File>
     <File Include="wwwroot/vendor/prismjs/plugins/normalize-whitespace/prism-normalize-whitespace.min.js">
-      <publishTime>03/18/2025 09:10:00</publishTime>
+      <publishTime>01/01/0001 00:00:00</publishTime>
     </File>
     <File Include="wwwroot/vendor/prismjs/plugins/previewers/prism-previewers.css">
-      <publishTime>03/18/2025 09:10:00</publishTime>
+      <publishTime>01/01/0001 00:00:00</publishTime>
     </File>
     <File Include="wwwroot/vendor/prismjs/plugins/previewers/prism-previewers.min.js">
-      <publishTime>03/18/2025 09:10:00</publishTime>
+      <publishTime>01/01/0001 00:00:00</publishTime>
     </File>
     <File Include="wwwroot/vendor/prismjs/plugins/remove-initial-line-feed/prism-remove-initial-line-feed.min.js">
-      <publishTime>03/18/2025 09:10:00</publishTime>
+      <publishTime>01/01/0001 00:00:00</publishTime>
     </File>
     <File Include="wwwroot/vendor/prismjs/plugins/show-invisibles/prism-show-invisibles.css">
-      <publishTime>03/18/2025 09:10:00</publishTime>
+      <publishTime>01/01/0001 00:00:00</publishTime>
     </File>
     <File Include="wwwroot/vendor/prismjs/plugins/show-invisibles/prism-show-invisibles.min.js">
-      <publishTime>03/18/2025 09:10:00</publishTime>
+      <publishTime>01/01/0001 00:00:00</publishTime>
     </File>
     <File Include="wwwroot/vendor/prismjs/plugins/show-language/prism-show-language.min.js">
-      <publishTime>03/18/2025 09:10:00</publishTime>
+      <publishTime>01/01/0001 00:00:00</publishTime>
     </File>
     <File Include="wwwroot/vendor/prismjs/plugins/toolbar/prism-toolbar.css">
-      <publishTime>03/18/2025 09:10:00</publishTime>
+      <publishTime>01/01/0001 00:00:00</publishTime>
     </File>
     <File Include="wwwroot/vendor/prismjs/plugins/toolbar/prism-toolbar.min.js">
-      <publishTime>03/18/2025 09:10:00</publishTime>
+      <publishTime>01/01/0001 00:00:00</publishTime>
     </File>
     <File Include="wwwroot/vendor/prismjs/plugins/unescaped-markup/prism-unescaped-markup.css">
-      <publishTime>03/18/2025 09:10:00</publishTime>
+      <publishTime>01/01/0001 00:00:00</publishTime>
     </File>
     <File Include="wwwroot/vendor/prismjs/plugins/unescaped-markup/prism-unescaped-markup.min.js">
-      <publishTime>03/18/2025 09:10:00</publishTime>
+      <publishTime>01/01/0001 00:00:00</publishTime>
     </File>
     <File Include="wwwroot/vendor/prismjs/plugins/wpd/prism-wpd.css">
-      <publishTime>03/18/2025 09:10:00</publishTime>
+      <publishTime>01/01/0001 00:00:00</publishTime>
     </File>
     <File Include="wwwroot/vendor/prismjs/plugins/wpd/prism-wpd.min.js">
-      <publishTime>03/18/2025 09:10:00</publishTime>
+      <publishTime>01/01/0001 00:00:00</publishTime>
     </File>
     <File Include="wwwroot/vendor/prismjs/prism.js">
       <publishTime>03/18/2025 09:09:56</publishTime>
     </File>
     <File Include="wwwroot/vendor/prismjs/themes/prism-coy.css">
-      <publishTime>03/18/2025 09:10:00</publishTime>
+      <publishTime>01/01/0001 00:00:00</publishTime>
     </File>
     <File Include="wwwroot/vendor/prismjs/themes/prism-dark.css">
-      <publishTime>03/18/2025 09:10:00</publishTime>
+      <publishTime>01/01/0001 00:00:00</publishTime>
     </File>
     <File Include="wwwroot/vendor/prismjs/themes/prism-funky.css">
-      <publishTime>03/18/2025 09:10:00</publishTime>
+      <publishTime>01/01/0001 00:00:00</publishTime>
     </File>
     <File Include="wwwroot/vendor/prismjs/themes/prism-okaidia.css">
-      <publishTime>03/18/2025 09:10:00</publishTime>
+      <publishTime>01/01/0001 00:00:00</publishTime>
     </File>
     <File Include="wwwroot/vendor/prismjs/themes/prism-solarizedlight.css">
-      <publishTime>03/18/2025 09:10:00</publishTime>
+      <publishTime>01/01/0001 00:00:00</publishTime>
     </File>
     <File Include="wwwroot/vendor/prismjs/themes/prism-tomorrow.css">
-      <publishTime>03/18/2025 09:10:00</publishTime>
+      <publishTime>01/01/0001 00:00:00</publishTime>
     </File>
     <File Include="wwwroot/vendor/prismjs/themes/prism-twilight.css">
-      <publishTime>03/18/2025 09:10:00</publishTime>
+      <publishTime>01/01/0001 00:00:00</publishTime>
     </File>
     <File Include="wwwroot/vendor/prismjs/themes/prism.css">
-      <publishTime>03/18/2025 09:10:00</publishTime>
+      <publishTime>01/01/0001 00:00:00</publishTime>
     </File>
     <File Include="wwwroot/vendor/quill/dist/quill.bubble.css">
-      <publishTime>03/18/2025 09:10:00</publishTime>
+      <publishTime>01/01/0001 00:00:00</publishTime>
     </File>
     <File Include="wwwroot/vendor/quill/dist/quill.core.css">
-      <publishTime>03/18/2025 09:10:00</publishTime>
+      <publishTime>01/01/0001 00:00:00</publishTime>
     </File>
     <File Include="wwwroot/vendor/quill/dist/quill.core.js">
       <publishTime>03/18/2025 09:10:01</publishTime>
