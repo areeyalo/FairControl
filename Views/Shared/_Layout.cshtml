@@ -9,6 +9,7 @@
 
 
 
+
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css">
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true">
     <link rel="stylesheet" href="~/FairControlManagement.styles.css" asp-append-version="true">
@@ -33,12 +34,12 @@
                 <i id="toggleSidebar" class="fas fa-bars" style="font-size: 30px; cursor: pointer; color: white;"></i>
                 @if (roleId == "1" || roleId == "2")
                 {
-        <a class="navbar-brand ms-4 text-white nav-link" href="/Index/Import" style="font-size: 24px; font-weight: bold;">Fair Control Management</a>
+        <a class="navbar-brand ms-4 text-white nav-link" href="/Import" style="font-size: 24px; font-weight: bold;">Fair Control Management</a>
                 }
                
                 else if (roleId == "4")
                 {
-        <a class="navbar-brand ms-4 text-white nav-link" href="/Approved/Approved" style="font-size: 24px; font-weight: bold;">Fair Control Management</a>
+        <a class="navbar-brand ms-4 text-white nav-link" href="/Approved" style="font-size: 24px; font-weight: bold;">Fair Control Management</a>
                 }
 
             </div>
@@ -53,7 +54,7 @@
                 @if (roleId == "1" || roleId == "2")
                 {
                     <li class="nav-item ms-2 mt-2">
-                        <a class="nav-link" href="/Index/Import">
+                        <a class="nav-link" href="/Import">
                             <i class="fas fa-file-import"></i> Import files
                         </a>
                     </li>
@@ -62,7 +63,7 @@
                 @if (roleId == "4" ) 
                 {
                     <li class="nav-item ms-2 mt-2">
-                        <a class="nav-link" href="/Approved/Approved">
+                        <a class="nav-link" href="/Approved">
                             <i class="fas fa-check-square"></i> Approved Files
                         </a>
                     </li>

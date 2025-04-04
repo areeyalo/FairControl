@@ -17,7 +17,7 @@ namespace FairControlManagement.DTO
         public string FAIR_DESC { get; set; } 
         public string BOOK_ID { get; set; }
         public decimal? SUM_AMOUNT { get; set; }
-
+     
         public int TOTAL_BILLTAX { get; set; }
         public decimal? SUM_AMT_BILLTAX { get; set; }
         public string BOOK_NO { get; set; }

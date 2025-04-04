@@ -170,7 +170,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
             try {
                
-                let response = await fetch(`/Index/GetFairHeadType?fairId=${fairId}`);
+                let response = await fetch(`/Import/GetFairHeadType?fairId=${fairId}`);
                 let data = await response.json();
 
                 if (!data.success) {
@@ -179,7 +179,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 }
 
                 let fairHeadType = data.fairHeadType;
-                let allowedExtensions = ["fo", "txt"];
+                let allowedExtensions = ["fo"];
                 let validPrefixes = [];
 
                 if (fairHeadType == "10") {
@@ -298,7 +298,7 @@ document.addEventListener('DOMContentLoaded', function () {
             $("#fileDetailModal").modal("show");
 
             $.ajax({
-                url: "/Index/GetFileDetail",
+                url: "/Import/GetFileDetail",
                 type: "GET",
                 data: { fileId: fileId },
                 success: function (response) {

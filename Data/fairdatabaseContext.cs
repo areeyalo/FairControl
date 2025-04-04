@@ -34,6 +34,7 @@ public partial class fairdatabaseContext : DbContext
 
     public DbSet<MasterPage> MasterPage { get; set; }
 
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
        
@@ -139,6 +140,8 @@ public partial class fairdatabaseContext : DbContext
 
             entity.Property(e => e.FAIR_HEAD_TYPE)
              .HasMaxLength(20);
+
+
 
             entity.HasOne(e => e.Fair)
        .WithMany()
@@ -390,6 +393,8 @@ public partial class fairdatabaseContext : DbContext
 
 
         });
+      
+
 
         modelBuilder.Entity<MasterRoles>(entity =>
         {

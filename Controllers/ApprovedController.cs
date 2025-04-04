@@ -1,11 +1,10 @@
-﻿using System.Net;
-using System.Text.RegularExpressions;
-using FairControlManagement.DTO;
+﻿using FairControlManagement.DTO;
 using FairControlManagement.Models;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.FileSystemGlobbing.Internal;
 using Newtonsoft.Json;
 
 namespace FairControlManagement.Controllers
@@ -23,20 +22,19 @@ namespace FairControlManagement.Controllers
             _context = context;
         }
 
-        public IActionResult Approved(int? fairId)
+        public ActionResult Index(int? fairId)
         {
-
             var userProfile = HttpContext.Session.GetString("UserProfile");
             if (string.IsNullOrEmpty(userProfile))
             {
-                return RedirectToAction("Login", "Login");
+                return RedirectToAction("Login");
             }
 
             string rolesJson = HttpContext.Session.GetString("Roles");
             List<int> roleIds = rolesJson != null ? JsonConvert.DeserializeObject<List<int>>(rolesJson) : new List<int>();
 
 
-            if (roleIds.Contains(4) )
+            if (roleIds.Contains(4))
             {
                 try
                 {
@@ -71,12 +69,13 @@ namespace FairControlManagement.Controllers
             else
             {
 
-                return RedirectToAction("Login", "Login");
+                return RedirectToAction("Login");
             }
         }
+
         public IActionResult Search(DateTime? startDate = null, DateTime? endDate = null, string fairDesc = "")
         {
-           
+
             var fairDataWithDates = (from uploadFile in _context.UploadsFile
                                      join fair in _context.FairData
                                      on uploadFile.FAIR_ID equals fair.FAIR_ID
@@ -88,9 +87,9 @@ namespace FairControlManagement.Controllers
                                          fair.FAIR_START_DATE,
                                          fair.FAIR_END_DATE
                                      })
-                                     .ToList(); 
+                                     .ToList();
 
-            
+
             if (startDate.HasValue && endDate.HasValue)
             {
                 fairDataWithDates = fairDataWithDates
@@ -106,7 +105,7 @@ namespace FairControlManagement.Controllers
                 fairDataWithDates = fairDataWithDates.Where(f => f.FAIR_END_DATE <= endDate.Value).ToList();
             }
 
-          
+
             if (!string.IsNullOrEmpty(fairDesc))
             {
                 fairDataWithDates = fairDataWithDates
@@ -114,7 +113,7 @@ namespace FairControlManagement.Controllers
                     .ToList();
             }
 
-            
+
             var fairs = fairDataWithDates
                 .GroupBy(f => f.FAIR_ID)
                 .Select(g => g.First())
@@ -126,7 +125,7 @@ namespace FairControlManagement.Controllers
                 })
                 .ToList();
 
-           
+
             UploadFairData response = new UploadFairData
             {
                 selectFairItems = fairs
@@ -143,11 +142,11 @@ namespace FairControlManagement.Controllers
             ViewBag.EndDate = endDate?.ToString("dd/MM/yyyy");
             ViewBag.SelectedFairDesc = fairDesc;
 
-            return View("Approved", response);
+            return View("Index", response);
         }
 
 
-      
+
 
 
 
@@ -173,7 +172,7 @@ namespace FairControlManagement.Controllers
 
             var fairInfo = _context.FairData
                .Where(f => f.FAIR_ID == fairId)
-               .Select(f => new { f.FAIR_ID, f.FAIR_DESC,f.CUSTID })
+               .Select(f => new { f.FAIR_ID, f.FAIR_DESC, f.CUSTID })
                .FirstOrDefault();
 
             var fairDataTable = _context.UploadsFile
@@ -186,16 +185,16 @@ namespace FairControlManagement.Controllers
                     var fileList = new List<FairDataDTO>();
 
                     var totalFile = group.FirstOrDefault(f => f.FILE_NAME.Contains("TOTAL") || f.FILE_NAME.Contains("STOT"));
-                  
+
                     var filesTotalList = _context.ImportTotalFile
                       .Where(t => t.FLAG_DEL == "0")
                       .ToList();
-                   
+
 
                     var bookTotalList = filesTotalList.Where(t => t.BOOK_NO == bookId).ToList();
-                   
 
-                 
+
+
 
                     if (totalFile != null)
                     {
@@ -206,14 +205,14 @@ namespace FairControlManagement.Controllers
                             FILE_NAME = totalFile.FILE_NAME ?? "-",
                             FAIR_STATEMENT_CODE = string.IsNullOrEmpty(totalFile.FAIR_STATEMENT_CODE) ? "-" : totalFile.FAIR_STATEMENT_CODE,
                             CUSTID = totalFile.CUSTID ?? "-",
-                            BOOK_ID = bookId, 
-                            BILL_DATE = totalFile.BILL_DATE ,
+                            BOOK_ID = bookId,
+                            BILL_DATE = totalFile.BILL_DATE,
                             TOTAL_BILL = totalFile.TOTAL_BILL ?? 0,
                             BILL_NO_EXCVAT = bookTotalList
-                            .Where(o => string.IsNullOrEmpty(o.BILL_TAX_ID)) 
+                            .Where(o => string.IsNullOrEmpty(o.BILL_TAX_ID))
                             .Count(),
                             QTY_EXCVAT = bookTotalList
-                            .Where(o => string.IsNullOrEmpty(o.BILL_TAX_ID)) 
+                            .Where(o => string.IsNullOrEmpty(o.BILL_TAX_ID))
                             .Sum(o => o.TOTAL_QTY ?? 0),
                             TOTAL_AMT_EXCVAT = totalFile.TOTAL_AMT_EXCVAT ?? 0,
                             TOTAL_QTY = totalFile.TOTAL_QTY ?? 0,
@@ -225,7 +224,7 @@ namespace FairControlManagement.Controllers
                         });
                     }
 
-                   
+
 
                     return fileList;
                 })
@@ -299,9 +298,22 @@ namespace FairControlManagement.Controllers
                 return StatusCode(500, "Internal server error");
             }
         }
+        //[HttpPost]
+        //public IActionResult Save(List<int> fileId)
+        //{
+          
+        //    string sqlQuery = "UPDATE FCM_FILES SET STEP_ID = 20 WHERE FILE_ID IN (@fileIds)";
+
+           
+        //    var fileIdsString = string.Join(",", fileId);
+
+           
+        //    _context.Database.ExecuteSqlRaw(sqlQuery, new SqlParameter("@fileIds", fileIdsString));
+
+        //    return RedirectToAction("Index");
+        //}
+
 
 
     }
-
 }
-

@@ -1,33 +1,23 @@
 ﻿using System.Data;
-using System.Net.Http;
 using System.Text;
-using System.Text.Json;
 using FairControlManagement.DTO;
 using FairControlManagement.Models;
 using FairControlManagement.Services;
-using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.Rendering;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.VisualStudio.Web.CodeGenerators.Mvc.Templates.BlazorIdentity.Pages.Manage;
-using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
-using static System.Runtime.InteropServices.JavaScript.JSType;
-
+using Newtonsoft.Json;
 
 namespace FairControlManagement.Controllers
 {
     public class LoginController : Controller
     {
-
         private readonly IWebHostEnvironment _env;
         private readonly ILogger<LoginController> _logger;
         private readonly fairdatabaseContext _context;
         private readonly AuthenServices _authenService;
         private readonly RoleEntitiesServices _roleEntitiesServices;
         private readonly IHttpClientFactory _httpClientFactory;
-
         public LoginController(ILogger<LoginController> logger, fairdatabaseContext context,
                            IWebHostEnvironment env, AuthenServices authenService, IHttpClientFactory httpClientFactory, RoleEntitiesServices roleEntitiesService)
         {
@@ -39,11 +29,9 @@ namespace FairControlManagement.Controllers
             _roleEntitiesServices = roleEntitiesService;
         }
 
-        public IActionResult Login()
+        public ActionResult Index()
         {
-
             return View();
-
         }
 
         private bool CheckValidUser(string empId, out string errorMsg)
@@ -71,6 +59,7 @@ namespace FairControlManagement.Controllers
 
             return true;
         }
+
 
         public string CheckSession(string empid, string emp_id, string login_id, string empidSession)
         {
@@ -106,7 +95,7 @@ namespace FairControlManagement.Controllers
                     {
                         globalErrMsg = "เกิดข้อผิดพลาดขณะร้องขอข้อมูล";
                         ViewBag.WarningMessage = globalErrMsg;
-                        return View("Login");
+                        return View();
                     }
 
                     string responseString = await response.Content.ReadAsStringAsync();
@@ -155,11 +144,11 @@ namespace FairControlManagement.Controllers
             {
                 globalErrMsg = ex.Message;
                 ViewBag.WarningMessage = globalErrMsg;
-                return View("Login");
+                return View("Index");
             }
             globalErrMsg = "ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง";
             ViewBag.WarningMessage = globalErrMsg;
-            return View("Login");
+            return View("Index");
 
         }
 
@@ -178,7 +167,7 @@ namespace FairControlManagement.Controllers
 
                 ViewBag.WarningMessage = warningMessage;
                 ViewBag.ShowUploadButton = showUploadButton;
-                return View("Login");
+                return View("Index");
             }
             else
             {
@@ -208,7 +197,7 @@ namespace FairControlManagement.Controllers
                 }
                 else
                 {
-                    return RedirectToAction("Role", "Role");
+                    return RedirectToAction("Index","Role");
                 }
             }
 
@@ -216,10 +205,6 @@ namespace FairControlManagement.Controllers
             ViewBag.ShowUploadButton = showUploadButton;
             return View();
         }
-
-    
-
-
 
 
 

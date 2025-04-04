@@ -19,7 +19,7 @@ public class LogoutController : Controller
         else
         {
           
-            return RedirectToAction("Login", "Login");
+            return RedirectToAction("Index","Login");
         }
     }
 }

@@ -13,28 +13,27 @@
     var modalMessage = document.getElementById("modalMessage");
     var warningModalEl = document.getElementById("warningModal");
     var warningModal = new bootstrap.Modal(warningModalEl);
-    var checkboxes = document.querySelectorAll("input[type='checkbox']:checked");
-    function showWarningModal(message) {
-        if (modalMessage) {
-            modalMessage.textContent = message; 
-        }
-        saveModal.hide(); 
-        warningModal.show(); 
-    }
 
 
-     
 
-    confirmSaveButton.addEventListener("click", function () {
+    confirmSaveButton.addEventListener("click", function (e) {
+        const checkboxes = document.querySelectorAll('input[name="selectedBookIds"]:checked');
         if (checkboxes.length === 0) {
-            event.preventDefault();
+            e.preventDefault();
             showWarningModal("กรุณาเลือก BOOKID เพื่อทำการอนุมัติ");
         } else {
             saveModal.show();
         }
-       
     });
+    function showWarningModal(message) {
+        if (modalMessage) {
+            modalMessage.textContent = message;
+        }
+        saveModal.hide();
+        warningModal.show();
+    }
 
+  
     selectAllCheckbox.addEventListener("change", function () {
         rowCheckboxes.forEach(checkbox => {
             checkbox.checked = selectAllCheckbox.checked;

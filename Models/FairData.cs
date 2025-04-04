@@ -74,6 +74,7 @@ public class ImportFile
     public string? FAIR_STATEMENT_CODE { get; set; }
     public string FLAG_DEL { get; set; }
 
+ 
     public int? FAIR_ID { get; set; }
     public int? STEP_ID { get; set; }
 
@@ -81,6 +82,7 @@ public class ImportFile
     [ForeignKey("STEP_ID")]
     public MasStep? MasStep { get; set; }
 
+ 
     [ForeignKey("FAIR_ID")]
     public FairData? Fair { get; set; }
 
@@ -307,6 +309,7 @@ public class UserRoles
 
 
  }
+
 [Table("MASTER_ROLES")]
 public class MasterRoles
 {

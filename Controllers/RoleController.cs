@@ -1,11 +1,9 @@
-﻿using FairControlManagement.Services;
+﻿using FairControlManagement.DTO;
 using System.Data;
-using Microsoft.AspNetCore.Mvc;
-using Newtonsoft.Json;
 using FairControlManagement.Models;
-using Microsoft.IdentityModel.Tokens;
+using FairControlManagement.Services;
 using Microsoft.AspNetCore.Http;
-using FairControlManagement.DTO;
+using Microsoft.AspNetCore.Mvc;
 
 namespace FairControlManagement.Controllers
 {
@@ -29,19 +27,25 @@ namespace FairControlManagement.Controllers
             _roleEntitiesServices = roleEntitiesService;
         }
 
-        public async Task<IActionResult> Role()
+        public async Task<IActionResult> Index()
         {
+            string warningMessage = "";
+            bool showUploadButton = true;
             string empId = HttpContext.Session.GetString("EMP_ID");
             if (string.IsNullOrEmpty(empId))
             {
-                return RedirectToAction("Login", "Login");
+                return RedirectToAction("Login");
             }
 
             var dtRole = await _authenService.GetUsernameRoleAsync(empId);
             if (dtRole == null || dtRole.Rows.Count == 0)
             {
-                ViewBag.WarningMessage = "ไม่พบ Role ในการเข้าใช้งาน กรุณาติดต่อแอดมิน #423";
-                ViewBag.ShowUploadButton = false;
+                warningMessage = "ไม่พบ Role ในการเข้าใช้งาน กรุณาติดต่อแอดมิน #423";
+                showUploadButton = false;
+
+                ViewBag.WarningMessage = warningMessage;
+                ViewBag.ShowUploadButton = showUploadButton;
+            
                 return View("Login");
             }
 
@@ -55,35 +59,50 @@ namespace FairControlManagement.Controllers
                 });
             }
 
-            ViewBag.Roles = roles; 
+            ViewBag.Roles = roles;
             return View();
         }
 
         [HttpPost]
         public async Task<IActionResult> SelectRole(int roleId)
         {
+            string empId = HttpContext.Session.GetString("EMP_ID");
+
+            
+            var dtRole = await _authenService.GetUsernameRoleAsync(empId);
+            List<UserRole> roles = new List<UserRole>();
+
+            if (dtRole != null && dtRole.Rows.Count > 0)
+            {
+                foreach (DataRow row in dtRole.Rows)
+                {
+                    roles.Add(new UserRole
+                    {
+                        ID = Convert.ToInt32(row["ROLE_ID"]),
+                        ROLE = row["ROLE"].ToString().Trim()
+                    });
+                }
+            }
+
+            ViewBag.Roles = roles; 
+
             if (roleId <= 0)
             {
                 ViewBag.WarningMessage = "กรุณาเลือกสิทธิ์การใช้งาน";
-                return View("Role");
+                return View("Index");
             }
 
-          
             HttpContext.Session.SetString("SelectedRole", roleId.ToString());
 
-           
             string firstPageLink = await _roleEntitiesServices.FindFirstPageLinkByRoleIdAsync(roleId);
-
             if (string.IsNullOrEmpty(firstPageLink))
             {
                 ViewBag.WarningMessage = "ไม่พบหน้าเว็บสำหรับเข้าใช้งาน กรุณาตรวจสอบ";
-                return View("Role");
+                return View("Index");
             }
 
             return Redirect($"/{firstPageLink}");
         }
-
-
 
 
 

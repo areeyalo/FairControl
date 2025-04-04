@@ -24,6 +24,7 @@ namespace FairControlManagement.DTO
         public int? STEP_ID { get; set; }
         public List<FairDataDTO> FairData { get; set; }
 
+        
        public int TOTAL_BILL { get; set; }
        public int TOTAL_QTY { get; set; }
         public decimal TOTAL_AMOUNT { get; set; }
