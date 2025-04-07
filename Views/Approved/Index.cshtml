@@ -95,7 +95,7 @@
                     <thead class="text-center">
                         <tr>
                             <th class="text-center" rowspan="3">
-                                <input type="checkbox" id="selectAllCheckbox">
+                                <input type="checkbox" id="selectAllCheckbox" name="selectedAllBookId" >
                             </th>
                             <th rowspan="3">FairID</th>
                             <th rowspan="3" style="white-space: nowrap;">Fair Name</th>
@@ -144,8 +144,7 @@
                         @if (Model.FairData != null && Model.FairData.Any())
                         {
                             var groupedData = Model.FairData
-                            .OrderBy(f => f.FILE_STATUS == "E" ? 0 : 1)
-                            .ThenBy(f => f.BOOK_ID)
+                          
                             .GroupBy(f => f.BOOK_ID);
 
                             int rowIndex = 1;
@@ -169,13 +168,14 @@
                                     foreach (var item in fileList)
                                     {
                                                         <tr>
-                                                           <td class="text-center">
-    <input type="checkbox" class="row-checkbox" name="selectedFileIds" value="@item.FILE_ID">
-</td>
-
+                                                           
 
                                             @if (firstBookRow)
                                             {
+                                                        <td class="text-center">
+                                                            <input type="checkbox" class="row-checkbox" name="selectedBookId" value="@item.BOOK_ID">
+                                                        </td>
+
                                                                     <td rowspan="@fileList.Count" class="text-end">@item.FAIR_ID</td>
                                                                     <td rowspan="@fileList.Count" class="text-end">@item.FAIR_DESC</td>
                                                                     <td rowspan="@fileList.Count" class="text-end">@rowIndex</td>
@@ -334,7 +334,7 @@
             @if (Model.FairData != null && Model.FairData.Any())
             {
                     <div class="d-flex justify-content-end w-100 mt-3">
-                    <button type="button" class="btn fw-bold text-white px-4" data-bs-toggle="modal" data-bs-target="#saveModal" style="background-color: #2dce89;">
+                    <button type="button" class="btn fw-bold text-white px-4" id="approveButton" data-bs-toggle="modal" data-bs-target="#saveModal" style="background-color: #2dce89;">
                             Approved
                         </button>
                     </div>
@@ -384,18 +384,51 @@
             </div>
             <div class="modal-body">
                 <form id="saveForm" asp-action="Save" asp-controller="Approved" method="post">
-
                     <input type="hidden" name="SaveForm" value="Save" />
+                    <input type="hidden" name="selectedBookIds" id="selectedBookIds" />
                     <p>คุณต้องการจะอนุมัติไฟล์ใช่ไหม?</p>
                 </form>
             </div>
             <div class="modal-footer">
-               
                 <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+
+               
                 
-                <button type="submit" id="ConfirmSave" form="saveForm" class="btn fw-bold text-white " style="background-color: #00802b;">Save</button>
+                <button type="submit" id="ConfirmSave" form="saveForm" data-bs-dismiss="modal" class="btn fw-bold text-white " style="background-color: #00802b;">Save</button>
             </div>
         </div>
     </div>
 </div>
+<div class="modal fade" id="saveSuccessModal" tabindex="-1" aria-labelledby="saveSuccessLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-m">
+        <div class="modal-content">
+            <div class="modal-header">
+              
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+
+            <div class="modal-body text-center">
+                <i class="bi bi-check-circle-fill text-success" style="font-size: 3rem;"></i>
+                <h5 class="mt-3" id="saveSuccessLabel"></h5>
+                <p class="text-muted">@ViewBag.WarningMessage</p>
+            </div>
+
+            <div class="modal-footer justify-content-end">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+
 <script src="~/js/approval.js"></script>
+@if (TempData["SaveSuccess"] != null)
+{
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            var modal = new bootstrap.Modal(document.getElementById("saveSuccessModal"));
+            modal.show();
+            document.getElementById("saveSuccessLabel").textContent = '@TempData["SaveSuccess"]';
+        });
+    </script>
+}

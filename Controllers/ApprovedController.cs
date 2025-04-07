@@ -39,7 +39,6 @@ namespace FairControlManagement.Controllers
                 try
                 {
 
-
                     List<FairDataDTO> fairData = fairId.HasValue ? GetFairData(fairId.Value) : new List<FairDataDTO>();
 
                     UploadFairData response = new UploadFairData
@@ -79,7 +78,7 @@ namespace FairControlManagement.Controllers
             var fairDataWithDates = (from uploadFile in _context.UploadsFile
                                      join fair in _context.FairData
                                      on uploadFile.FAIR_ID equals fair.FAIR_ID
-                                     where uploadFile.FLAG_DEL == "0"
+                                     where uploadFile.FLAG_DEL == "0"  && uploadFile.STEP_ID != 20
                                      select new
                                      {
                                          fair.FAIR_ID,
@@ -154,7 +153,7 @@ namespace FairControlManagement.Controllers
         {
 
             var groupedData = _context.UploadsFile
-                   .Where(f => f.FLAG_DEL == "0" && f.FAIR_ID == fairId)
+                   .Where(f => f.FLAG_DEL == "0" && f.FAIR_ID == fairId && f.STEP_ID != 20)
                    .GroupBy(f => f.BOOK_NO)
                    .Select(g => new
                    {
@@ -176,7 +175,7 @@ namespace FairControlManagement.Controllers
                .FirstOrDefault();
 
             var fairDataTable = _context.UploadsFile
-                 .Where(f => f.FLAG_DEL == "0" && f.FAIR_ID == fairId)
+                 .Where(f => f.FLAG_DEL == "0" && f.FAIR_ID == fairId && f.STEP_ID == 10)
                 .ToList()
                 .GroupBy(f => f.BOOK_NO)
                 .SelectMany(group =>
@@ -187,7 +186,7 @@ namespace FairControlManagement.Controllers
                     var totalFile = group.FirstOrDefault(f => f.FILE_NAME.Contains("TOTAL") || f.FILE_NAME.Contains("STOT"));
 
                     var filesTotalList = _context.ImportTotalFile
-                      .Where(t => t.FLAG_DEL == "0")
+                      .Where(t => t.FLAG_DEL == "0" && t.BILL_STATUS != "cancelled")
                       .ToList();
 
 
@@ -298,20 +297,45 @@ namespace FairControlManagement.Controllers
                 return StatusCode(500, "Internal server error");
             }
         }
-        //[HttpPost]
-        //public IActionResult Save(List<int> fileId)
-        //{
-          
-        //    string sqlQuery = "UPDATE FCM_FILES SET STEP_ID = 20 WHERE FILE_ID IN (@fileIds)";
+        [HttpPost]
+        public IActionResult Save(string SaveForm, string selectedBookIds)
+        {
+            try
+            {
+                if (!string.IsNullOrEmpty(selectedBookIds))
+                {
+                    var bookIds = selectedBookIds.Split(',');
 
-           
-        //    var fileIdsString = string.Join(",", fileId);
+                    foreach (var bookId in bookIds)
+                    {
+                        var filesToUpdate = _context.UploadsFile
+                            .Where(f => f.BOOK_NO == bookId)
+                            .ToList();
 
-           
-        //    _context.Database.ExecuteSqlRaw(sqlQuery, new SqlParameter("@fileIds", fileIdsString));
+                        foreach (var file in filesToUpdate)
+                        {
+                            file.STEP_ID = 20;
+                        }
+                    }
 
-        //    return RedirectToAction("Index");
-        //}
+                    _context.SaveChanges();
+                    TempData["SaveSuccess"] = "Approved Success!";
+                }
+                else
+                {
+                    TempData["ErrorMessage"] = "กรุณาเลือกไฟล์ก่อน!";
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine("เกิดข้อผิดพลาด: " + ex.Message);
+                TempData["ErrorMessage"] = "เกิดข้อผิดพลาดระหว่างบันทึกข้อมูล!";
+            }
+
+            return RedirectToAction("Index");
+        }
+
+
 
 
 

@@ -16,15 +16,40 @@
 
 
 
-    confirmSaveButton.addEventListener("click", function (e) {
-        const checkboxes = document.querySelectorAll('input[name="selectedBookIds"]:checked');
-        if (checkboxes.length === 0) {
-            e.preventDefault();
-            showWarningModal("กรุณาเลือก BOOKID เพื่อทำการอนุมัติ");
-        } else {
+
+   
+    document.querySelector('#saveModal').addEventListener('click', function () {
+        var selectedBooks = [];
+
+        
+        document.querySelectorAll('.row-checkbox:checked').forEach(function (checkbox) {
+            selectedBooks.push(checkbox.value); 
+        });
+
+        if (selectedBooks.length > 0) {
+            document.getElementById('selectedBookIds').value = selectedBooks.join(',');
             saveModal.show();
         }
+    }); 
+
+    document.querySelector('#ConfirmSave').addEventListener('click', function (e) {
+        const selected = document.querySelectorAll('.row-checkbox:checked');
+        if (selected.length === 0) {
+            e.preventDefault();
+            saveModal.hide();  
+            showWarningModal('Please select files to approved'); 
+        }
     });
+    document.querySelector('#selectAllCheckbox').addEventListener("change", function () {
+        
+        var rowCheckboxes = document.querySelectorAll('.row-checkbox');
+
+       
+        rowCheckboxes.forEach(function (checkbox) {
+            checkbox.checked = document.querySelector('#selectAllCheckbox').checked;
+        });
+    });
+
     function showWarningModal(message) {
         if (modalMessage) {
             modalMessage.textContent = message;
@@ -33,23 +58,7 @@
         warningModal.show();
     }
 
-  
-    selectAllCheckbox.addEventListener("change", function () {
-        rowCheckboxes.forEach(checkbox => {
-            checkbox.checked = selectAllCheckbox.checked;
-        });
-    });
-
-    
-    rowCheckboxes.forEach(checkbox => {
-        checkbox.addEventListener("change", function () {
-            const allChecked = [...rowCheckboxes].every(chk => chk.checked);
-            selectAllCheckbox.checked = allChecked;
-        });
-    });
-
-
-
+ 
     function checkEndDate() {
         if (startDate.value && endDate.value) {
             if (new Date(endDate.value) < new Date(startDate.value)) {

@@ -50,7 +50,7 @@ namespace FairControlManagement.Controllers
 
                 var fairs = _context.FairData
                     .Where(f => f.FAIR_START_DATE >= startDate && f.FAIR_END_DATE <= endDate)
-                    .OrderByDescending(f => f.FAIR_ID)
+                    .OrderByDescending(f => f.FAIR_END_DATE)
                     .Select(f => new SelectListItem
                     {
                         Value = f.FAIR_ID.ToString(),
@@ -91,7 +91,7 @@ namespace FairControlManagement.Controllers
                 .AsNoTracking()
                 .Where(f => (startDate == null || f.FAIR_START_DATE >= startDate) &&
                             (endDate == null || f.FAIR_END_DATE <= endDate))
-                .OrderByDescending(f => f.FAIR_ID)
+                .OrderByDescending(f => f.FAIR_END_DATE)
                 .Select(f => new SelectListItem
                 {
                     Value = f.FAIR_ID.ToString(),
@@ -100,7 +100,7 @@ namespace FairControlManagement.Controllers
                 .ToList();
 
 
-            List<SelectListCompany> listcompanies = new List<SelectListCompany>();
+           
             List<SelectListItem> list = new List<SelectListItem>();
             List<FairDataDTO> fairData = GetFairData();
             UploadFairData response = new UploadFairData
@@ -181,7 +181,7 @@ namespace FairControlManagement.Controllers
 
                 var fairs = _context.FairData
                     .Where(f => f.FAIR_START_DATE >= startDate && f.FAIR_END_DATE <= endDate)
-                    .OrderByDescending(f => f.FAIR_ID)
+                    .OrderByDescending(f => f.FAIR_END_DATE)
                     .Select(f => new SelectListItem
                     {
                         Value = f.FAIR_ID.ToString(),
@@ -720,7 +720,7 @@ namespace FairControlManagement.Controllers
                     DateTime endDate = DateTime.Now;
                     var fairs = _context.FairData
                        .Where(f => f.FAIR_START_DATE >= startDate && f.FAIR_END_DATE <= endDate)
-                       .OrderByDescending(f => f.FAIR_ID)
+                       .OrderByDescending(f => f.FAIR_END_DATE)
                        .Select(f => new SelectListItem
                        {
                            Value = f.FAIR_ID.ToString(),
@@ -827,12 +827,13 @@ namespace FairControlManagement.Controllers
                     var taxFile = group.FirstOrDefault(f => f.FILE_NAME.Contains("TAX") || f.FILE_NAME.Contains("STAX"));
 
                     var bookTotalList = tempTotalList
-                    .Where(t => Regex.Match(t.FILE_NAME, pattern).Value == bookId )
-                    .ToList();
+                     .Where(t => Regex.Match(t.FILE_NAME, pattern).Value == bookId && t.BILL_STATUS != "cancelled")
+                     .ToList();
 
                     var bookOrderList = tempOrderList
-                        .Where(o => Regex.Match(o.FILE_NAME, pattern).Value == bookId )
+                        .Where(o => Regex.Match(o.FILE_NAME, pattern).Value == bookId && o.BILL_STATUS != "cancelled")
                         .ToList();
+
                     var bookTaxList = tempTaxList.Where(t => Regex.Match(t.FILE_NAME, pattern).Value == bookId).ToList();
 
 
@@ -1149,7 +1150,7 @@ namespace FairControlManagement.Controllers
 
 
                             transaction.Commit();
-                            ViewBag.DeleteSuccess = "ลบไฟล์สำเร็จ!";
+                            ViewBag.DeleteSuccess = "Delete Success!";
                             await _logService.SaveLog("DELETE", $"DELETE BOOKNO: {bookno}", "ลบข้อมูลสำเร็จ", empId, url, ip);
                             ViewBag.ShowUploadButton = true;
 
@@ -1199,7 +1200,7 @@ namespace FairControlManagement.Controllers
 
             var fairs = _context.FairData
                 .Where(f => f.FAIR_START_DATE >= startDate && f.FAIR_END_DATE <= endDate)
-                .OrderByDescending(f => f.FAIR_ID)
+                .OrderByDescending(f => f.FAIR_END_DATE)
                 .Select(f => new SelectListItem
                 {
                     Value = f.FAIR_ID.ToString(),
@@ -1384,7 +1385,7 @@ namespace FairControlManagement.Controllers
                     ViewBag.TempTaxFilesCountBefore = tempTaxFilesCountBefore;
                     ViewBag.TempTaxFilesCountAfter = insertedTaxFilesCount;
 
-                    ViewBag.SaveSuccess = "บันทึกไฟล์สำเร็จ!";
+                    ViewBag.SaveSuccess = "Save Success!";
                     ViewBag.ShowUploadButton = true;
 
                 }
@@ -1401,7 +1402,7 @@ namespace FairControlManagement.Controllers
 
             var fairs = _context.FairData
                 .Where(f => f.FAIR_START_DATE >= startDate && f.FAIR_END_DATE <= endDate)
-                .OrderByDescending(f => f.FAIR_ID)
+                .OrderByDescending(f => f.FAIR_END_DATE)
                 .Select(f => new SelectListItem
                 {
                     Value = f.FAIR_ID.ToString(),
