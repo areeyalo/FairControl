@@ -15,6 +15,7 @@
             <table class="table table-bordered table-striped text-center">
                 <thead class="thead-dark">
                     <tr>
+                        <th>#</th>
                         <th>Bill No</th>
                         <th>Total Qty</th>
                         <th>Total Amount IncVat</th>
@@ -30,6 +31,9 @@
                     </tr>
                 </thead>
                 <tbody>
+                @{
+                    int rowNumber = 1;
+                }
                 @foreach (var file in Model.ImportTotalFile.OrderBy(file =>
               {
                   int billNo;
@@ -37,6 +41,7 @@
               }))
                 {
                             <tr>
+                                          <td>@rowNumber</td>
                                 <td>@(string.IsNullOrWhiteSpace(file.BILL_NO) || file.BILL_NO == "0" || file.BILL_NO.ToUpper() == "NULL" ? "-" : file.BILL_NO)</td>
                                 <td>@(file.TOTAL_QTY == null || file.TOTAL_QTY == 0 ? "-" : file.TOTAL_QTY.ToString())</td>
                                 <td>@(file.TOTAL_AMT_INCVAT == null || file.TOTAL_AMT_INCVAT == 0 ? "-" : file.TOTAL_AMT_INCVAT.ToString())</td>
@@ -50,6 +55,7 @@
                                 <td>@(string.IsNullOrWhiteSpace(file.BILL_TAX_ID) || file.BILL_TAX_ID == "0" || file.BILL_TAX_ID.ToUpper() == "NULL" ? "-" : file.BILL_TAX_ID)</td>
                                 <td>@(string.IsNullOrWhiteSpace(file.BILL_STATUS) || file.BILL_STATUS == "0" || file.BILL_STATUS.ToUpper() == "NULL" ? "-" : file.BILL_STATUS)</td>
                             </tr>
+                    rowNumber++;
                 }
                 </tbody>
             </table>
@@ -68,6 +74,7 @@
             <table class="table table-bordered table-striped text-center">
                 <thead class="thead-dark">
                     <tr>
+                    <th>#</th>
                         <th>Bill No</th>
                         <th>Line Item</th>
                         <th>Total Qty</th>
@@ -83,6 +90,9 @@
                     </tr>
                 </thead>
                 <tbody>
+                @{
+                    int rowNumber = 1;
+                }
                 @foreach (var order in Model.ImportOrderFile
               .OrderBy(file =>
               {
@@ -92,6 +102,7 @@
               )
                 {
                             <tr>
+                                         <td>@rowNumber</td>
                                 <td>@(string.IsNullOrWhiteSpace(order.BILL_NO) || order.BILL_NO == "0" || order.BILL_NO.ToUpper() == "NULL" ? "-" : order.BILL_NO)</td>
                                 <td>@(order.LINE_ITEM == null || order.LINE_ITEM == 0 ? "-" : order.LINE_ITEM.ToString())</td>
                                 <td>@(order.TOTAL_QTY == null || order.TOTAL_QTY == 0 ? "-" : order.TOTAL_QTY.ToString())</td>
@@ -105,6 +116,7 @@
                                 <td>@(string.IsNullOrWhiteSpace(order.DOCUMENT) || order.DOCUMENT == "0" || order.DOCUMENT.ToUpper() == "NULL" ? "-" : order.DOCUMENT)</td>
                                 <td>@(string.IsNullOrWhiteSpace(order.BILL_STATUS) || order.BILL_STATUS == "0" || order.BILL_STATUS.ToUpper() == "NULL" ? "-" : order.BILL_STATUS)</td>
                             </tr>
+                    rowNumber++;
                 }
                 </tbody>
             </table>

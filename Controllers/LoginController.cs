@@ -29,49 +29,52 @@ namespace FairControlManagement.Controllers
             _roleEntitiesServices = roleEntitiesService;
         }
 
-        public ActionResult Index()
+        public async Task<IActionResult> Index(string empid, string emp_id, string login_id)
         {
+            string empIdSession = CheckSession(empid, emp_id, login_id);
+
+            if (!string.IsNullOrEmpty(empIdSession))
+            {
+                string globalErrMsg;
+                bool validUser = CheckValidUser(empIdSession, out globalErrMsg);
+
+                if (validUser)
+                {
+                    return await AuthByEmpId(empIdSession);
+                }
+                else
+                {
+                    ViewBag.ErrorMessage = globalErrMsg;
+                }
+            }
+
             return View();
         }
 
         private bool CheckValidUser(string empId, out string errorMsg)
         {
             errorMsg = string.Empty;
-
-
             string errMsg = string.Empty;
 
             UserName userName = _authenService.FindUsername(empId, ref errMsg);
 
-            if (userName == null)
+            if (userName == null || userName.FLAG_DEL == "1")
             {
                 errorMsg = "คุณไม่มีสิทธิ์เข้าใช้งานในระบบ กรุณาขอเพิ่มสิทธิ์ผ่าน Memo Workflow (หากมีข้อสงสัยกรุณาติดต่อเบอร์ 423)";
                 return false;
             }
-
-
-            if (userName.FLAG_DEL == "1")
-            {
-                errorMsg = "คุณไม่มีสิทธิ์เข้าใช้งานในระบบ กรุณาขอเพิ่มสิทธิ์ผ่าน Memo Workflow (หากมีข้อสงสัยกรุณาติดต่อเบอร์ 423)";
-                return false;
-            }
-
 
             return true;
         }
 
 
-        public string CheckSession(string empid, string emp_id, string login_id, string empidSession)
+        public string CheckSession(string empid, string emp_id, string login_id)
         {
+            if (!string.IsNullOrEmpty(empid)) return empid;
+            if (!string.IsNullOrEmpty(emp_id)) return emp_id;
+            if (!string.IsNullOrEmpty(login_id)) return login_id;
 
-            string empIdReturn = null;
-
-            if (!string.IsNullOrEmpty(empid)) { empIdReturn = empid; }
-            if (!string.IsNullOrEmpty(emp_id)) { empIdReturn = emp_id; }
-            if (!string.IsNullOrEmpty(login_id)) { empIdReturn = login_id; }
-            if (!string.IsNullOrEmpty(empidSession)) { empIdReturn = empidSession; }
-
-            return empIdReturn;
+            return null;
         }
 
         [HttpPost]
@@ -151,6 +154,64 @@ namespace FairControlManagement.Controllers
             return View("Index");
 
         }
+        public async Task<IActionResult> AuthByEmpId(string empId)
+        {
+            string globalErrMsg = string.Empty;
+            JObject json;
+
+            try
+            {
+                using (var client = _httpClientFactory.CreateClient())
+                {
+                    var requestUrl = $"{DefaultConfigData.webLdapUrl}?username={empId}";
+                    var response = await client.GetAsync(requestUrl);
+
+                    if (!response.IsSuccessStatusCode)
+                    {
+                        globalErrMsg = "เกิดข้อผิดพลาดขณะร้องขอข้อมูล";
+                        ViewBag.WarningMessage = globalErrMsg;
+                        return View("Index");
+                    }
+
+                    string responseString = await response.Content.ReadAsStringAsync();
+                    string decodedResponse = System.Text.RegularExpressions.Regex.Unescape(responseString);
+                    json = JObject.Parse(decodedResponse);
+
+                    string error = json["error"]?.ToString() ?? "";
+                    if (!string.IsNullOrEmpty(error))
+                    {
+                        globalErrMsg += error;
+                        ViewBag.WarningMessage = globalErrMsg;
+                        return View("Index");
+                    }
+
+                    JObject jData = JObject.Parse(json["data"]?.ToString() ?? "{}");
+
+                    var userProfile = new UserName
+                    {
+                        EMP_ID = jData["cn"]?.ToString(),
+                        EMP_NAME = jData["msDS-PhoneticFirstName"]?.ToString(),
+                        EMP_SURNAME = jData["msDS-PhoneticLastName"]?.ToString()
+                    };
+
+                    HttpContext.Session.SetString("UserProfile", JsonConvert.SerializeObject(userProfile));
+
+                    await _authenService.SaveLogsUserLoginAsync(userProfile.EMP_ID, userProfile.EMP_NAME, userProfile.EMP_SURNAME);
+
+                    return RedirectToAction("CheckRedirectPage", new { empId = userProfile.EMP_ID });
+                }
+            }
+            catch (Exception ex)
+            {
+                globalErrMsg = "ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง";
+                ViewBag.WarningMessage = globalErrMsg;
+                return View("Index");
+            }
+         
+        
+
+        }
+
 
         public async Task<IActionResult> CheckRedirectPage(string empId)
         {
@@ -206,6 +267,80 @@ namespace FairControlManagement.Controllers
             return View();
         }
 
+        [HttpPost]
+        public async Task<IActionResult> authByEmpId(string empId)
+        {
+            string globalErrMsg = string.Empty;
+            JObject json;
+
+            try
+            {
+                using (var client = _httpClientFactory.CreateClient())
+                {
+                    var requestUrl = $"{DefaultConfigData.webLdapUrl}?username={empId}";
+                    var response = await client.GetAsync(requestUrl);
+
+
+                    string warningMessage = "";
+                    bool showUploadButton = true;
+
+                   
+
+                    if (!response.IsSuccessStatusCode)
+                    {
+                        globalErrMsg = "เกิดข้อผิดพลาดขณะร้องขอข้อมูล";
+                        ViewBag.WarningMessage = globalErrMsg;
+                        return View();
+                    }
+
+                    string responseString = await response.Content.ReadAsStringAsync();
+                    string decodedResponse = System.Text.RegularExpressions.Regex.Unescape(responseString);
+                    json = JObject.Parse(decodedResponse);
+
+                    string error = json["error"]?.ToString() ?? "";
+                    string status = json["status"]?.ToString() ?? "";
+
+                    if (!string.IsNullOrEmpty(error))
+                    {
+                        globalErrMsg += error;
+                    }
+                    else
+                    {
+
+                        JObject jData = JObject.Parse(json["data"]?.ToString() ?? "{}");
+                        if (jData != null)
+                        {
+                            var userProfile = new UserName
+                            {
+                                EMP_ID = jData["cn"]?.ToString(),
+                                EMP_NAME = jData["msDS-PhoneticFirstName"]?.ToString(),
+                                EMP_SURNAME = jData["msDS-PhoneticLastName"]?.ToString()
+
+
+                                };
+
+                            HttpContext.Session.SetString("UserProfile", JsonConvert.SerializeObject(userProfile));
+
+                            await _authenService.SaveLogsUserLoginAsync(userProfile.EMP_ID, userProfile.EMP_NAME, userProfile.EMP_SURNAME);
+
+                            return RedirectToAction("CheckRedirectPage", new { empId = userProfile.EMP_ID });
+                        }
+
+                    }
+                    
+                }
+            }
+            catch (Exception ex)
+            {
+                globalErrMsg = ex.Message;
+                ViewBag.WarningMessage = globalErrMsg;
+                return View("Index");
+            }
+            globalErrMsg = "ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง";
+            ViewBag.WarningMessage = globalErrMsg;
+            return View("Index");
+
+        }
 
 
     }
