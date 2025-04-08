@@ -31,22 +31,24 @@ namespace FairControlManagement.Controllers
         }
         public ActionResult Index()
         {
-
             var userProfile = HttpContext.Session.GetString("UserProfile");
             if (string.IsNullOrEmpty(userProfile))
             {
-                return RedirectToAction("Login");
+                return RedirectToAction("Index", "Login");
+            }
+            string selectedRole = HttpContext.Session.GetString("SelectedRole");
+            if (string.IsNullOrEmpty(selectedRole) || !(selectedRole == "1" || selectedRole == "2"))
+            {
+                return RedirectToAction("Index", "Role"); 
             }
 
             string rolesJson = HttpContext.Session.GetString("Roles");
             List<int> roleIds = rolesJson != null ? JsonConvert.DeserializeObject<List<int>>(rolesJson) : new List<int>();
 
-
             if (roleIds.Contains(1) || roleIds.Contains(2))
             {
                 DateTime startDate = DateTime.Now.AddMonths(-1);
                 DateTime endDate = DateTime.Now;
-
 
                 var fairs = _context.FairData
                     .Where(f => f.FAIR_START_DATE >= startDate && f.FAIR_END_DATE <= endDate)
@@ -60,28 +62,21 @@ namespace FairControlManagement.Controllers
 
                 List<FairDataDTO> fairData = GetFairData();
 
-                List<SelectListItem> list = new List<SelectListItem>();
-
                 UploadFairData response = new UploadFairData
                 {
                     selectFairItems = fairs,
                     FairData = fairData
                 };
+
                 ViewBag.FairList = fairs;
-
-
-                return View("Index",response);
-
+                return View("Index", response);
             }
             else
             {
-
-                return RedirectToAction("Login");
+                return RedirectToAction("Index", "Login");
             }
-
-
-
         }
+
         [HttpGet]
         public IActionResult Search(DateTime? startDate = null, DateTime? endDate = null, string fairDesc = "")
         {

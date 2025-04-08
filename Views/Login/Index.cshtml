@@ -30,16 +30,22 @@
                                 <small>Please Login</small>
                             </div>
                             <form asp-action="btnSubmitForm_Click" asp-controller="Login" method="post">
-                                <div class="form-group mb-3">
-                                    <div class="input-group input-group-merge input-group-alternative">
 
-                                        <input type="text" name="Username" class="form-control form-control-user" placeholder="Username" required>
+                                <div class="form-group mb-3">
+                                    <div class="input-group">
+                                        <span class="input-group-text border-end-0 bg-white">
+                                            <i class="fa fa-user text-muted"></i>
+                                        </span>
+                                        <input type="text" name="Username" class="form-control border-start-0" placeholder="Username" required>
                                     </div>
                                 </div>
-                                <div class="form-group">
-                                    <div class="input-group input-group-merge input-group-alternative">
 
-                                        <input type="password" name="Password" class="form-control form-control-user" placeholder="Password" required>
+                                <div class="form-group mb-3">
+                                    <div class="input-group">
+                                        <span class="input-group-text border-end-0 bg-white">
+                                            <i class="fa fa-lock text-muted"></i>
+                                        </span>
+                                        <input type="password" name="Password" class="form-control border-start-0" placeholder="Password" required>
                                     </div>
                                 </div>
 

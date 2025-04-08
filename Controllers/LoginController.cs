@@ -244,7 +244,7 @@ namespace FairControlManagement.Controllers
                 if (userRoleIds.Count == 1)
                 {
                     string pageLink = await _roleEntitiesServices.FindFirstPageLinkByRoleIdAsync(userRoleIds[0]);
-                    Console.WriteLine($"RoleId: {userRoleIds[0]}, PageLink: '{pageLink}'");
+                  
 
                     if (!string.IsNullOrEmpty(pageLink))
                     {

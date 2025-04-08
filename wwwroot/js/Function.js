@@ -170,7 +170,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
             try {
                
-                let response = await fetch(`/Import/GetFairHeadType?fairId=${fairId}`);
+                let response = await fetch(`/FCM/Import/GetFairHeadType?fairId=${fairId}`);
                 let data = await response.json();
 
                 if (!data.success) {
@@ -225,13 +225,27 @@ document.addEventListener('DOMContentLoaded', function () {
                                 ? `⚠️ รูปแบบชื่อไฟล์ไม่ตรงกับ TWC:\n${fairTypeMismatchFiles.join("\n")}`
                                 : `⚠️ รูปแบบชื่อไฟล์ไม่ตรงกับ SRP:\n${fairTypeMismatchFiles.join("\n")}`;
 
-                            showWarningModal(message);
+                            showWarningModal(message, () => {
+                                validFiles = validFiles.filter(file => !fairTypeMismatchFiles.includes(file.name));
+
+                                if (validFiles.length === 0) {
+                                    document.getElementById("fileInput").value = "";
+                                } else {
+                                    checkIncompleteBooks();
+                                }
+                            });
+                        } else {
+                            if (validFiles.length === 0) {
+                                document.getElementById("fileInput").value = "";
+                            } else {
+                                checkIncompleteBooks();
+                            }
                         }
                     });
 
-                    this.value = "";
                     return;
                 }
+
 
                 if (fairTypeMismatchFiles.length > 0) {
                     let message = fairHeadType == "10"
@@ -298,7 +312,7 @@ document.addEventListener('DOMContentLoaded', function () {
             $("#fileDetailModal").modal("show");
 
             $.ajax({
-                url: "/Import/GetFileDetail",
+                url: "/FCM/Import/GetFileDetail",
                 type: "GET",
                 data: { fileId: fileId },
                 success: function (response) {
@@ -312,7 +326,7 @@ document.addEventListener('DOMContentLoaded', function () {
        
     
 
-        $.get('/GetFileStatus', function (data) {
+        $.get('/FCM/GetFileStatus', function (data) {
             if (data.success) {
                 $('#totalBookNo').text(data.totalBookNo);
                 $('#totalFiles').text(data.totalFiles);

@@ -1,5 +1,6 @@
 ﻿using FairControlManagement.DTO;
 using FairControlManagement.Models;
+using FairControlManagement.Services;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
@@ -14,12 +15,16 @@ namespace FairControlManagement.Controllers
         private readonly IWebHostEnvironment _env;
         private readonly ILogger<ApprovedController> _logger;
         private readonly fairdatabaseContext _context;
+        private readonly AuthenServices _authenService;
+        private readonly LogServices _logService;
 
-        public ApprovedController(ILogger<ApprovedController> logger, fairdatabaseContext context, IWebHostEnvironment env)
+        public ApprovedController(ILogger<ApprovedController> logger, fairdatabaseContext context, IWebHostEnvironment env, LogServices logService, AuthenServices authenService)
         {
             _env = env;
             _logger = logger;
             _context = context;
+            _authenService = authenService;
+            _logService = logService;
         }
 
         public ActionResult Index(int? fairId)
@@ -27,23 +32,28 @@ namespace FairControlManagement.Controllers
             var userProfile = HttpContext.Session.GetString("UserProfile");
             if (string.IsNullOrEmpty(userProfile))
             {
-                return RedirectToAction("Login");
+                return RedirectToAction("Index", "Login");
+            }
+            string selectedRole = HttpContext.Session.GetString("SelectedRole");
+            if (string.IsNullOrEmpty(selectedRole) || selectedRole != "4")
+            {
+                return RedirectToAction("Index", "Role");
             }
 
             string rolesJson = HttpContext.Session.GetString("Roles");
             List<int> roleIds = rolesJson != null ? JsonConvert.DeserializeObject<List<int>>(rolesJson) : new List<int>();
 
+          
+          
 
             if (roleIds.Contains(4))
             {
                 try
                 {
-
                     List<FairDataDTO> fairData = fairId.HasValue ? GetFairData(fairId.Value) : new List<FairDataDTO>();
 
                     UploadFairData response = new UploadFairData
                     {
-
                         FairData = fairData
                     };
 
@@ -67,10 +77,10 @@ namespace FairControlManagement.Controllers
             }
             else
             {
-
-                return RedirectToAction("Login");
+                return RedirectToAction("Index", "Login");
             }
         }
+
 
         public IActionResult Search(DateTime? startDate = null, DateTime? endDate = null, string fairDesc = "")
         {
@@ -298,8 +308,13 @@ namespace FairControlManagement.Controllers
             }
         }
         [HttpPost]
-        public IActionResult Save(string SaveForm, string selectedBookIds)
+       
+        public async Task<IActionResult> Save(string SaveForm, string selectedBookIds)
+
         {
+            string empId = HttpContext.Session.GetString("EMP_ID") ?? "Unknown";
+            string url = HttpContext.Request.Path;
+            string ip = HttpContext.Connection.RemoteIpAddress?.ToString();
             try
             {
                 if (!string.IsNullOrEmpty(selectedBookIds))
@@ -319,7 +334,9 @@ namespace FairControlManagement.Controllers
                     }
 
                     _context.SaveChanges();
+                    await _logService.SaveLog("APPROVED", $"APPROVED BOOKNO: {selectedBookIds}", "อนุมัติข้อมูลสำเร็จ", empId, url, ip);
                     TempData["SaveSuccess"] = "Approved Success!";
+                   
                 }
                 else
                 {

@@ -34,7 +34,7 @@ namespace FairControlManagement.Controllers
             string empId = HttpContext.Session.GetString("EMP_ID");
             if (string.IsNullOrEmpty(empId))
             {
-                return RedirectToAction("Login");
+                return RedirectToAction("Index", "Login");
             }
 
             var dtRole = await _authenService.GetUsernameRoleAsync(empId);
@@ -101,7 +101,7 @@ namespace FairControlManagement.Controllers
                 return View("Index");
             }
 
-            return Redirect($"/{firstPageLink}");
+            return Redirect($"~/{firstPageLink}");
         }
 
 

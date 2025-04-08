@@ -95,7 +95,7 @@
             $("#fileDetailModal").modal("show");
 
             $.ajax({
-                url: "/Approved/GetFileDetail",
+                url: "/FCM/Approved/GetFileDetail",
                 type: "GET",
                 data: { fileId: fileId, fileType: fileType }, 
                 success: function (response) {
@@ -106,7 +106,7 @@
                 }
             });
         });
-         document.getElementById("toggleSidebar").addEventListener("click", function () {
+            document.getElementById("toggleSidebar").addEventListener("click", function () {
             document.getElementById("sidebar").classList.toggle("active");
             document.getElementById("main-content").classList.toggle("active");
             document.getElementById("navbar").classList.toggle("active");
