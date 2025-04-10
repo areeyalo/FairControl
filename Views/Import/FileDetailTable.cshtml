@@ -54,7 +54,7 @@
                 <td>@(file.CREDITCARD_NO == null || file.CREDITCARD_NO == 0 ? "-" : file.CREDITCARD_NO.ToString())</td>
                 <td>@(string.IsNullOrWhiteSpace(file.COMPANY) || file.COMPANY == "0" || file.COMPANY.ToUpper() == "NULL" ? "-" : file.COMPANY)</td>
                 <td>@(string.IsNullOrWhiteSpace(file.EMP_ID) || file.EMP_ID == "0" || file.EMP_ID.ToUpper() == "NULL" ? "-" : file.EMP_ID)</td>
-                <td>@(string.IsNullOrWhiteSpace(file.BILL_TAX_ID) || file.BILL_TAX_ID == "0" || file.BILL_TAX_ID.ToUpper() == "NULL" ? "-" : file.BILL_TAX_ID)</td>
+                <td style="text-align:left;">@(string.IsNullOrWhiteSpace(file.BILL_TAX_ID) || file.BILL_TAX_ID == "0" || file.BILL_TAX_ID.ToUpper() == "NULL" ? "-" : file.BILL_TAX_ID)</td>
                 <td>@(string.IsNullOrWhiteSpace(file.BILL_STATUS) || file.BILL_STATUS == "0" || file.BILL_STATUS.ToUpper() == "NULL" ? "-" : file.BILL_STATUS)</td>
             </tr>
                 rowNumber++;
@@ -163,7 +163,7 @@
             <tr>
                 <td>@rowNumber</td>
                 <td>@(string.IsNullOrWhiteSpace(tax.BILL_NO) || tax.BILL_NO == "0" || tax.BILL_NO.ToUpper() == "NULL" ? "-" : tax.BILL_NO)</td>
-                <td>@(string.IsNullOrWhiteSpace(tax.BILL_TAX_ID) || tax.BILL_TAX_ID == "0" || tax.BILL_TAX_ID.ToUpper() == "NULL" ? "-" : tax.BILL_TAX_ID)</td>
+                <td style="text-align:left;">@(string.IsNullOrWhiteSpace(tax.BILL_TAX_ID) || tax.BILL_TAX_ID == "0" || tax.BILL_TAX_ID.ToUpper() == "NULL" ? "-" : tax.BILL_TAX_ID)</td>
                 <td>@(string.IsNullOrWhiteSpace(tax.CUSTOMER_ID_CARD) || tax.CUSTOMER_ID_CARD == "0" || tax.CUSTOMER_ID_CARD.ToUpper() == "NULL" ? "-" : tax.CUSTOMER_ID_CARD)</td>
                 <td>@(string.IsNullOrWhiteSpace(tax.EMP_ID) || tax.EMP_ID == "0" || tax.EMP_ID.ToUpper() == "NULL" ? "-" : tax.EMP_ID)</td>
                 <td>@(tax.TOTAL_NETAMT_INCVAT == null || tax.TOTAL_NETAMT_INCVAT == 0 ? "-" : tax.TOTAL_NETAMT_INCVAT.ToString())</td>
@@ -171,8 +171,8 @@
                 <td>@(tax.TOTAL_NETAMT_EXCVAT == null || tax.TOTAL_NETAMT_EXCVAT == 0 ? "-" : tax.TOTAL_NETAMT_EXCVAT.ToString())</td>
                 <td>@(tax.TOTAL_QTY == null || tax.TOTAL_QTY == 0 ? "-" : tax.TOTAL_QTY.ToString())</td>
                 <td>@(string.IsNullOrWhiteSpace(tax.CUST_TEL) || tax.CUST_TEL == "0" || tax.CUST_TEL.ToUpper() == "NULL" ? "-" : tax.CUST_TEL)</td>
-                <td>@(string.IsNullOrWhiteSpace(tax.CUST_NAME) || tax.CUST_NAME == "0" || tax.CUST_NAME.ToUpper() == "NULL" ? "-" : tax.CUST_NAME)</td>
-                <td>@(string.IsNullOrWhiteSpace(tax.CUST_ADDR) || tax.CUST_ADDR == "0" || tax.CUST_ADDR.ToUpper() == "NULL" ? "-" : tax.CUST_ADDR)</td>
+                <td style="text-align:left;">@(string.IsNullOrWhiteSpace(tax.CUST_NAME) || tax.CUST_NAME == "0" || tax.CUST_NAME.ToUpper() == "NULL" ? "-" : tax.CUST_NAME)</td>
+                <td style="text-align:left;">@(string.IsNullOrWhiteSpace(tax.CUST_ADDR) || tax.CUST_ADDR == "0" || tax.CUST_ADDR.ToUpper() == "NULL" ? "-" : tax.CUST_ADDR) </td>
                 <td>@(string.IsNullOrWhiteSpace(tax.CUST_POST) || tax.CUST_POST == "0" || tax.CUST_POST.ToUpper() == "NULL" ? "-" : tax.CUST_POST)</td>
             </tr>
                     rowNumber++;

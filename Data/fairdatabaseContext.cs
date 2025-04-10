@@ -267,7 +267,6 @@ public partial class fairdatabaseContext : DbContext
                 .HasMaxLength(10);
             entity.Property(e => e.TOTAL_AMT_EXCVAT).HasColumnType("decimal(9,2)");
 
-
             entity.Property(e => e.STEP_ID)
              .HasColumnType("int");
 

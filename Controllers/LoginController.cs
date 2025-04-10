@@ -189,9 +189,9 @@ namespace FairControlManagement.Controllers
 
                     var userProfile = new UserName
                     {
-                        EMP_ID = jData["cn"]?.ToString(),
-                        EMP_NAME = jData["msDS-PhoneticFirstName"]?.ToString(),
-                        EMP_SURNAME = jData["msDS-PhoneticLastName"]?.ToString()
+                        EMP_ID = jData["uid"]?.ToString(),
+                        EMP_NAME = jData["empNameTh"]?.ToString(),
+                        EMP_SURNAME = jData["sn"]?.ToString()
                     };
 
                     HttpContext.Session.SetString("UserProfile", JsonConvert.SerializeObject(userProfile));
@@ -244,18 +244,22 @@ namespace FairControlManagement.Controllers
                 if (userRoleIds.Count == 1)
                 {
                     string pageLink = await _roleEntitiesServices.FindFirstPageLinkByRoleIdAsync(userRoleIds[0]);
-                  
 
                     if (!string.IsNullOrEmpty(pageLink))
                     {
+                      
+                        HttpContext.Session.SetString("SelectedRole", userRoleIds[0].ToString());
+
                         if (!pageLink.StartsWith("http"))
                         {
                             string baseUrl = $"{Request.Scheme}://{Request.Host}/";
-                            pageLink = $"{baseUrl}{pageLink}";
+                            pageLink = $"{baseUrl}FCM/{pageLink}";
                         }
+
                         return Redirect(pageLink);
                     }
                 }
+
                 else
                 {
                     return RedirectToAction("Index","Role");
@@ -265,81 +269,6 @@ namespace FairControlManagement.Controllers
             ViewBag.WarningMessage = warningMessage;
             ViewBag.ShowUploadButton = showUploadButton;
             return View();
-        }
-
-        [HttpPost]
-        public async Task<IActionResult> authByEmpId(string empId)
-        {
-            string globalErrMsg = string.Empty;
-            JObject json;
-
-            try
-            {
-                using (var client = _httpClientFactory.CreateClient())
-                {
-                    var requestUrl = $"{DefaultConfigData.webLdapUrl}?username={empId}";
-                    var response = await client.GetAsync(requestUrl);
-
-
-                    string warningMessage = "";
-                    bool showUploadButton = true;
-
-                   
-
-                    if (!response.IsSuccessStatusCode)
-                    {
-                        globalErrMsg = "เกิดข้อผิดพลาดขณะร้องขอข้อมูล";
-                        ViewBag.WarningMessage = globalErrMsg;
-                        return View();
-                    }
-
-                    string responseString = await response.Content.ReadAsStringAsync();
-                    string decodedResponse = System.Text.RegularExpressions.Regex.Unescape(responseString);
-                    json = JObject.Parse(decodedResponse);
-
-                    string error = json["error"]?.ToString() ?? "";
-                    string status = json["status"]?.ToString() ?? "";
-
-                    if (!string.IsNullOrEmpty(error))
-                    {
-                        globalErrMsg += error;
-                    }
-                    else
-                    {
-
-                        JObject jData = JObject.Parse(json["data"]?.ToString() ?? "{}");
-                        if (jData != null)
-                        {
-                            var userProfile = new UserName
-                            {
-                                EMP_ID = jData["cn"]?.ToString(),
-                                EMP_NAME = jData["msDS-PhoneticFirstName"]?.ToString(),
-                                EMP_SURNAME = jData["msDS-PhoneticLastName"]?.ToString()
-
-
-                                };
-
-                            HttpContext.Session.SetString("UserProfile", JsonConvert.SerializeObject(userProfile));
-
-                            await _authenService.SaveLogsUserLoginAsync(userProfile.EMP_ID, userProfile.EMP_NAME, userProfile.EMP_SURNAME);
-
-                            return RedirectToAction("CheckRedirectPage", new { empId = userProfile.EMP_ID });
-                        }
-
-                    }
-                    
-                }
-            }
-            catch (Exception ex)
-            {
-                globalErrMsg = ex.Message;
-                ViewBag.WarningMessage = globalErrMsg;
-                return View("Index");
-            }
-            globalErrMsg = "ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง";
-            ViewBag.WarningMessage = globalErrMsg;
-            return View("Index");
-
         }
 
 

@@ -27,7 +27,7 @@ namespace FairControlManagement.Controllers
             _logService = logService;
         }
 
-        public ActionResult Index(int? fairId)
+        public ActionResult Index()
         {
             var userProfile = HttpContext.Session.GetString("UserProfile");
             if (string.IsNullOrEmpty(userProfile))
@@ -43,47 +43,49 @@ namespace FairControlManagement.Controllers
             string rolesJson = HttpContext.Session.GetString("Roles");
             List<int> roleIds = rolesJson != null ? JsonConvert.DeserializeObject<List<int>>(rolesJson) : new List<int>();
 
-          
-          
-
             if (roleIds.Contains(4))
             {
-                try
-                {
-                    List<FairDataDTO> fairData = fairId.HasValue ? GetFairData(fairId.Value) : new List<FairDataDTO>();
+                
+                    DateTime startDate = DateTime.Now.AddMonths(-1);
+                    DateTime endDate = DateTime.Now;
 
+                    var fairs = _context.FairData
+                    .Where(f => f.FAIR_START_DATE >= startDate && f.FAIR_END_DATE <= endDate)
+                    .OrderByDescending(f => f.FAIR_END_DATE)
+                    .Select(f => new SelectListItem
+                    {
+                        Value = f.FAIR_ID.ToString(),
+                        Text = $"{f.FAIR_ID} - {f.FAIR_DESC} - ({f.FAIR_START_DATE:dd/MM/yyyy} - {f.FAIR_END_DATE:dd/MM/yyyy})"
+                    })
+                    .ToList();
+
+                 
                     UploadFairData response = new UploadFairData
                     {
-                        FairData = fairData
+                        selectFairItems = fairs,
+                       
                     };
 
-                    ViewBag.SelectedFairId = fairId;
-
-                    if (!fairId.HasValue)
-                    {
                         ViewBag.TotalBill = "0";
                         ViewBag.TotalQty = "0";
                         ViewBag.TotalAmount = "0.00";
                         ViewBag.TotalBillTax = "0";
-                    }
+                    
 
                     return View(response);
                 }
-                catch (Exception ex)
-                {
-                    _logger.LogError(ex, "Error fetching file status");
-                    return View();
-                }
-            }
+                
+   
             else
             {
                 return RedirectToAction("Index", "Login");
             }
         }
-
+     
 
         public IActionResult Search(DateTime? startDate = null, DateTime? endDate = null, string fairDesc = "")
         {
+
 
             var fairDataWithDates = (from uploadFile in _context.UploadsFile
                                      join fair in _context.FairData
@@ -154,10 +156,44 @@ namespace FairControlManagement.Controllers
             return View("Index", response);
         }
 
+        public ActionResult SelectFairData(int fairId)
+        {
+
+            try
+            {
+                DateTime startDate = DateTime.Now.AddMonths(-1);
+                DateTime endDate = DateTime.Now;
+                var fairs = _context.FairData
+                   .Where(f => f.FAIR_START_DATE >= startDate && f.FAIR_END_DATE <= endDate)
+                   .OrderByDescending(f => f.FAIR_END_DATE)
+                   .Select(f => new SelectListItem
+                   {
+                       Value = f.FAIR_ID.ToString(),
+                       Text = $"{f.FAIR_ID} - {f.FAIR_DESC} - ({f.FAIR_START_DATE:dd/MM/yyyy} - {f.FAIR_END_DATE:dd/MM/yyyy})"
+                   })
+                   .ToList();
 
 
+                List<FairDataDTO> fairData = GetFairData(fairId);
 
+                UploadFairData response = new UploadFairData
+                {
+                    selectFairItems = fairs,
+                    FairData = fairData
+                };
 
+                ViewBag.SelectedFairId = fairId;
+                ViewBag.FairList = fairs;
+
+                return View("Index", response);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error fetching fair data");
+                return View("Index", new UploadFairData { selectFairItems = new List<SelectListItem>(), FairData = new List<FairDataDTO>() });
+            }
+
+        }
 
         public List<FairDataDTO> GetFairData(int fairId)
         {
@@ -215,6 +251,8 @@ namespace FairControlManagement.Controllers
                             FAIR_STATEMENT_CODE = string.IsNullOrEmpty(totalFile.FAIR_STATEMENT_CODE) ? "-" : totalFile.FAIR_STATEMENT_CODE,
                             CUSTID = totalFile.CUSTID ?? "-",
                             BOOK_ID = bookId,
+                            CREATED_BY = totalFile.CREATED_BY,
+                            CREATED_ON = totalFile.CREATED_ON,
                             BILL_DATE = totalFile.BILL_DATE,
                             TOTAL_BILL = totalFile.TOTAL_BILL ?? 0,
                             BILL_NO_EXCVAT = bookTotalList
@@ -223,12 +261,13 @@ namespace FairControlManagement.Controllers
                             QTY_EXCVAT = bookTotalList
                             .Where(o => string.IsNullOrEmpty(o.BILL_TAX_ID))
                             .Sum(o => o.TOTAL_QTY ?? 0),
-                            TOTAL_AMT_EXCVAT = totalFile.TOTAL_AMT_EXCVAT ?? 0,
+                            TOTAL_AMT_EXCVAT = totalFile.TOTAL_AMT_EXCVAT ?? 0, 
                             TOTAL_QTY = totalFile.TOTAL_QTY ?? 0,
                             TOTAL_AMOUNT = totalFile.TOTAL_AMOUNT ?? 0,
+                            TOTAL_AMOUNT_BEFORE_VAT = ((totalFile.TOTAL_AMOUNT ?? 0) * 100m) / 107m,
                             BILL_TAX_ID = (totalFile.TOTAL_BILLTAX ?? 0).ToString(),
                             TOTAL_QTY_BILLTAX = totalFile.TOTAL_QTY_BILLTAX ?? 0,
-                            TOTAL_NETAMT_INCVAT = totalFile.SUM_AMT_BILLTAX ?? 0,
+                            SUM_AMT_BILLTAX = totalFile.SUM_AMT_BILLTAX ?? 0,
                             FAIR_DESC = fairInfo != null ? fairInfo.FAIR_DESC : "-"
                         });
                     }

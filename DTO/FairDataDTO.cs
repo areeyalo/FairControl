@@ -27,7 +27,7 @@ namespace FairControlManagement.DTO
         public string FAIR_STATEMENT_CODE { get; set; }
         public string BILL_NO { get; set; }
         public int? TOTAL_QTY { get; set; }
-        public decimal? CUST_PAY_AMT { get; set; }
+        public decimal? TOTAL_AMOUNT_BEFORE_VAT { get; set; }
         public string? CASHSHIRE_NAME { get; set; }
         public string? PAYMENT_TYPE { get; set; }
         public string? FLAG_DEL { get; set; }

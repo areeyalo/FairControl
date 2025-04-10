@@ -133,6 +133,8 @@
                                 <th>Statement Code</th>
                                 <th>Cust No</th>
                                 <th style="white-space: nowrap;">Bill Date</th>
+                                <th>Created By</th>
+                                <th>Created On</th>
                                 <th>File Name</th>
                                 <th style="white-space: nowrap;">Total Bill</th>
                                 <th style="white-space: nowrap;">Total Qty</th>
@@ -192,7 +194,10 @@
                                                     <td rowspan="@fileList.Count" class="text-end">
                                                         @(item.BILL_DATE?.ToString("dd/MM/yyyy"))
                                                     </td>
-
+                                                    <td rowspan="@fileList.Count" class="text-end">@item.CREATED_BY</td>
+                                                    <td rowspan="@fileList.Count" class="text-end">
+                                                        @(item.CREATED_ON?.ToString("dd/MM/yyyy"))
+                                                    </td>
 
                                                     firstFairRow = false;
                                                 }
@@ -451,6 +456,17 @@
         </script>
     }
 
+    @if (TempData["warningModal"] != null)
+    {
+        <script>
+            document.addEventListener("DOMContentLoaded", function () {
+                var warningModal = new bootstrap.Modal(document.getElementById("warningModal"));
+                var message = "@TempData["warningModal"]";
+                document.getElementById("modalMessage").innerText = message;
+                warningModal.show();
+            });
+        </script>
+    }
 
     @if (!string.IsNullOrEmpty(ViewBag.SaveSuccess))
     {

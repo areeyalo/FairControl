@@ -652,10 +652,10 @@ namespace FairControlManagement.Controllers
 
                                 var sumTotalAmountInvat = tempTotalList
                                     .Where(t => t.BILL_STATUS != "cancelled")
-                                    .Sum(t => t.TOTAL_AMT_INCVAT ?? 0);
+                                    .Sum(t => t.TOTAL_NETAMT_INCVAT ?? 0);
                                 var sumOrderAmountInvat = tempOrderList
                                     .Where(o => o.BILL_STATUS != "cancelled")
-                                    .Sum(o => o.AMOUNT_INVAT ?? 0);
+                                    .Sum(o => o.NETAMOUNT_INCVAT ?? 0);
 
                                 var sumQtyTotalTax = tempTotalList
                                      .Where(t => t.BILL_STATUS != "cancelled" && !string.IsNullOrWhiteSpace(t.BILL_TAX_ID))
@@ -667,7 +667,7 @@ namespace FairControlManagement.Controllers
 
                                 var sumTotalAmountInvatTax = tempTotalList
                                     .Where(t => t.BILL_STATUS != "cancelled" && !string.IsNullOrWhiteSpace(t.BILL_TAX_ID))
-                                    .Sum(t => t.TOTAL_AMT_INCVAT ?? 0);
+                                    .Sum(t => t.TOTAL_NETAMT_INCVAT ?? 0);
 
                                 var sumTaxNetAmount = tempTaxList
                                     .Where(t => !string.IsNullOrWhiteSpace(t.BILL_TAX_ID))
@@ -707,7 +707,7 @@ namespace FairControlManagement.Controllers
                    
 
                     transaction.Commit();
-                    await _logService.SaveLog("UPLOAD", $"UPLOAD FILES: ", "อัปโหลดข้อมูลสำเร็จ", empId, url, ip);
+                    await _logService.SaveLog("UPLOAD", $"UPLOAD FILES: {data}" , "อัปโหลดข้อมูลสำเร็จ", empId, url, ip);
 
 
 
@@ -807,6 +807,7 @@ namespace FairControlManagement.Controllers
                 .ToList();
 
 
+            
             var fairDataTable = _context.ImportFiles
 
                 .Where(f => f.FLAG_DEL == "0")
@@ -874,8 +875,8 @@ namespace FairControlManagement.Controllers
                         if (bookTotalList.Any() && bookOrderList.Any())
                         {
 
-                            decimal totalAmount = bookTotalList.Sum(t => t.TOTAL_AMT_INCVAT ?? 0);
-                            decimal orderAmount = bookOrderList.Sum(o => o.AMOUNT_INVAT ?? 0);
+                            decimal totalAmount = bookTotalList.Sum(t => t.TOTAL_NETAMT_INCVAT ?? 0);
+                            decimal orderAmount = bookOrderList.Sum(o => o.NETAMOUNT_INCVAT ?? 0);
                             decimal taxAmount = bookTaxList.Sum(t => t.TOTAL_NETAMT_INCVAT ?? 0);
 
                             if (totalAmount != orderAmount)
@@ -916,7 +917,7 @@ namespace FairControlManagement.Controllers
 
                             decimal sumAmountBillTotal = bookTotalList
                             .Where(t => !string.IsNullOrWhiteSpace(t.BILL_TAX_ID))
-                            .Sum(t => t.TOTAL_AMT_INCVAT ?? 0);
+                            .Sum(t => t.TOTAL_NETAMT_INCVAT ?? 0);
                             decimal sumAmountBillTax = bookTaxList.Sum(o => o.TOTAL_NETAMT_INCVAT ?? 0);
                             if (sumAmountBillTotal != sumAmountBillTax)
                             {
@@ -942,16 +943,20 @@ namespace FairControlManagement.Controllers
                                 FILE_NAME = totalFile.FILE_NAME,
                                 FILE_STATUS = totalFile.FILE_STATUS,
                                 BOOK_ID = bookId,
+                                CREATED_BY = totalFile.CREATED_BY,
+                                CREATED_ON = totalFile.CREATED_ON?.Date, 
                                 BILL_NO = bookTotalList.Any() ? bookTotalList.Count().ToString() : "-",
                                 BILL_DATE = bookTotalList.Any(t => t.BILL_DATE.HasValue)
                                 ? bookTotalList.Max(t => t.BILL_DATE)?.Date
                                 : null,
                                 CUSTID = totalFile.CUSTID ?? "-",
                                 TOTAL_QTY = bookTotalList.Sum(t => t.TOTAL_QTY ?? 0),
-                                TOTAL_AMT_INCVAT = bookTotalList.Sum(t => t.TOTAL_AMT_INCVAT ?? 0),
+                                TOTAL_AMT_INCVAT = bookTotalList 
+                                .Sum(t => t.TOTAL_NETAMT_INCVAT ?? 0),
+                                
                                 TOTAL_AMT_EXCVAT = bookTotalList
                                 .Where(t => string.IsNullOrWhiteSpace(t.BILL_TAX_ID))
-                                .Sum(t => t.TOTAL_AMT_INCVAT ?? 0),
+                                .Sum(t => t.TOTAL_NETAMT_INCVAT ?? 0),
                                 BILL_TAX_ID = bookTotalList.Count(t => !string.IsNullOrWhiteSpace(t.BILL_TAX_ID)) == 0 ? "-" : bookTotalList.Count(t => !string.IsNullOrWhiteSpace(t.BILL_TAX_ID)).ToString(),
                                 TOTAL_QTY_BILLTAX = bookTotalList
                                 .Where(t => !string.IsNullOrWhiteSpace(t.BILL_TAX_ID))
@@ -997,7 +1002,7 @@ namespace FairControlManagement.Controllers
                                 ? bookOrderList.Max(t => t.BILL_DATE)?.Date
                                 : null,
                                 TOTAL_QTY = bookOrderList.Sum(o => o.TOTAL_QTY ?? 0),
-                                TOTAL_AMT_INCVAT = bookOrderList.Sum(o => o.AMOUNT_INVAT ?? 0),
+                                TOTAL_AMT_INCVAT = bookOrderList.Sum(o => o.NETAMOUNT_INCVAT ?? 0),
                                 BILL_TAX_ID = "-",
                                 TOTAL_NETAMT_INCVAT = 0,
                                 VALIDATION_MESSAGE = validationMessage
@@ -1222,6 +1227,8 @@ namespace FairControlManagement.Controllers
         [HttpPost("Save")]
         public async Task<IActionResult> Save()
         {
+            string warningMessage = "";
+            bool showUploadButton = true;
             string empId = HttpContext.Session.GetString("EMP_ID") ?? "Unknown";
             string url = HttpContext.Request.Path;
             string ip = HttpContext.Connection.RemoteIpAddress?.ToString();
@@ -1258,7 +1265,7 @@ namespace FairControlManagement.Controllers
                     string insertUploadsFileSql = @"
                 INSERT INTO FCM_FILES (FILE_ID, FILE_NAME, CREATED_BY, NUM_SHEET, FILE_STATUS, CREATED_ON, FILE_PATH, FAIR_ID, 
                                         TOTAL_BILL, TOTAL_QTY, TOTAL_AMOUNT,BILL_DATE, TOTAL_BILLTAX, SUM_AMT_BILLTAX, FLAG_DEL, 
-                                        FAIR_STATEMENT_CODE,TOTAL_QTY_BILLTAX, FAIR_HEAD_TYPE, STEP_ID,BOOK_NO,TOTAL_AMT_EXCVAT,CUSTID )
+                                        FAIR_STATEMENT_CODE,TOTAL_QTY_BILLTAX, FAIR_HEAD_TYPE, STEP_ID,BOOK_NO,TOTAL_AMT_EXCVAT,CUSTID)
                 SELECT FILE_ID, FILE_NAME, CREATED_BY, NUM_SHEET, FILE_STATUS, CREATED_ON, FILE_PATH, FAIR_ID, 
                        TOTAL_BILL, TOTAL_QTY, TOTAL_AMOUNT,BILL_DATE, TOTAL_BILLTAX, SUM_AMT_BILLTAX, FLAG_DEL, FAIR_STATEMENT_CODE,TOTAL_QTY_BILLTAX, 
                        FAIR_HEAD_TYPE, STEP_ID ,BOOK_NO,TOTAL_AMT_EXCVAT ,CUSTID
@@ -1332,7 +1339,18 @@ namespace FairControlManagement.Controllers
                     int insertedTaxFilesCount = taxFilesCountAfter - taxFilesCountBefore;
 
 
+                    if (insertedUploadFilesCount != tempFiles.Count ||
+                        insertedTotalFilesCount != tempTotalFiles.Count ||
+                        insertedOrderFilesCount != tempOrderFiles.Count ||
+                        insertedTaxFilesCount != tempTaxFiles.Count)
+                    {
 
+                        transaction.Rollback();
+                        TempData["warningModal"] = "Save Fail!";
+                        TempData["ShowUploadButton"] = true;
+
+                        return RedirectToAction("Index");
+                    }
                     transaction.Commit();
                     await _logService.SaveLog("SAVE", $"SAVE FILES: {tempFiles}", "บันทึกข้อมูลสำเร็จ", empId, url, ip);
 
@@ -1387,7 +1405,7 @@ namespace FairControlManagement.Controllers
                 catch (Exception ex)
                 {
                     transaction.Rollback();
-                    ViewBag.SaveSuccess = "บันทึกไฟล์ไม่สำเร็จ!";
+                    
                 }
             }
 

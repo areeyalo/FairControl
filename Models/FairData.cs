@@ -69,7 +69,7 @@ public class ImportFile
     public int? NUM_SHEET { get; set; }
     public string? SHEET_LIST { get; set; }
     public string FILE_PATH { get; set; }
-
+    
     public string? FAIR_HEAD_TYPE { get; set; }
     public string? FAIR_STATEMENT_CODE { get; set; }
     public string FLAG_DEL { get; set; }
@@ -191,7 +191,6 @@ public class UploadsFile
     public decimal? TOTAL_AMOUNT { get; set; }
 
     public int? TOTAL_BILLTAX { get; set; }
-
     public decimal? SUM_AMT_BILLTAX { get; set; }
 
     public string? FAIR_STATEMENT_CODE { get; set; }

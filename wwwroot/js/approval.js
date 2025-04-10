@@ -86,7 +86,7 @@
     startDate.addEventListener("change", checkStartDate);
     endDate.addEventListener("change", checkEndDate);
 
-
+   
     $(document).ready(function () {
         $(".open-modal").click(function () {
             var fileId = $(this).data("fileid");

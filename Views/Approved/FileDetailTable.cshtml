@@ -1,184 +1,186 @@
-﻿@using FairControlManagement.DTO
+﻿﻿@using FairControlManagement.DTO
 @{
     ViewData["Title"] = "FileDetailTable";
 }
+
 @model UploadFairData
+
 <link rel="stylesheet" href="~/css/custom.css" />
 @if (Model.ImportTotalFile != null && Model.ImportTotalFile.Any())
 {
-        <h5 class="table-header text-center text-black p-2 rounded" style="background-color: #bdbdbd;">
-             BOOK NO : @Model.ImportTotalFile.FirstOrDefault()?.BOOK_NO |
-            DATE: @Model.ImportTotalFile.FirstOrDefault()?.BILL_DATE?.ToString("dd/MM/yyyy")
-        </h5>
+            <h5 class="table-header text-center text-black p-2 rounded" style="background-color: #bdbdbd;">
+                 BOOK NO : @Model.ImportTotalFile.FirstOrDefault()?.BOOK_NO |
+                DATE: @Model.ImportTotalFile.FirstOrDefault()?.BILL_DATE?.ToString("dd/MM/yyyy")
+            </h5>
 
-        <div class="table-responsive table-wrapper">
-            <table class="table table-bordered table-striped text-center">
-                <thead class="thead-dark">
-                    <tr>
-                        <th>#</th>
-                        <th>Bill No</th>
-                        <th>Total Qty</th>
-                        <th>Total Amount IncVat</th>
-                        <th>Total Net Amount IncVat</th>
-                        <th>Customer Payment Amount</th>
-                        <th>Cashier Name</th>
-                        <th>Payment Type</th>
-                        <th>Credit Card No</th>
-                        <th>Company</th>
-                        <th>Employee ID</th>
-                        <th>Bill Tax ID</th>
-                        <th>Bill Status</th>
-                    </tr>
-                </thead>
-                <tbody>
+            <div class="table-responsive table-wrapper">
+                <table class="table table-bordered table-striped text-center">
+                    <thead class="thead-dark">
+                        <tr>
+                            <th>#</th>
+                            <th>Bill No</th>
+                            <th>Total Qty</th>
+                            <th>Total Amount IncVat</th>
+                            <th>Total Net Amount IncVat</th>
+                            <th>Customer Payment Amount</th>
+                            <th>Cashier Name</th>
+                            <th>Payment Type</th>
+                            <th>Credit Card No</th>
+                            <th>Company</th>
+                            <th>Employee ID</th>
+                            <th>Bill Tax ID</th>
+                            <th>Bill Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
                 @{
                     int rowNumber = 1;
                 }
                 @foreach (var file in Model.ImportTotalFile.OrderBy(file =>
-              {
-                  int billNo;
-                  return int.TryParse(file.BILL_NO, out billNo) ? billNo : int.MaxValue;
-              }))
+             {
+                 int billNo;
+                 return int.TryParse(file.BILL_NO, out billNo) ? billNo : int.MaxValue;
+             }))
                 {
-                            <tr>
-                                          <td>@rowNumber</td>
-                                <td>@(string.IsNullOrWhiteSpace(file.BILL_NO) || file.BILL_NO == "0" || file.BILL_NO.ToUpper() == "NULL" ? "-" : file.BILL_NO)</td>
-                                <td>@(file.TOTAL_QTY == null || file.TOTAL_QTY == 0 ? "-" : file.TOTAL_QTY.ToString())</td>
-                                <td>@(file.TOTAL_AMT_INCVAT == null || file.TOTAL_AMT_INCVAT == 0 ? "-" : file.TOTAL_AMT_INCVAT.ToString())</td>
-                                <td>@(file.TOTAL_NETAMT_INCVAT == null || file.TOTAL_NETAMT_INCVAT == 0 ? "-" : file.TOTAL_NETAMT_INCVAT.ToString())</td>
-                                <td>@(file.CUST_PAY_AMT == null || file.CUST_PAY_AMT == 0 ? "-" : file.CUST_PAY_AMT.ToString())</td>
-                                <td>@(string.IsNullOrWhiteSpace(file.CASHSHIRE_NAME) || file.CASHSHIRE_NAME == "0" || file.CASHSHIRE_NAME.ToUpper() == "NULL" ? "-" : file.CASHSHIRE_NAME)</td>
-                                <td>@(string.IsNullOrWhiteSpace(file.PAYMENT_TYPE) || file.PAYMENT_TYPE == "0" || file.PAYMENT_TYPE.ToUpper() == "NULL" ? "-" : file.PAYMENT_TYPE)</td>
-                                <td>@(file.CREDITCARD_NO == null || file.CREDITCARD_NO == 0 ? "-" : file.CREDITCARD_NO.ToString())</td>
-                                <td>@(string.IsNullOrWhiteSpace(file.COMPANY) || file.COMPANY == "0" || file.COMPANY.ToUpper() == "NULL" ? "-" : file.COMPANY)</td>
-                                <td>@(string.IsNullOrWhiteSpace(file.EMP_ID) || file.EMP_ID == "0" || file.EMP_ID.ToUpper() == "NULL" ? "-" : file.EMP_ID)</td>
-                                <td>@(string.IsNullOrWhiteSpace(file.BILL_TAX_ID) || file.BILL_TAX_ID == "0" || file.BILL_TAX_ID.ToUpper() == "NULL" ? "-" : file.BILL_TAX_ID)</td>
-                                <td>@(string.IsNullOrWhiteSpace(file.BILL_STATUS) || file.BILL_STATUS == "0" || file.BILL_STATUS.ToUpper() == "NULL" ? "-" : file.BILL_STATUS)</td>
-                            </tr>
+                                    <tr>
+                                                  <td>@rowNumber</td>
+                                        <td>@(string.IsNullOrWhiteSpace(file.BILL_NO) || file.BILL_NO == "0" || file.BILL_NO.ToUpper() == "NULL" ? "-" : file.BILL_NO)</td>
+                                        <td>@(file.TOTAL_QTY == null || file.TOTAL_QTY == 0 ? "-" : file.TOTAL_QTY.ToString())</td>
+                                        <td>@(file.TOTAL_AMT_INCVAT == null || file.TOTAL_AMT_INCVAT == 0 ? "-" : file.TOTAL_AMT_INCVAT.ToString())</td>
+                                        <td>@(file.TOTAL_NETAMT_INCVAT == null || file.TOTAL_NETAMT_INCVAT == 0 ? "-" : file.TOTAL_NETAMT_INCVAT.ToString())</td>
+                                        <td>@(file.CUST_PAY_AMT == null || file.CUST_PAY_AMT == 0 ? "-" : file.CUST_PAY_AMT.ToString())</td>
+                                        <td>@(string.IsNullOrWhiteSpace(file.CASHSHIRE_NAME) || file.CASHSHIRE_NAME == "0" || file.CASHSHIRE_NAME.ToUpper() == "NULL" ? "-" : file.CASHSHIRE_NAME)</td>
+                                        <td>@(string.IsNullOrWhiteSpace(file.PAYMENT_TYPE) || file.PAYMENT_TYPE == "0" || file.PAYMENT_TYPE.ToUpper() == "NULL" ? "-" : file.PAYMENT_TYPE)</td>
+                                        <td>@(file.CREDITCARD_NO == null || file.CREDITCARD_NO == 0 ? "-" : file.CREDITCARD_NO.ToString())</td>
+                                        <td>@(string.IsNullOrWhiteSpace(file.COMPANY) || file.COMPANY == "0" || file.COMPANY.ToUpper() == "NULL" ? "-" : file.COMPANY)</td>
+                                        <td>@(string.IsNullOrWhiteSpace(file.EMP_ID) || file.EMP_ID == "0" || file.EMP_ID.ToUpper() == "NULL" ? "-" : file.EMP_ID)</td>
+                                        <td>@(string.IsNullOrWhiteSpace(file.BILL_TAX_ID) || file.BILL_TAX_ID == "0" || file.BILL_TAX_ID.ToUpper() == "NULL" ? "-" : file.BILL_TAX_ID)</td>
+                                        <td>@(string.IsNullOrWhiteSpace(file.BILL_STATUS) || file.BILL_STATUS == "0" || file.BILL_STATUS.ToUpper() == "NULL" ? "-" : file.BILL_STATUS)</td>
+                                    </tr>
                     rowNumber++;
                 }
-                </tbody>
-            </table>
-        </div>
+                    </tbody>
+                </table>
+            </div>
 }
 
 
 @if (Model.ImportOrderFile != null && Model.ImportOrderFile.Any())
 {
 
-        <h5 class="table-header text-center text-black p-2 rounded" style="background-color: #bdbdbd;">
-            BOOK NO : @Model.ImportOrderFile.FirstOrDefault()?.BOOK_NO |
-            DATE: @Model.ImportOrderFile.FirstOrDefault()?.BILL_DATE?.ToString("dd/MM/yyyy")
-        </h5>
-        <div class="table-responsive table-wrapper">
-            <table class="table table-bordered table-striped text-center">
-                <thead class="thead-dark">
-                    <tr>
-                    <th>#</th>
-                        <th>Bill No</th>
-                        <th>Line Item</th>
-                        <th>Total Qty</th>
-                        <th>Item SKU</th>
-                        <th>NetPrice ExcVat</th>
-                        <th>NetPrice IncVat</th>
-                        <th>Amount InVat</th>
-                        <th>Discount</th>
-                        <th>NetAmount IncVat</th>
-                        <th>Emp Id</th>
-                        <th>Document</th>
-                        <th>Bill Status</th>
-                    </tr>
-                </thead>
-                <tbody>
+            <h5 class="table-header text-center text-black p-2 rounded" style="background-color: #bdbdbd;">
+                BOOK NO : @Model.ImportOrderFile.FirstOrDefault()?.BOOK_NO |
+                DATE: @Model.ImportOrderFile.FirstOrDefault()?.BILL_DATE?.ToString("dd/MM/yyyy")
+            </h5>
+            <div class="table-responsive table-wrapper">
+                <table class="table table-bordered table-striped text-center">
+                    <thead class="thead-dark">
+                        <tr>
+                        <th>#</th>
+                            <th>Bill No</th>
+                            <th>Line Item</th>
+                            <th>Total Qty</th>
+                            <th>Item SKU</th>
+                            <th>NetPrice ExcVat</th>
+                            <th>NetPrice IncVat</th>
+                            <th>Amount InVat</th>
+                            <th>Discount</th>
+                            <th>NetAmount IncVat</th>
+                            <th>Emp Id</th>
+                            <th>Document</th>
+                            <th>Bill Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
                 @{
                     int rowNumber = 1;
                 }
                 @foreach (var order in Model.ImportOrderFile
-              .OrderBy(file =>
-              {
-                  int billNo;
-                  return int.TryParse(file.BILL_NO, out billNo) ? billNo : int.MaxValue;
-              })
-              )
+             .OrderBy(file =>
+             {
+                 int billNo;
+                 return int.TryParse(file.BILL_NO, out billNo) ? billNo : int.MaxValue;
+             })
+             )
                 {
-                            <tr>
-                                         <td>@rowNumber</td>
-                                <td>@(string.IsNullOrWhiteSpace(order.BILL_NO) || order.BILL_NO == "0" || order.BILL_NO.ToUpper() == "NULL" ? "-" : order.BILL_NO)</td>
-                                <td>@(order.LINE_ITEM == null || order.LINE_ITEM == 0 ? "-" : order.LINE_ITEM.ToString())</td>
-                                <td>@(order.TOTAL_QTY == null || order.TOTAL_QTY == 0 ? "-" : order.TOTAL_QTY.ToString())</td>
-                                <td>@(string.IsNullOrWhiteSpace(order.ITEM_SKU) || order.ITEM_SKU == "0" || order.ITEM_SKU.ToUpper() == "NULL" ? "-" : order.ITEM_SKU)</td>
-                                <td>@(order.NETPRICE_EXCVAT == null || order.NETPRICE_EXCVAT == 0 ? "-" : order.NETPRICE_EXCVAT.ToString())</td>
-                                <td>@(order.NETPRICE_INCVAT == null || order.NETPRICE_INCVAT == 0 ? "-" : order.NETPRICE_INCVAT.ToString())</td>
-                                <td>@(order.AMOUNT_INVAT == null || order.AMOUNT_INVAT == 0 ? "-" : order.AMOUNT_INVAT.ToString())</td>
-                                <td>@(order.DISCOUNT == null || order.DISCOUNT == 0 ? "-" : order.DISCOUNT.ToString())</td>
-                                <td>@(order.NETAMOUNT_INCVAT.HasValue ? order.NETAMOUNT_INCVAT.Value.ToString("N2") : "-")</td>
-                                <td>@(string.IsNullOrWhiteSpace(order.EMP_ID) || order.EMP_ID == "0" || order.EMP_ID.ToUpper() == "NULL" ? "-" : order.EMP_ID)</td>
-                                <td>@(string.IsNullOrWhiteSpace(order.DOCUMENT) || order.DOCUMENT == "0" || order.DOCUMENT.ToUpper() == "NULL" ? "-" : order.DOCUMENT)</td>
-                                <td>@(string.IsNullOrWhiteSpace(order.BILL_STATUS) || order.BILL_STATUS == "0" || order.BILL_STATUS.ToUpper() == "NULL" ? "-" : order.BILL_STATUS)</td>
-                            </tr>
+                                    <tr>
+                                                 <td>@rowNumber</td>
+                                        <td>@(string.IsNullOrWhiteSpace(order.BILL_NO) || order.BILL_NO == "0" || order.BILL_NO.ToUpper() == "NULL" ? "-" : order.BILL_NO)</td>
+                                        <td>@(order.LINE_ITEM == null || order.LINE_ITEM == 0 ? "-" : order.LINE_ITEM.ToString())</td>
+                                        <td>@(order.TOTAL_QTY == null || order.TOTAL_QTY == 0 ? "-" : order.TOTAL_QTY.ToString())</td>
+                                        <td>@(string.IsNullOrWhiteSpace(order.ITEM_SKU) || order.ITEM_SKU == "0" || order.ITEM_SKU.ToUpper() == "NULL" ? "-" : order.ITEM_SKU)</td>
+                                        <td>@(order.NETPRICE_EXCVAT == null || order.NETPRICE_EXCVAT == 0 ? "-" : order.NETPRICE_EXCVAT.ToString())</td>
+                                        <td>@(order.NETPRICE_INCVAT == null || order.NETPRICE_INCVAT == 0 ? "-" : order.NETPRICE_INCVAT.ToString())</td>
+                                        <td>@(order.AMOUNT_INVAT == null || order.AMOUNT_INVAT == 0 ? "-" : order.AMOUNT_INVAT.ToString())</td>
+                                        <td>@(order.DISCOUNT == null || order.DISCOUNT == 0 ? "-" : order.DISCOUNT.ToString())</td>
+                                        <td>@(order.NETAMOUNT_INCVAT.HasValue ? order.NETAMOUNT_INCVAT.Value.ToString("N2") : "-")</td>
+                                        <td>@(string.IsNullOrWhiteSpace(order.EMP_ID) || order.EMP_ID == "0" || order.EMP_ID.ToUpper() == "NULL" ? "-" : order.EMP_ID)</td>
+                                        <td>@(string.IsNullOrWhiteSpace(order.DOCUMENT) || order.DOCUMENT == "0" || order.DOCUMENT.ToUpper() == "NULL" ? "-" : order.DOCUMENT)</td>
+                                        <td>@(string.IsNullOrWhiteSpace(order.BILL_STATUS) || order.BILL_STATUS == "0" || order.BILL_STATUS.ToUpper() == "NULL" ? "-" : order.BILL_STATUS)</td>
+                                    </tr>
                     rowNumber++;
                 }
-                </tbody>
-            </table>
-        </div>
+                    </tbody>
+                </table>
+            </div>
 }
 
 @if (Model.ImportTaxFile != null && Model.ImportTaxFile.Any())
 {
 
-        <h5 class="table-header text-center text-black p-2 rounded" style="background-color: #bdbdbd;">
-            BOOK NO : @Model.ImportTaxFile.FirstOrDefault()?.BOOK_NO |
-            DATE: @Model.ImportTaxFile.FirstOrDefault()?.BILL_DATE?.ToString("dd/MM/yyyy")
-        </h5>
-        <div class="table-responsive table-wrapper">
-            <table class="table table-bordered table-striped text-center">
-                <thead class="thead-dark">
-                    <tr>
-                        <th>#</th>
-                        <th>Bill No</th>
-                        <th>Bill Tax Id</th>
-                        <th>Customer Id Card</th>
-                        <th>Emp Id</th>
-                        <th>Total Net Amount IncVat</th>
-                        <th>Vat Amount</th>
-                        <th>Total Net Amount ExcVat </th>
-                        <th>Total Qty</th>
-                        <th>Customer Tel</th>
-                        <th>Customer Name</th>
-                        <th>Customer Address</th>
-                        <th>Customer Post</th>
-                    </tr>
-                </thead>
-                <tbody style="text-align: right;">
+            <h5 class="table-header text-center text-black p-2 rounded" style="background-color: #bdbdbd;">
+                BOOK NO : @Model.ImportTaxFile.FirstOrDefault()?.BOOK_NO |
+                DATE: @Model.ImportTaxFile.FirstOrDefault()?.BILL_DATE?.ToString("dd/MM/yyyy")
+            </h5>
+            <div class="table-responsive table-wrapper">
+                <table class="table table-bordered table-striped text-center">
+                    <thead class="thead-dark">
+                        <tr>
+                            <th>#</th>
+                            <th>Bill No</th>
+                            <th>Bill Tax Id</th>
+                            <th>Customer Id Card</th>
+                            <th>Emp Id</th>
+                            <th>Total Net Amount IncVat</th>
+                            <th>Vat Amount</th>
+                            <th>Total Net Amount ExcVat </th>
+                            <th>Total Qty</th>
+                            <th>Customer Tel</th>
+                            <th>Customer Name</th>
+                            <th>Customer Address</th>
+                            <th>Customer Post</th>
+                        </tr>
+                    </thead>
+                    <tbody style="text-align: right;">
                 @{
                     int rowNumber = 1;
                 }
                 @foreach (var tax in Model.ImportTaxFile
-              .OrderBy(file =>
-              {
-                  int billNo;
-                  return int.TryParse(file.BILL_NO, out billNo) ? billNo : int.MaxValue;
-              })
-              )
+             .OrderBy(file =>
+             {
+                 int billNo;
+                 return int.TryParse(file.BILL_NO, out billNo) ? billNo : int.MaxValue;
+             })
+             )
                 {
-                            <tr>
-                                <td>@rowNumber</td>
-                                <td>@(string.IsNullOrWhiteSpace(tax.BILL_NO) || tax.BILL_NO == "0" || tax.BILL_NO.ToUpper() == "NULL" ? "-" : tax.BILL_NO)</td>
-                                <td>@(string.IsNullOrWhiteSpace(tax.BILL_TAX_ID) || tax.BILL_TAX_ID == "0" || tax.BILL_TAX_ID.ToUpper() == "NULL" ? "-" : tax.BILL_TAX_ID)</td>
-                                <td>@(string.IsNullOrWhiteSpace(tax.CUSTOMER_ID_CARD) || tax.CUSTOMER_ID_CARD == "0" || tax.CUSTOMER_ID_CARD.ToUpper() == "NULL" ? "-" : tax.CUSTOMER_ID_CARD)</td>
-                                <td>@(string.IsNullOrWhiteSpace(tax.EMP_ID) || tax.EMP_ID == "0" || tax.EMP_ID.ToUpper() == "NULL" ? "-" : tax.EMP_ID)</td>
-                                <td>@(tax.TOTAL_NETAMT_INCVAT == null || tax.TOTAL_NETAMT_INCVAT == 0 ? "-" : tax.TOTAL_NETAMT_INCVAT.ToString())</td>
-                                <td>@(tax.VAT_AMT == null || tax.VAT_AMT == 0 ? "-" : tax.VAT_AMT.ToString())</td>
-                                <td>@(tax.TOTAL_NETAMT_EXCVAT == null || tax.TOTAL_NETAMT_EXCVAT == 0 ? "-" : tax.TOTAL_NETAMT_EXCVAT.ToString())</td>
-                                <td>@(tax.TOTAL_QTY == null || tax.TOTAL_QTY == 0 ? "-" : tax.TOTAL_QTY.ToString())</td>
-                                <td>@(string.IsNullOrWhiteSpace(tax.CUST_TEL) || tax.CUST_TEL == "0" || tax.CUST_TEL.ToUpper() == "NULL" ? "-" : tax.CUST_TEL)</td>
-                                <td>@(string.IsNullOrWhiteSpace(tax.CUST_NAME) || tax.CUST_NAME == "0" || tax.CUST_NAME.ToUpper() == "NULL" ? "-" : tax.CUST_NAME)</td>
-                                <td>@(string.IsNullOrWhiteSpace(tax.CUST_ADDR) || tax.CUST_ADDR == "0" || tax.CUST_ADDR.ToUpper() == "NULL" ? "-" : tax.CUST_ADDR)</td>
-                                <td>@(string.IsNullOrWhiteSpace(tax.CUST_POST) || tax.CUST_POST == "0" || tax.CUST_POST.ToUpper() == "NULL" ? "-" : tax.CUST_POST)</td>
-                            </tr>
+                                    <tr>
+                                        <td>@rowNumber</td>
+                                        <td>@(string.IsNullOrWhiteSpace(tax.BILL_NO) || tax.BILL_NO == "0" || tax.BILL_NO.ToUpper() == "NULL" ? "-" : tax.BILL_NO)</td>
+                                        <td style="text-align:left;">@(string.IsNullOrWhiteSpace(tax.BILL_TAX_ID) || tax.BILL_TAX_ID == "0" || tax.BILL_TAX_ID.ToUpper() == "NULL" ? "-" : tax.BILL_TAX_ID)</td>
+                                        <td>@(string.IsNullOrWhiteSpace(tax.CUSTOMER_ID_CARD) || tax.CUSTOMER_ID_CARD == "0" || tax.CUSTOMER_ID_CARD.ToUpper() == "NULL" ? "-" : tax.CUSTOMER_ID_CARD)</td>
+                                        <td>@(string.IsNullOrWhiteSpace(tax.EMP_ID) || tax.EMP_ID == "0" || tax.EMP_ID.ToUpper() == "NULL" ? "-" : tax.EMP_ID)</td>
+                                        <td>@(tax.TOTAL_NETAMT_INCVAT == null || tax.TOTAL_NETAMT_INCVAT == 0 ? "-" : tax.TOTAL_NETAMT_INCVAT.ToString())</td>
+                                        <td>@(tax.VAT_AMT == null || tax.VAT_AMT == 0 ? "-" : tax.VAT_AMT.ToString())</td>
+                                        <td>@(tax.TOTAL_NETAMT_EXCVAT == null || tax.TOTAL_NETAMT_EXCVAT == 0 ? "-" : tax.TOTAL_NETAMT_EXCVAT.ToString())</td>
+                                        <td>@(tax.TOTAL_QTY == null || tax.TOTAL_QTY == 0 ? "-" : tax.TOTAL_QTY.ToString())</td>
+                                        <td>@(string.IsNullOrWhiteSpace(tax.CUST_TEL) || tax.CUST_TEL == "0" || tax.CUST_TEL.ToUpper() == "NULL" ? "-" : tax.CUST_TEL)</td>
+                                        <td style="text-align:left;">@(string.IsNullOrWhiteSpace(tax.CUST_NAME) || tax.CUST_NAME == "0" || tax.CUST_NAME.ToUpper() == "NULL" ? "-" : tax.CUST_NAME)</td>
+                                        <td style="text-align:left;">@(string.IsNullOrWhiteSpace(tax.CUST_ADDR) || tax.CUST_ADDR == "0" || tax.CUST_ADDR.ToUpper() == "NULL" ? "-" : tax.CUST_ADDR)</td>
+                                        <td>@(string.IsNullOrWhiteSpace(tax.CUST_POST) || tax.CUST_POST == "0" || tax.CUST_POST.ToUpper() == "NULL" ? "-" : tax.CUST_POST)</td>
+                                    </tr>
                     rowNumber++;
                 }
-                </tbody>
-            </table>
-        </div>
+                    </tbody>
+                </table>
+            </div>
 }

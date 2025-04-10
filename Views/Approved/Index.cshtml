@@ -52,7 +52,7 @@
                 </div>
             </div>
         </div>
-         <form asp-action="Search"  method="get"> 
+        <form asp-action="Search" method="get">
             <div class="row mt-4">
                 <div class="col-md-5">
                     <label for="FAIR_START_DATE">Fair Start Date</label>
@@ -73,30 +73,30 @@
                 </div>
 
             </div>
-         </form> 
-        <form asp-action="Index" method="get"> 
-            <div class="row mt-2"> 
-                 <div class="col-md-5 mt-2"> 
-                 <label for="FAIR_DESC" class="form-label">Fair Name:</label>
+        </form>
+        <form asp-action="SelectFairData" method="get">
+            <div class="row mt-2">
+                <div class="col-md-5 mt-2">
+                    <label for="FAIR_DESC" class="form-label">Fair Name:</label>
                     <select class="form-select select2" id="SelectFairId" name="fairId" onchange="this.form.submit()"
                             asp-for="SelectFairId" asp-items="Model.selectFairItems">
                         <option value="">Select Fair Name</option>
                     </select>
 
-             </div> 
-             </div> 
-         </form> 
+                </div>
+            </div>
+        </form>
         </<div>
 
 
-         <h4 class="fw-bold mt-5">ข้อมูลการขายทั้งหมด</h4> 
-        <br />
-        <div class="table-responsive " style="font-size : 14px;">
-            <table class="table">
+            <h4 class="fw-bold mt-5">ข้อมูลการขายทั้งหมด</h4>
+            <br />
+            <div class="table-responsive " style="font-size : 14px;">
+                <table class="table">
                     <thead class="text-center">
                         <tr>
                             <th class="text-center" rowspan="3">
-                                <input type="checkbox" id="selectAllCheckbox" name="selectedAllBookId" >
+                                <input type="checkbox" id="selectAllCheckbox" name="selectedAllBookId">
                             </th>
                             <th rowspan="3">FairID</th>
                             <th rowspan="3" style="white-space: nowrap;">Fair Name</th>
@@ -105,9 +105,11 @@
                             <th rowspan="3">Statement Code</th>
                             <th rowspan="3">Cust No</th>
                             <th rowspan="3">Bill Date</th>
+                            <th rowspan="3">CreatedBy</th>
+                            <th rowspan="3">CreatedOn</th>
 
 
-                            <th colspan="3" style="white-space: nowrap; background-color: #BEA9DF";>ใบกำกับภาษีอย่างย่อ</th>
+                            <th colspan="3" style="white-space: nowrap; background-color: #BEA9DF" ;>ใบกำกับภาษีอย่างย่อ</th>
                             <th colspan="3" style="white-space: nowrap; background-color: #9DCAEB" ;>ใบกำกับภาษีเต็มรูปแบบ</th>
                             <th colspan="4" style="white-space: nowrap; background-color: #AEDCAE" ;>รวมใบกำกับภาษี</th>
 
@@ -120,11 +122,11 @@
 
                             <th rowspan="2" style=" background-color: #E6D1F2" ;>Bill No</th>
                             <th rowspan="2" style=" background-color: #E6D1F2" ;>Qty</th>
-                            <th rowspan="2" style=" background-color: #E6D1F2" ;>Amount</th>
+                            <th rowspan="2" style=" background-color: #E6D1F2" ;>Amt IncVat</th>
 
                             <th rowspan="2" style=" background-color: #C3EEFA" ;>Bill No</th>
                             <th rowspan="2" style=" background-color: #C3EEFA" ;>Qty</th>
-                            <th rowspan="2" style=" background-color: #C3EEFA" ;>Amount</th>
+                            <th rowspan="2" style=" background-color: #C3EEFA" ;>Amt IncVat</th>
 
                             <th style=" background-color: #CDEBC5" ;>Bill No</th>
                             <th style=" background-color: #CDEBC5" ;>Qty</th>
@@ -132,8 +134,8 @@
 
 
 
-                            <th style=" background-color: #DDF2D1" ;>SumAmount ExcVat</th>
-                            <th style=" background-color: #DDF2D1" ;>SumAmount IncVat</th>
+                            <th style=" background-color: #DDF2D1" ;>SumAmt ExcVat</th>
+                            <th style=" background-color: #DDF2D1" ;>SumAmt IncVat</th>
                         </tr>
 
 
@@ -145,7 +147,7 @@
                         @if (Model.FairData != null && Model.FairData.Any())
                         {
                             var groupedData = Model.FairData
-                          
+
                             .GroupBy(f => f.BOOK_ID);
 
                             int rowIndex = 1;
@@ -168,118 +170,122 @@
 
                                     foreach (var item in fileList)
                                     {
-                                                        <tr>
-                                                           
+                                        <tr>
+
 
                                             @if (firstBookRow)
                                             {
-                                                        <td class="text-center">
-                                                            <input type="checkbox" class="row-checkbox" name="selectedBookId" value="@item.BOOK_ID">
-                                                        </td>
+                                                <td class="text-center">
+                                                    <input type="checkbox" class="row-checkbox" name="selectedBookId" value="@item.BOOK_ID">
+                                                </td>
 
-                                                                    <td rowspan="@fileList.Count" class="text-end">@item.FAIR_ID</td>
-                                                                    <td rowspan="@fileList.Count" class="text-end">@item.FAIR_DESC</td>
-                                                                    <td rowspan="@fileList.Count" class="text-end">@rowIndex</td>
-                                                                    <td rowspan="@fileList.Count" class="text-end">@group.Key</td>
+                                                <td rowspan="@fileList.Count" class="text-end">@item.FAIR_ID</td>
+                                                <td rowspan="@fileList.Count" class="text-end">@item.FAIR_DESC</td>
+                                                <td rowspan="@fileList.Count" class="text-end">@rowIndex</td>
+                                                <td rowspan="@fileList.Count" class="text-end">@group.Key</td>
                                                 firstBookRow = false;
                                             }
 
                                             @if (firstFairRow)
                                             {
 
-                                                                    <td rowspan="@fileList.Count" class="text-end">@item.FAIR_STATEMENT_CODE</td>
-                                                                    <td rowspan="@fileList.Count" class="text-end">@item.CUSTID</td>
-                                                                    <td rowspan="@fileList.Count" class="text-end">
+                                                <td rowspan="@fileList.Count" class="text-end">@item.FAIR_STATEMENT_CODE</td>
+                                                <td rowspan="@fileList.Count" class="text-end">@item.CUSTID</td>
+                                                <td rowspan="@fileList.Count" class="text-end">
                                                     @(item.BILL_DATE?.ToString("dd/MM/yyyy"))
-                                                                    </td>
+                                                </td>
+                                                <td rowspan="@fileList.Count" class="text-end">@item.CREATED_BY</td>
+                                                <td rowspan="@fileList.Count" class="text-end">
+                                                    @(item.CREATED_ON?.ToString("dd/MM/yyyy"))
+                                                </td>
                                                 firstFairRow = false;
                                             }
 
-                                                            <td class="text-end" style="background-color: #E6D1F1">
+                                            <td class="text-end" style="background-color: #E6D1F1">
                                                 @(item.BILL_NO_EXCVAT == 0 ? "-" : item.BILL_NO_EXCVAT.ToString())
-                                                            </td>
+                                            </td>
 
-                                                            <td class="text-end" style=" background-color: #E6D1F1" ;>
+                                            <td class="text-end" style=" background-color: #E6D1F1" ;>
                                                 @(item.QTY_EXCVAT.HasValue && item.QTY_EXCVAT != 0 ? item.QTY_EXCVAT.Value.ToString("N0") : "-")
-                                                            </td>
-                                                            <td class="text-end" style=" background-color: #E6D1F1" ;>
+                                            </td>
+                                            <td class="text-end" style=" background-color: #E6D1F1" ;>
                                                 @(item.TOTAL_AMT_EXCVAT.HasValue && item.TOTAL_AMT_EXCVAT.HasValue && item.TOTAL_AMT_EXCVAT.Value != 0
-                                                        ? item.TOTAL_AMT_EXCVAT.Value.ToString("N2")
-                                                        : "-")
-                                                            </td>
+                                                    ? item.TOTAL_AMT_EXCVAT.Value.ToString("N2")
+                                                    : "-")
+                                            </td>
 
 
 
 
-                                                            <td class="text-end" style="background-color: #C3EEFA">
+                                            <td class="text-end" style="background-color: #C3EEFA">
                                                 @(string.IsNullOrEmpty(item.BILL_TAX_ID) || item.BILL_TAX_ID == "0" ? "-" : item.BILL_TAX_ID)
-                                                            </td>
+                                            </td>
 
-                                                            <td class="text-end" style=" background-color: #C3EEFA" ;>
+                                            <td class="text-end" style=" background-color: #C3EEFA" ;>
                                                 @(item.TOTAL_QTY_BILLTAX.HasValue && item.TOTAL_QTY_BILLTAX != 0 ? item.TOTAL_QTY_BILLTAX.Value.ToString("N0") : "-")
-                                                            </td>
-                                                            <td class="text-end" style=" background-color: #C3EEFA" ;>
-                                                @(item.TOTAL_NETAMT_INCVAT.HasValue && item.TOTAL_NETAMT_INCVAT.HasValue && item.TOTAL_NETAMT_INCVAT.Value != 0
-                                                        ? item.TOTAL_NETAMT_INCVAT.Value.ToString("N2")
-                                                        : "-")
-                                                            </td>
+                                            </td>
+                                            <td class="text-end" style=" background-color: #C3EEFA" ;>
+                                                @(item.SUM_AMT_BILLTAX.HasValue && item.SUM_AMT_BILLTAX.HasValue && item.SUM_AMT_BILLTAX.Value != 0
+                                                    ? item.SUM_AMT_BILLTAX.Value.ToString("N2")
+                                                    : "-")
+                                            </td>
 
 
 
 
-                                                            <td class="text-end" style="background-color: #CDEBC5">
+                                            <td class="text-end" style="background-color: #CDEBC5">
                                                 @(item.TOTAL_BILL == 0 ? "-" : item.TOTAL_BILL.ToString())
-                                                            </td>
-                                                            <td class="text-end" style=" background-color: #CDEBC5" ;>
-                                                @(item.TOTAL_QTY.HasValue && item.TOTAL_QTY != 0 ? item.TOTAL_QTY.Value.ToString("N0") : "-") 
-                                                             </td>
+                                            </td>
+                                            <td class="text-end" style=" background-color: #CDEBC5" ;>
+                                                @(item.TOTAL_QTY.HasValue && item.TOTAL_QTY != 0 ? item.TOTAL_QTY.Value.ToString("N0") : "-")
+                                            </td>
 
 
 
-                                                            <td class="text-end" style="background-color: #DDF2D1" ;>
-                                                @(item.TOTAL_AMT_EXCVAT.HasValue && item.TOTAL_AMT_EXCVAT.HasValue && item.TOTAL_AMT_EXCVAT.Value != 0
-                                                         ? item.TOTAL_AMT_EXCVAT.Value.ToString("N2")
-                                                         : "-") 
-                                                             </td>
-                                                            <td class="text-end" style="background-color: #DDF2D1" ;>
+                                            <td class="text-end" style="background-color: #DDF2D1" ;>
+                                                @(item.TOTAL_AMOUNT_BEFORE_VAT.HasValue && item.TOTAL_AMOUNT_BEFORE_VAT.HasValue && item.TOTAL_AMOUNT_BEFORE_VAT.Value != 0
+                                                    ? item.TOTAL_AMOUNT_BEFORE_VAT.Value.ToString("N2")
+                                                    : "-")
+                                            </td>
+                                            <td class="text-end" style="background-color: #DDF2D1" ;>
                                                 @(item.TOTAL_AMOUNT.HasValue && item.TOTAL_AMOUNT.HasValue && item.TOTAL_AMOUNT.Value != 0
-                                                         ? item.TOTAL_AMOUNT.Value.ToString("N2")
-                                                         : "-") 
-                                                             </td> 
+                                                    ? item.TOTAL_AMOUNT.Value.ToString("N2")
+                                                    : "-")
+                                            </td>
 
 
-                                                            <td class="text-end">
-                                                                <button type="button" class="btn btn-light btn-sm open-modal"
-                                                                        data-fileid="@item.FILE_ID"
-                                                                        data-filename="@item.FILE_NAME"
-                                                                        data-bookid="@item.BOOK_ID"
-                                                                        data-filetype="TOTAL">
-                                                                    🔍
-                                                                </button>
-                                                            </td>
+                                            <td class="text-end">
+                                                <button type="button" class="btn btn-light btn-sm open-modal"
+                                                        data-fileid="@item.FILE_ID"
+                                                        data-filename="@item.FILE_NAME"
+                                                        data-bookid="@item.BOOK_ID"
+                                                        data-filetype="TOTAL">
+                                                    🔍
+                                                </button>
+                                            </td>
 
-                                                            <td class="text-end">
-                                                                <button type="button" class="btn btn-light btn-sm open-modal"
-                                                                        data-fileid="@item.FILE_ID"
-                                                                        data-filename="@item.FILE_NAME"
-                                                                        data-bookid="@item.BOOK_ID"
-                                                                        data-filetype="ORDER">
-                                                                    🔍
-                                                                </button>
-                                                            </td>
+                                            <td class="text-end">
+                                                <button type="button" class="btn btn-light btn-sm open-modal"
+                                                        data-fileid="@item.FILE_ID"
+                                                        data-filename="@item.FILE_NAME"
+                                                        data-bookid="@item.BOOK_ID"
+                                                        data-filetype="ORDER">
+                                                    🔍
+                                                </button>
+                                            </td>
 
-                                                            <td class="text-end">
-                                                                <button type="button" class="btn btn-light btn-sm open-modal"
-                                                                        data-fileid="@item.FILE_ID"
-                                                                        data-filename="@item.FILE_NAME"
-                                                                        data-bookid="@item.BOOK_ID"
-                                                                        data-filetype="TAX">
+                                            <td class="text-end">
+                                                <button type="button" class="btn btn-light btn-sm open-modal"
+                                                        data-fileid="@item.FILE_ID"
+                                                        data-filename="@item.FILE_NAME"
+                                                        data-bookid="@item.BOOK_ID"
+                                                        data-filetype="TAX">
 
-                                                                    🔍
-                                                                </button>
-                                                            </td>
+                                                    🔍
+                                                </button>
+                                            </td>
 
-                                                        </tr>
+                                        </tr>
                                     }
                                 }
                                 rowIndex++;
@@ -287,9 +293,9 @@
                         }
                         else
                         {
-                                <tr>
-                                    <td colspan="30" class="text-center">🚨 No data found!</td>
-                                </tr>
+                            <tr>
+                                <td colspan="30" class="text-center">🚨 No data found!</td>
+                            </tr>
                         }
                     </tbody>
                     <tfoot>
@@ -297,9 +303,9 @@
                         {
                             var totalBillEcxVat = Model.FairData.Sum(f => f.BILL_NO_EXCVAT ?? 0);
                             var totalQtyExVat = Model.FairData.Sum(f => f.QTY_EXCVAT ?? 0);
-                            var totalAmtExVat = Model.FairData.Sum(f => f.TOTAL_AMT_EXCVAT ?? 0);
+                            var totalAmtExVat = Model.FairData.Sum(f => f.TOTAL_AMOUNT_BEFORE_VAT ?? 0);
                             var totalQtyBillTax = Model.FairData.Sum(f => f.TOTAL_QTY_BILLTAX ?? 0);
-                            var totalNetAmtIncVat = Model.FairData.Sum(f => f.TOTAL_NETAMT_INCVAT ?? 0);
+                            var totalNetAmtIncVat = Model.FairData.Sum(f => f.SUM_AMT_BILLTAX ?? 0);
                             var totalBillTax = Model.FairData
                             .Where(f => int.TryParse(f.BILL_TAX_ID, out _))
                             .Sum(f => int.Parse(f.BILL_TAX_ID));
@@ -307,41 +313,41 @@
                             var totalQty = Model.FairData.Sum(f => f.TOTAL_QTY ?? 0);
                             var totalAmount = Model.FairData.Sum(f => f.TOTAL_AMOUNT ?? 0);
 
-                                <tr style="font-weight: bold; background-color: #f8f9fa;">
-                                    <td class="text-center" colspan="8">รวม</td>
-                                    <td class="text-end" style="background-color: #E6D1F1">@totalBillEcxVat</td>
-                                    <td class="text-end" style="background-color: #E6D1F1">@totalQtyExVat.ToString("N0")</td>
-                                    <td class="text-end" style="background-color: #E6D1F1">@totalAmtExVat.ToString("N2")</td>
+                            <tr style="font-weight: bold; background-color: #f8f9fa;">
+                                <td class="text-center" colspan="10">รวม</td>
+                                <td class="text-end" style="background-color: #E6D1F1">@totalBillEcxVat</td>
+                                <td class="text-end" style="background-color: #E6D1F1">@totalQtyExVat.ToString("N0")</td>
+                                <td class="text-end" style="background-color: #E6D1F1">@totalAmtExVat.ToString("N2")</td>
 
-                                    <td class="text-end" style="background-color: #C3EEFA">@totalBillTax.ToString("N0")</td>
-                                    <td class="text-end" style="background-color: #C3EEFA">@totalQtyBillTax.ToString("N0")</td>
-                                    <td class="text-end" style="background-color: #C3EEFA">@totalNetAmtIncVat.ToString("N2")</td>
+                                <td class="text-end" style="background-color: #C3EEFA">@totalBillTax.ToString("N0")</td>
+                                <td class="text-end" style="background-color: #C3EEFA">@totalQtyBillTax.ToString("N0")</td>
+                                <td class="text-end" style="background-color: #C3EEFA">@totalNetAmtIncVat.ToString("N2")</td>
 
-                                    <td class="text-end" style="background-color: #CDEBC5">@totalBill</td>
-                                    <td class="text-end" style="background-color: #CDEBC5">@totalQty.ToString("N0")</td>
+                                <td class="text-end" style="background-color: #CDEBC5">@totalBill</td>
+                                <td class="text-end" style="background-color: #CDEBC5">@totalQty.ToString("N0")</td>
 
-                                    <td class="text-end" style="background-color: #DDF2D1">@totalAmtExVat.ToString("N2")</td>
-                                    <td class="text-end" style="background-color: #DDF2D1">@totalAmount.ToString("N2")</td>
+                                <td class="text-end" style="background-color: #DDF2D1">@totalAmtExVat.ToString("N2")</td>
+                                <td class="text-end" style="background-color: #DDF2D1">@totalAmount.ToString("N2")</td>
 
-                                    <td colspan="3"></td> 
-                                </tr>
+                                <td colspan="3"></td>
+                            </tr>
                         }
                     </tfoot>
 
 
-            </table>
-        </div>
+                </table>
+            </div>
 
             @if (Model.FairData != null && Model.FairData.Any())
             {
-                    <div class="d-flex justify-content-end w-100 mt-3">
+                <div class="d-flex justify-content-end w-100 mt-3">
                     <button type="button" class="btn fw-bold text-white px-4" id="approveButton" data-bs-toggle="modal" data-bs-target="#saveModal" style="background-color: #2dce89;">
-                            Approved
-                        </button>
-                    </div>
+                        Approved
+                    </button>
+                </div>
             }
+        </div>
     </div>
-</div>
 
 
 </div>
@@ -393,8 +399,8 @@
             <div class="modal-footer">
                 <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
 
-               
-                
+
+
                 <button type="submit" id="ConfirmSave" form="saveForm" data-bs-dismiss="modal" class="btn fw-bold text-white " style="background-color: #00802b;">Save</button>
             </div>
         </div>
@@ -404,7 +410,7 @@
     <div class="modal-dialog modal-dialog-centered modal-m">
         <div class="modal-content">
             <div class="modal-header">
-              
+
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
 
