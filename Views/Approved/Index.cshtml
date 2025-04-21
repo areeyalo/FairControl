@@ -75,6 +75,12 @@
             </div>
         </form>
         <form asp-action="SelectFairData" method="get">
+           
+            <input type="hidden" name="startDate" value="@ViewBag.StartDate" />
+            <input type="hidden" name="endDate" value="@ViewBag.EndDate" />
+            <input type="hidden" name="fairDesc" value="@ViewBag.SelectedFairDesc" />
+            @* <input type="hidden" name="fairId" value="@item.Value" /> *@
+
             <div class="row mt-2">
                 <div class="col-md-5 mt-2">
                     <label for="FAIR_DESC" class="form-label">Fair Name:</label>
@@ -82,10 +88,10 @@
                             asp-for="SelectFairId" asp-items="Model.selectFairItems">
                         <option value="">Select Fair Name</option>
                     </select>
-
                 </div>
             </div>
         </form>
+
         </<div>
 
 
@@ -303,6 +309,8 @@
                         {
                             var totalBillEcxVat = Model.FairData.Sum(f => f.BILL_NO_EXCVAT ?? 0);
                             var totalQtyExVat = Model.FairData.Sum(f => f.QTY_EXCVAT ?? 0);
+
+                            var totalAmtInVat = Model.FairData.Sum(f => f.TOTAL_AMT_EXCVAT ?? 0);
                             var totalAmtExVat = Model.FairData.Sum(f => f.TOTAL_AMOUNT_BEFORE_VAT ?? 0);
                             var totalQtyBillTax = Model.FairData.Sum(f => f.TOTAL_QTY_BILLTAX ?? 0);
                             var totalNetAmtIncVat = Model.FairData.Sum(f => f.SUM_AMT_BILLTAX ?? 0);
@@ -317,7 +325,7 @@
                                 <td class="text-center" colspan="10">รวม</td>
                                 <td class="text-end" style="background-color: #E6D1F1">@totalBillEcxVat</td>
                                 <td class="text-end" style="background-color: #E6D1F1">@totalQtyExVat.ToString("N0")</td>
-                                <td class="text-end" style="background-color: #E6D1F1">@totalAmtExVat.ToString("N2")</td>
+                                <td class="text-end" style="background-color: #E6D1F1">@totalAmtInVat.ToString("N2")</td>
 
                                 <td class="text-end" style="background-color: #C3EEFA">@totalBillTax.ToString("N0")</td>
                                 <td class="text-end" style="background-color: #C3EEFA">@totalQtyBillTax.ToString("N0")</td>

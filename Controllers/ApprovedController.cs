@@ -1,4 +1,5 @@
-﻿using FairControlManagement.DTO;
+﻿using System.Globalization;
+using FairControlManagement.DTO;
 using FairControlManagement.Models;
 using FairControlManagement.Services;
 using Microsoft.AspNetCore.Http;
@@ -49,18 +50,26 @@ namespace FairControlManagement.Controllers
                     DateTime startDate = DateTime.Now.AddMonths(-1);
                     DateTime endDate = DateTime.Now;
 
-                    var fairs = _context.FairData
-                    .Where(f => f.FAIR_START_DATE >= startDate && f.FAIR_END_DATE <= endDate)
-                    .OrderByDescending(f => f.FAIR_END_DATE)
-                    .Select(f => new SelectListItem
-                    {
-                        Value = f.FAIR_ID.ToString(),
-                        Text = $"{f.FAIR_ID} - {f.FAIR_DESC} - ({f.FAIR_START_DATE:dd/MM/yyyy} - {f.FAIR_END_DATE:dd/MM/yyyy})"
-                    })
-                    .ToList();
+                var fairs = _context.FairData
+                     .Where(f => f.FAIR_START_DATE >= startDate && f.FAIR_END_DATE <= endDate)
+                     .Join(
+                         _context.UploadsFile.Where(u => u.FLAG_DEL == "0" && u.STEP_ID != 20),
+                         fair => fair.FAIR_ID,
+                         upload => upload.FAIR_ID,
+                         (fair, upload) => fair
+                     )
+                     .Distinct() 
+                     .OrderByDescending(f => f.FAIR_END_DATE)
+                     .Select(f => new SelectListItem
+                     {
+                         Value = f.FAIR_ID.ToString(),
+                         Text = $"{f.FAIR_ID} - {f.FAIR_DESC} - ({f.FAIR_START_DATE:dd/MM/yyyy} - {f.FAIR_END_DATE:dd/MM/yyyy})"
+                     })
+                     .ToList();
 
-                 
-                    UploadFairData response = new UploadFairData
+
+
+                UploadFairData response = new UploadFairData
                     {
                         selectFairItems = fairs,
                        
@@ -156,129 +165,164 @@ namespace FairControlManagement.Controllers
             return View("Index", response);
         }
 
-        public ActionResult SelectFairData(int fairId)
+        public ActionResult SelectFairData(int fairId, string startDate = null, string endDate = null, string fairDesc = "")
         {
-
             try
             {
-                DateTime startDate = DateTime.Now.AddMonths(-1);
-                DateTime endDate = DateTime.Now;
-                var fairs = _context.FairData
-                   .Where(f => f.FAIR_START_DATE >= startDate && f.FAIR_END_DATE <= endDate)
-                   .OrderByDescending(f => f.FAIR_END_DATE)
-                   .Select(f => new SelectListItem
-                   {
-                       Value = f.FAIR_ID.ToString(),
-                       Text = $"{f.FAIR_ID} - {f.FAIR_DESC} - ({f.FAIR_START_DATE:dd/MM/yyyy} - {f.FAIR_END_DATE:dd/MM/yyyy})"
-                   })
-                   .ToList();
+                DateTime? start = null;
+                DateTime? end = null;
+
+                if (!DateTime.TryParseExact(startDate, "dd/MM/yyyy", CultureInfo.InvariantCulture, DateTimeStyles.None, out DateTime startParsed))
+                {
+                    startParsed = DateTime.Now.AddMonths(-1);
+                }
+                start = startParsed;
+
+                if (!DateTime.TryParseExact(endDate, "dd/MM/yyyy", CultureInfo.InvariantCulture, DateTimeStyles.None, out DateTime endParsed))
+                {
+                    endParsed = DateTime.Now;
+                }
+                end = endParsed;
 
 
-                List<FairDataDTO> fairData = GetFairData(fairId);
+
+                var fairDataWithDates = (from uploadFile in _context.UploadsFile
+                                         join fair in _context.FairData
+                                         on uploadFile.FAIR_ID equals fair.FAIR_ID
+                                         where uploadFile.FLAG_DEL == "0" && uploadFile.STEP_ID != 20
+                                         select new
+                                         {
+                                             fair.FAIR_ID,
+                                             fair.FAIR_DESC,
+                                             fair.FAIR_START_DATE,
+                                             fair.FAIR_END_DATE
+                                         }).ToList();
+
+                if (start.HasValue && end.HasValue)
+                {
+                    fairDataWithDates = fairDataWithDates
+                        .Where(f => f.FAIR_START_DATE >= start.Value && f.FAIR_END_DATE <= end.Value)
+                        .ToList();
+                }
+                else if (start.HasValue)
+                {
+                    fairDataWithDates = fairDataWithDates.Where(f => f.FAIR_START_DATE >= start.Value).ToList();
+                }
+                else if (end.HasValue)
+                {
+                    fairDataWithDates = fairDataWithDates.Where(f => f.FAIR_END_DATE <= end.Value).ToList();
+                }
+
+                if (!string.IsNullOrEmpty(fairDesc))
+                {
+                    fairDataWithDates = fairDataWithDates
+                        .Where(f => f.FAIR_DESC.Contains(fairDesc))
+                        .ToList();
+                }
+
+                var fairs = fairDataWithDates
+                    .GroupBy(f => f.FAIR_ID)
+                    .Select(g => g.First())
+                    .OrderByDescending(f => f.FAIR_END_DATE)
+                    .Select(f => new SelectListItem
+                    {
+                        Value = f.FAIR_ID.ToString(),
+                        Text = $"{f.FAIR_ID} - {f.FAIR_DESC} - ({f.FAIR_START_DATE:dd/MM/yyyy} - {f.FAIR_END_DATE:dd/MM/yyyy})"
+                    })
+                    .ToList();
+
+                var groupedData = _context.UploadsFile
+             .Where(f => f.FLAG_DEL == "0" && f.FAIR_ID == fairId && f.STEP_ID != 20)
+             .GroupBy(f => f.BOOK_NO)
+             .Select(g => new
+             {
+                 TotalBill = g.FirstOrDefault().TOTAL_BILL ?? 0,
+                 TotalQty = g.FirstOrDefault().TOTAL_QTY ?? 0,
+                 TotalAmount = g.FirstOrDefault().TOTAL_AMOUNT ?? 0,
+                 TotalBillTax = g.FirstOrDefault().TOTAL_BILLTAX ?? 0
+             }).ToList();
+
+                ViewBag.TotalBill = groupedData.Sum(g => g.TotalBill).ToString("N0");
+                ViewBag.TotalQty = groupedData.Sum(g => g.TotalQty).ToString("N0");
+                ViewBag.TotalAmount = groupedData.Sum(g => g.TotalAmount).ToString("N2");
+                ViewBag.TotalBillTax = groupedData.Sum(g => g.TotalBillTax).ToString("N0");
+
+                var fairInfo = _context.FairData
+                    .Where(f => f.FAIR_ID == fairId)
+                    .Select(f => new { f.FAIR_ID, f.FAIR_DESC, f.CUSTID })
+                    .FirstOrDefault();
+
+                var fairDataTable = _context.UploadsFile
+                    .Where(f => f.FLAG_DEL == "0" && f.FAIR_ID == fairId && f.STEP_ID == 10)
+                    .ToList()
+                    .GroupBy(f => f.BOOK_NO)
+                    .SelectMany(group =>
+                    {
+                        var bookId = group.Key;
+                        var fileList = new List<FairDataDTO>();
+
+                        var totalFile = group.FirstOrDefault(f => f.FILE_NAME.Contains("TOTAL") || f.FILE_NAME.Contains("STOT"));
+
+                        var filesTotalList = _context.ImportTotalFile
+                            .Where(t => t.FLAG_DEL == "0" && t.BILL_STATUS != "cancelled")
+                            .ToList();
+
+                        var bookTotalList = filesTotalList.Where(t => t.BOOK_NO == bookId).ToList();
+
+                        if (totalFile != null)
+                        {
+                            fileList.Add(new FairDataDTO
+                            {
+                                FILE_ID = totalFile.FILE_ID,
+                                FAIR_ID = totalFile.FAIR_ID ?? 0,
+                                FILE_NAME = totalFile.FILE_NAME ?? "-",
+                                FAIR_STATEMENT_CODE = string.IsNullOrEmpty(totalFile.FAIR_STATEMENT_CODE) ? "-" : totalFile.FAIR_STATEMENT_CODE,
+                                CUSTID = totalFile.CUSTID ?? "-",
+                                BOOK_ID = bookId,
+                                CREATED_BY = totalFile.CREATED_BY,
+                                CREATED_ON = totalFile.CREATED_ON,
+                                BILL_DATE = totalFile.BILL_DATE,
+                                TOTAL_BILL = totalFile.TOTAL_BILL ?? 0,
+                                BILL_NO_EXCVAT = bookTotalList.Where(o => string.IsNullOrEmpty(o.BILL_TAX_ID)).Count(),
+                                QTY_EXCVAT = bookTotalList.Where(o => string.IsNullOrEmpty(o.BILL_TAX_ID)).Sum(o => o.TOTAL_QTY ?? 0),
+                                TOTAL_AMT_EXCVAT = totalFile.TOTAL_AMT_EXCVAT ?? 0,
+                                TOTAL_QTY = totalFile.TOTAL_QTY ?? 0,
+                                TOTAL_AMOUNT = totalFile.TOTAL_AMOUNT ?? 0,
+                                TOTAL_AMOUNT_BEFORE_VAT = ((totalFile.TOTAL_AMOUNT ?? 0) * 100m) / 107m,
+                                BILL_TAX_ID = (totalFile.TOTAL_BILLTAX ?? 0).ToString(),
+                                TOTAL_QTY_BILLTAX = totalFile.TOTAL_QTY_BILLTAX ?? 0,
+                                SUM_AMT_BILLTAX = totalFile.SUM_AMT_BILLTAX ?? 0,
+                                FAIR_DESC = fairInfo != null ? fairInfo.FAIR_DESC : "-"
+                            });
+                        }
+
+                        return fileList;
+                    }).ToList();
+
+                
 
                 UploadFairData response = new UploadFairData
                 {
                     selectFairItems = fairs,
-                    FairData = fairData
+                    FairData = fairDataTable,
+                    SelectFairId = fairId
                 };
 
-                ViewBag.SelectedFairId = fairId;
-                ViewBag.FairList = fairs;
+                ViewBag.StartDate = startDate;
+                ViewBag.EndDate = endDate;
+                ViewBag.SelectedFairDesc = fairDesc;
 
                 return View("Index", response);
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error fetching fair data");
-                return View("Index", new UploadFairData { selectFairItems = new List<SelectListItem>(), FairData = new List<FairDataDTO>() });
-            }
-
-        }
-
-        public List<FairDataDTO> GetFairData(int fairId)
-        {
-
-            var groupedData = _context.UploadsFile
-                   .Where(f => f.FLAG_DEL == "0" && f.FAIR_ID == fairId && f.STEP_ID != 20)
-                   .GroupBy(f => f.BOOK_NO)
-                   .Select(g => new
-                   {
-                       TotalBill = g.FirstOrDefault().TOTAL_BILL ?? 0,
-                       TotalQty = g.FirstOrDefault().TOTAL_QTY ?? 0,
-                       TotalAmount = g.FirstOrDefault().TOTAL_AMOUNT ?? 0,
-                       TotalBillTax = g.FirstOrDefault().TOTAL_BILLTAX ?? 0
-                   }).ToList();
-
-            ViewBag.TotalBill = groupedData.Sum(g => g.TotalBill).ToString("N0");
-            ViewBag.TotalQty = groupedData.Sum(g => g.TotalQty).ToString("N0");
-            ViewBag.TotalAmount = groupedData.Sum(g => g.TotalAmount).ToString("N2");
-            ViewBag.TotalBillTax = groupedData.Sum(g => g.TotalBillTax).ToString("N0");
-
-
-            var fairInfo = _context.FairData
-               .Where(f => f.FAIR_ID == fairId)
-               .Select(f => new { f.FAIR_ID, f.FAIR_DESC, f.CUSTID })
-               .FirstOrDefault();
-
-            var fairDataTable = _context.UploadsFile
-                 .Where(f => f.FLAG_DEL == "0" && f.FAIR_ID == fairId && f.STEP_ID == 10)
-                .ToList()
-                .GroupBy(f => f.BOOK_NO)
-                .SelectMany(group =>
+                return View("Index", new UploadFairData
                 {
-                    var bookId = group.Key;
-                    var fileList = new List<FairDataDTO>();
-
-                    var totalFile = group.FirstOrDefault(f => f.FILE_NAME.Contains("TOTAL") || f.FILE_NAME.Contains("STOT"));
-
-                    var filesTotalList = _context.ImportTotalFile
-                      .Where(t => t.FLAG_DEL == "0" && t.BILL_STATUS != "cancelled")
-                      .ToList();
-
-
-                    var bookTotalList = filesTotalList.Where(t => t.BOOK_NO == bookId).ToList();
-
-
-
-
-                    if (totalFile != null)
-                    {
-                        fileList.Add(new FairDataDTO
-                        {
-                            FILE_ID = totalFile.FILE_ID,
-                            FAIR_ID = totalFile.FAIR_ID ?? 0,
-                            FILE_NAME = totalFile.FILE_NAME ?? "-",
-                            FAIR_STATEMENT_CODE = string.IsNullOrEmpty(totalFile.FAIR_STATEMENT_CODE) ? "-" : totalFile.FAIR_STATEMENT_CODE,
-                            CUSTID = totalFile.CUSTID ?? "-",
-                            BOOK_ID = bookId,
-                            CREATED_BY = totalFile.CREATED_BY,
-                            CREATED_ON = totalFile.CREATED_ON,
-                            BILL_DATE = totalFile.BILL_DATE,
-                            TOTAL_BILL = totalFile.TOTAL_BILL ?? 0,
-                            BILL_NO_EXCVAT = bookTotalList
-                            .Where(o => string.IsNullOrEmpty(o.BILL_TAX_ID))
-                            .Count(),
-                            QTY_EXCVAT = bookTotalList
-                            .Where(o => string.IsNullOrEmpty(o.BILL_TAX_ID))
-                            .Sum(o => o.TOTAL_QTY ?? 0),
-                            TOTAL_AMT_EXCVAT = totalFile.TOTAL_AMT_EXCVAT ?? 0, 
-                            TOTAL_QTY = totalFile.TOTAL_QTY ?? 0,
-                            TOTAL_AMOUNT = totalFile.TOTAL_AMOUNT ?? 0,
-                            TOTAL_AMOUNT_BEFORE_VAT = ((totalFile.TOTAL_AMOUNT ?? 0) * 100m) / 107m,
-                            BILL_TAX_ID = (totalFile.TOTAL_BILLTAX ?? 0).ToString(),
-                            TOTAL_QTY_BILLTAX = totalFile.TOTAL_QTY_BILLTAX ?? 0,
-                            SUM_AMT_BILLTAX = totalFile.SUM_AMT_BILLTAX ?? 0,
-                            FAIR_DESC = fairInfo != null ? fairInfo.FAIR_DESC : "-"
-                        });
-                    }
-
-
-
-                    return fileList;
-                })
-                .ToList();
-
-            return fairDataTable;
+                    selectFairItems = new List<SelectListItem>(),
+                    FairData = new List<FairDataDTO>()
+                });
+            }
         }
 
         public IActionResult GetFileDetail(int fileId, string fileType)
