@@ -39,6 +39,8 @@ namespace FairControlManagement.Controllers
             string selectedRole = HttpContext.Session.GetString("SelectedRole");
             if (string.IsNullOrEmpty(selectedRole) || !(selectedRole == "1" || selectedRole == "2"))
             {
+                HttpContext.Session.Remove("SelectedRole");
+                HttpContext.Session.Remove("SelectedRoleName");
                 return RedirectToAction("Index", "Role"); 
             }
 
@@ -791,6 +793,7 @@ namespace FairControlManagement.Controllers
 
         private List<FairDataDTO> GetFairData()
         {
+      
             string pattern = @"\d+";
 
 
@@ -807,7 +810,11 @@ namespace FairControlManagement.Controllers
                 .ToList();
 
 
-            
+            var employees = _context.UsersName
+                        .Where(e => e.FLAG_DEL == "0")
+                        .ToList();
+
+
             var fairDataTable = _context.ImportFiles
 
                 .Where(f => f.FLAG_DEL == "0")
@@ -832,8 +839,7 @@ namespace FairControlManagement.Controllers
 
                     var bookTaxList = tempTaxList.Where(t => Regex.Match(t.FILE_NAME, pattern).Value == bookId).ToList();
 
-
-
+                    
 
                     var fileList = new List<FairDataDTO>();
 
@@ -934,7 +940,10 @@ namespace FairControlManagement.Controllers
 
                         if (totalFile != null)
                         {
-
+                            var emp = employees.FirstOrDefault(e => e.EMP_ID == totalFile.CREATED_BY);
+                            string createdByName = emp != null
+                                ? $"{totalFile.CREATED_BY} - {emp.EMP_NAME} {emp.EMP_SURNAME}"
+                                : totalFile.CREATED_BY; 
                             fileList.Add(new FairDataDTO
                             {
                                 FILE_ID = totalFile.FILE_ID,
@@ -943,7 +952,7 @@ namespace FairControlManagement.Controllers
                                 FILE_NAME = totalFile.FILE_NAME,
                                 FILE_STATUS = totalFile.FILE_STATUS,
                                 BOOK_ID = bookId,
-                                CREATED_BY = totalFile.CREATED_BY,
+                                CREATED_BY = createdByName,
                                 CREATED_ON = totalFile.CREATED_ON?.Date, 
                                 BILL_NO = bookTotalList.Any() ? bookTotalList.Count().ToString() : "-",
                                 BILL_DATE = bookTotalList.Any(t => t.BILL_DATE.HasValue)

@@ -38,6 +38,8 @@ namespace FairControlManagement.Controllers
             string selectedRole = HttpContext.Session.GetString("SelectedRole");
             if (string.IsNullOrEmpty(selectedRole) || selectedRole != "4")
             {
+                HttpContext.Session.Remove("SelectedRole");
+                HttpContext.Session.Remove("SelectedRoleName");
                 return RedirectToAction("Index", "Role");
             }
 
@@ -167,6 +169,7 @@ namespace FairControlManagement.Controllers
 
         public ActionResult SelectFairData(int fairId, string startDate = null, string endDate = null, string fairDesc = "")
         {
+           
             try
             {
                 DateTime? start = null;
@@ -251,6 +254,9 @@ namespace FairControlManagement.Controllers
                     .Where(f => f.FAIR_ID == fairId)
                     .Select(f => new { f.FAIR_ID, f.FAIR_DESC, f.CUSTID })
                     .FirstOrDefault();
+                var employees = _context.UsersName
+                    .Where(e => e.FLAG_DEL == "0")
+                    .ToList();
 
                 var fairDataTable = _context.UploadsFile
                     .Where(f => f.FLAG_DEL == "0" && f.FAIR_ID == fairId && f.STEP_ID == 10)
@@ -271,6 +277,11 @@ namespace FairControlManagement.Controllers
 
                         if (totalFile != null)
                         {
+                            var emp = employees.FirstOrDefault(e => e.EMP_ID == totalFile.CREATED_BY);
+                            string createdByName = emp != null
+                                ? $"{totalFile.CREATED_BY} - {emp.EMP_NAME} {emp.EMP_SURNAME}"
+                                : totalFile.CREATED_BY;
+
                             fileList.Add(new FairDataDTO
                             {
                                 FILE_ID = totalFile.FILE_ID,
@@ -279,7 +290,7 @@ namespace FairControlManagement.Controllers
                                 FAIR_STATEMENT_CODE = string.IsNullOrEmpty(totalFile.FAIR_STATEMENT_CODE) ? "-" : totalFile.FAIR_STATEMENT_CODE,
                                 CUSTID = totalFile.CUSTID ?? "-",
                                 BOOK_ID = bookId,
-                                CREATED_BY = totalFile.CREATED_BY,
+                                CREATED_BY = createdByName,
                                 CREATED_ON = totalFile.CREATED_ON,
                                 BILL_DATE = totalFile.BILL_DATE,
                                 TOTAL_BILL = totalFile.TOTAL_BILL ?? 0,

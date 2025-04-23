@@ -125,6 +125,7 @@ namespace FairControlManagement.Controllers
                                 var empName = jData["msDS-PhoneticFirstName"]?.ToString();
                                 var empSurname = jData["msDS-PhoneticLastName"]?.ToString();
 
+                              
                                 var userProfile = new UserName
                                 {
                                     EMP_ID = empId,
@@ -151,6 +152,7 @@ namespace FairControlManagement.Controllers
             }
             globalErrMsg = "ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง";
             ViewBag.WarningMessage = globalErrMsg;
+            HttpContext.Session.Clear();
             return View("Index");
 
         }
@@ -228,6 +230,7 @@ namespace FairControlManagement.Controllers
 
                 ViewBag.WarningMessage = warningMessage;
                 ViewBag.ShowUploadButton = showUploadButton;
+                HttpContext.Session.Clear();
                 return View("Index");
             }
             else
@@ -250,6 +253,9 @@ namespace FairControlManagement.Controllers
                       
                         HttpContext.Session.SetString("SelectedRole", userRoleIds[0].ToString());
 
+                        var selectedRow = dtRole.Rows[0]; 
+                        string roleName = selectedRow["ROLE"]?.ToString()?.Trim() ?? "";
+                        HttpContext.Session.SetString("SelectedRoleName", roleName);
                         if (!pageLink.StartsWith("http"))
                         {
                             string baseUrl = $"{Request.Scheme}://{Request.Host}/";
@@ -268,6 +274,7 @@ namespace FairControlManagement.Controllers
 
             ViewBag.WarningMessage = warningMessage;
             ViewBag.ShowUploadButton = showUploadButton;
+
             return View();
         }
 

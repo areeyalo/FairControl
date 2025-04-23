@@ -88,11 +88,20 @@ namespace FairControlManagement.Controllers
 
             if (roleId <= 0)
             {
+                HttpContext.Session.Remove("SelectedRole");
+                HttpContext.Session.Remove("SelectedRoleName");
                 ViewBag.WarningMessage = "กรุณาเลือกสิทธิ์การใช้งาน";
+             
                 return View("Index");
             }
 
-            HttpContext.Session.SetString("SelectedRole", roleId.ToString());
+            var selectedRole = roles.FirstOrDefault(r => r.ID == roleId);
+            if (selectedRole != null)
+            {
+                HttpContext.Session.SetString("SelectedRole", roleId.ToString());
+                HttpContext.Session.SetString("SelectedRoleName", selectedRole.ROLE); 
+            }
+
 
             string firstPageLink = await _roleEntitiesServices.FindFirstPageLinkByRoleIdAsync(roleId);
             if (string.IsNullOrEmpty(firstPageLink))
