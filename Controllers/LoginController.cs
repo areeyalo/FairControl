@@ -271,11 +271,12 @@ namespace FairControlManagement.Controllers
                     return RedirectToAction("Index","Role");
                 }
             }
-
+            warningMessage = "ไม่พบหน้าเว็บสำหรับเข้าใช้งาน กรุณาตรวจสอบ";
+            showUploadButton = false;
             ViewBag.WarningMessage = warningMessage;
             ViewBag.ShowUploadButton = showUploadButton;
 
-            return View();
+            return View("Index");
         }
 
 

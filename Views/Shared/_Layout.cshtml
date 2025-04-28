@@ -33,11 +33,12 @@
         var user = JsonConvert.DeserializeObject<UserName>(userProfileJson);
         fullName = $"{user.EMP_NAME} {user.EMP_SURNAME}";
     }
-
+    bool isAllowedRole = roleId == "1" || roleId == "2" || roleId == "4";
 
     bool hideNavbar =
     string.IsNullOrEmpty(userProfileJson) ||
     string.IsNullOrEmpty(roleId) || 
+    !isAllowedRole ||  
     (currentController == "role" && currentAction == "index") ||
     (currentController == "login" && currentAction == "index") ||
     (currentController == "logout") ||
@@ -56,11 +57,23 @@
             <div class="container-fluid">
                 <i id="toggleSidebar" class="fas fa-bars" style="font-size: 30px; cursor: pointer; color: white;"></i>
 
-                <a class="navbar-brand text-white nav-link ms-4"
-                   href="@(roleId == "4" ? "/FCM/Approved" : "/FCM/Import")"
-                   style="font-size: 24px; font-weight: bold;">
-                    Fair Control Management
-                </a>
+                    @{
+                        string targetUrl = "/FCM"; 
+                        if (roleId == "4")
+                        {
+                            targetUrl = "/FCM/Approved";
+                        }
+                        else if (roleId == "1" || roleId == "2")
+                        {
+                            targetUrl = "/FCM/Import";
+                        }
+                    }
+
+                    <a class="navbar-brand text-white nav-link ms-4"
+                       href="@targetUrl"
+                       style="font-size: 24px; font-weight: bold;">
+                        Fair Control Management
+                    </a>
 
                 <div class="d-flex align-items-center text-white ms-auto">
                     <i class="bi bi-person-circle me-2" style="font-size: 24px;"></i>
@@ -78,24 +91,39 @@
 
     <div class="d-flex">
         <nav id="sidebar" class="sidebar">
-            <h5 class="ms-4">Fair Control Management</h5>
+            @if (roleId == "1" || roleId == "2")
+            {
+                <a href="/FCM/Import" class="text-decoration-none text-dark">
+                    <h5 class="mb-0 ms-4">Fair Control Management</h5>
+                </a>
+
+            }
+            else if (roleId == "4")
+            {
+                <a href="/FCM/Approved" class="text-decoration-none text-dark">
+                    <h5 class="mb-0 ms-4">Fair Control Management</h5>
+                </a>
+
+            }
+          
+
             <ul class="nav flex-column">
                 @if (roleId == "1" || roleId == "2")
                 {
-                        <li class="nav-item ms-2 mt-2">
-                            <a class="nav-link" href="/FCM/Import">
-                                <i class="fas fa-file-import"></i> Import files
-                            </a>
-                        </li>
+                    <li class="nav-item ms-2 mt-2">
+                        <a class="nav-link" href="/FCM/Import">
+                            <i class="fas fa-file-import"></i> Import files
+                        </a>
+                    </li>
                 }
 
                 @if (roleId == "4")
                 {
-                        <li class="nav-item ms-2 mt-2">
-                            <a class="nav-link" href="/FCM/Approved">
-                                <i class="fas fa-check-square"></i> Approved Files
-                            </a>
-                        </li>
+                    <li class="nav-item ms-2 mt-2">
+                        <a class="nav-link" href="/FCM/Approved">
+                            <i class="fas fa-check-square"></i> Approved Files
+                        </a>
+                    </li>
                 }
             </ul>
 
@@ -107,6 +135,7 @@
                 </li>
             </ul>
         </nav>
+
 
         <div id="main-content" class="container-fluid">
             <main role="main" class="pb-3">

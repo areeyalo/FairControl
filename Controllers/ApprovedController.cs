@@ -354,7 +354,10 @@ namespace FairControlManagement.Controllers
                     .Select(f => f.FILE_ID)
                     .ToList();
 
-                var model = new UploadFairData();
+                var model = new UploadFairData
+                {
+                    CurrentFileType = fileType.ToUpper()
+                };
 
                 switch (fileType.ToUpper())
                 {
@@ -392,7 +395,6 @@ namespace FairControlManagement.Controllers
                         break;
                 }
 
-
                 return PartialView("FileDetailTable", model);
             }
             catch (Exception ex)
@@ -401,6 +403,8 @@ namespace FairControlManagement.Controllers
                 return StatusCode(500, "Internal server error");
             }
         }
+
+
         [HttpPost]
        
         public async Task<IActionResult> Save(string SaveForm, string selectedBookIds)

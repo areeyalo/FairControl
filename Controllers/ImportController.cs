@@ -316,19 +316,19 @@ namespace FairControlManagement.Controllers
 
 
 
-                        var fair = _context.FairData
-                 .OrderBy(f => f.FAIR_ID)
-                 .Select(f => new SelectListItem
-                 {
-                     Value = f.FAIR_ID.ToString(),
-                     Text = $"{f.FAIR_ID} - {f.FAIR_DESC} - ({f.FAIR_START_DATE:dd/MM/yyyy} - {f.FAIR_END_DATE:dd/MM/yyyy})"
-                 })
-                 .ToList();
+                        var Fairs = _context.FairData
+                          .Where(f => f.FAIR_ID == data.SelectFairId)
+                          .Select(f => new SelectListItem
+                          {
+                              Value = f.FAIR_ID.ToString(),
+                              Text = $"{f.FAIR_ID} - {f.FAIR_DESC} - ({f.FAIR_START_DATE:dd/MM/yyyy} - {f.FAIR_END_DATE:dd/MM/yyyy})"
+                          })
+                          .ToList();
 
                         List<FairDataDTO> FairData = GetFairData();
                         UploadFairData respData = new UploadFairData()
                         {
-                            selectFairItems = fair,
+                            selectFairItems = Fairs,
                             FairData = FairData
                         };
 
@@ -360,19 +360,19 @@ namespace FairControlManagement.Controllers
                         if (completeBookIds.Count == 0)
                         {
                             ViewBag.WarningMessage = "ไม่มีไฟล์ที่สามารถอัปโหลดได้ เพราะไม่ครบตาม BookID ที่กำหนด";
-                            var fair = _context.FairData
-                            .OrderBy(f => f.FAIR_ID)
-                            .Select(f => new SelectListItem
-                            {
-                                Value = f.FAIR_ID.ToString(),
-                                Text = $"{f.FAIR_ID} - {f.FAIR_DESC} - ({f.FAIR_START_DATE:dd/MM/yyyy} - {f.FAIR_END_DATE:dd/MM/yyyy})"
-                            })
-                            .ToList();
+                            var Fairs = _context.FairData
+                          .Where(f => f.FAIR_ID == data.SelectFairId)
+                          .Select(f => new SelectListItem
+                          {
+                              Value = f.FAIR_ID.ToString(),
+                              Text = $"{f.FAIR_ID} - {f.FAIR_DESC} - ({f.FAIR_START_DATE:dd/MM/yyyy} - {f.FAIR_END_DATE:dd/MM/yyyy})"
+                          })
+                          .ToList();
 
                             List<FairDataDTO> FairData = GetFairData();
                             UploadFairData respData = new UploadFairData()
                             {
-                                selectFairItems = fair,
+                                selectFairItems = Fairs,
                                 FairData = FairData
                             };
 
@@ -1082,6 +1082,7 @@ namespace FairControlManagement.Controllers
 
 
                 var model = new UploadFairData();
+                model.FileName = file.FILE_NAME; 
 
                 if (file.FILE_NAME.StartsWith("TOTAL") || file.FILE_NAME.StartsWith("STOT"))
                 {

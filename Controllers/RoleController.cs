@@ -106,7 +106,7 @@ namespace FairControlManagement.Controllers
             string firstPageLink = await _roleEntitiesServices.FindFirstPageLinkByRoleIdAsync(roleId);
             if (string.IsNullOrEmpty(firstPageLink))
             {
-                ViewBag.WarningMessage = "ไม่พบหน้าเว็บสำหรับเข้าใช้งาน กรุณาตรวจสอบ";
+                ViewBag.WarningMessage = "ไม่พบหน้าเว็บสำหรับเข้าใช้งาน กรุณาเลือกสิทธิ์อื่น";
                 return View("Index");
             }
 

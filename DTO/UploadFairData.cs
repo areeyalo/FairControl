@@ -23,9 +23,10 @@ namespace FairControlManagement.DTO
         public string FILE_STATUS { get; set; }
         public int? STEP_ID { get; set; }
         public List<FairDataDTO> FairData { get; set; }
+        public string FileName { get; set; }
+        public string CurrentFileType { get; set; }
 
-        
-       public int TOTAL_BILL { get; set; }
+        public int TOTAL_BILL { get; set; }
        public int TOTAL_QTY { get; set; }
         public decimal TOTAL_AMOUNT { get; set; }
         public int TOTAL_BILLTAX { get; set; }

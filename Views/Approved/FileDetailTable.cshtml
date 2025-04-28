@@ -4,8 +4,25 @@
 }
 
 @model UploadFairData
-
+@{
+    var fileName = Model?.FileName; 
+}
 <link rel="stylesheet" href="~/css/custom.css" />
+@if (Model.CurrentFileType == "TOTAL" && (Model.ImportTotalFile == null || !Model.ImportTotalFile.Any()))
+{
+    <div class="text-center text-muted p-3">ไม่มีข้อมูล </div>
+}
+
+@if (Model.CurrentFileType == "ORDER" && (Model.ImportOrderFile == null || !Model.ImportOrderFile.Any()))
+{
+    <div class="text-center text-muted p-3">ไม่มีข้อมูล </div>
+}
+
+@if (Model.CurrentFileType == "TAX" && (Model.ImportTaxFile == null || !Model.ImportTaxFile.Any()))
+{
+    <div class="text-center text-muted p-3">ไม่มีข้อมูล </div>
+}
+
 @if (Model.ImportTotalFile != null && Model.ImportTotalFile.Any())
 {
             <h5 class="table-header text-center text-black p-2 rounded" style="background-color: #bdbdbd;">
@@ -63,7 +80,6 @@
                 </table>
             </div>
 }
-
 
 @if (Model.ImportOrderFile != null && Model.ImportOrderFile.Any())
 {
