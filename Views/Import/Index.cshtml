@@ -44,7 +44,6 @@
                         <select class="form-select select2" asp-for="SelectFairId" asp-items="Model.selectFairItems">
                             <option value="">Select Fair Name</option>
                         </select>
-
                     </div>
 
 
@@ -139,10 +138,10 @@
                                 <th>File Name</th>
                                 <th style="white-space: nowrap;">Total Bill</th>
                                 <th style="white-space: nowrap;">Total Qty</th>
-                                <th>Total SumAmount</th>
+                                <th>Total SumAmt</th>
                                 <th>Total BillTax</th>
                                 <th>TotalQty BillTax</th>
-                                <th>Sum Amount BillTax</th>
+                                <th>Sum Amt BillTax</th>
                                 <th>Status</th>
                                 <th>Annotation</th>
                                 <th>Files</th>
@@ -322,7 +321,7 @@
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content">
                 <div class="modal-header bg-warning text-black">
-                    <h5 class="modal-title" id="warningModalLabel">แจ้งเตือน</h5>
+                  <h5 class="modal-title w-100 text-center" id="warningModalLabel">แจ้งเตือน</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body">
@@ -340,7 +339,8 @@
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content">
                 <div class="modal-header bg-warning text-black">
-                    <h5 class="modal-title" id="uploadModalLabel">แจ้งเตือน</h5>
+                    <h5 class="modal-title w-100 text-center" id="warningModalLabel">แจ้งเตือน</h5>
+
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body">
@@ -364,7 +364,7 @@
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title" id="saveModalLabel">ยืนยันการบันทึก</h5>
+                    <h5 class="modal-title w-100 text-center" id="saveModalLabel">ยืนยันการบันทึก</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body">
@@ -457,17 +457,10 @@
         </script>
     }
 
-    @if (TempData["warningModal"] != null)
-    {
-        <script>
-            document.addEventListener("DOMContentLoaded", function () {
-                var warningModal = new bootstrap.Modal(document.getElementById("warningModal"));
-                var message = "@TempData["warningModal"]";
-                document.getElementById("modalMessage").innerText = message;
-                warningModal.show();
-            });
-        </script>
-    }
+    <div id="modalData"
+         data-warning-message="@Html.Raw(TempData["warningMessage"])"
+         data-show-upload-button="@TempData["ShowUploadButton"]">
+    </div>
 
     @if (!string.IsNullOrEmpty(ViewBag.SaveSuccess))
     {
@@ -509,6 +502,23 @@
     }
 
 
+    @if (TempData["warningModal"] != null)
+    {
+        <script>
+            document.addEventListener("DOMContentLoaded", function () {
+                let warningMessageHtml = `@Html.Raw(TempData["warningMessage"].ToString().Replace("`", "\\`"))`;
+                let showUploadButton = '@TempData["ShowUploadButton"]' === "true";
+                document.getElementById("modalMessage").innerHTML = warningMessageHtml;
+
+                if (showUploadButton) {
+                    document.getElementById("openUploadModal").style.display = "block";
+                }
+
+                let warningModal = new bootstrap.Modal(document.getElementById("warningModal"));
+                warningModal.show();
+            });
+        </script>
+    }
 
 
 </div>

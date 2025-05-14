@@ -36,17 +36,18 @@ namespace FairControlManagement.Controllers
                 return RedirectToAction("Index", "Login");
             }
             string selectedRole = HttpContext.Session.GetString("SelectedRole");
-            if (string.IsNullOrEmpty(selectedRole) || selectedRole != "4")
+            if (string.IsNullOrEmpty(selectedRole) || (selectedRole != "1" && selectedRole != "4"))
             {
                 HttpContext.Session.Remove("SelectedRole");
                 HttpContext.Session.Remove("SelectedRoleName");
                 return RedirectToAction("Index", "Role");
             }
 
+
             string rolesJson = HttpContext.Session.GetString("Roles");
             List<int> roleIds = rolesJson != null ? JsonConvert.DeserializeObject<List<int>>(rolesJson) : new List<int>();
 
-            if (roleIds.Contains(4))
+            if (roleIds.Contains(1) || roleIds.Contains(4))
             {
                 
                     DateTime startDate = DateTime.Now.AddMonths(-1);
@@ -235,7 +236,7 @@ namespace FairControlManagement.Controllers
                     .ToList();
 
                 var groupedData = _context.UploadsFile
-             .Where(f => f.FLAG_DEL == "0" && f.FAIR_ID == fairId && f.STEP_ID != 20)
+             .Where(f => f.FLAG_DEL == "0" && f.FAIR_ID == fairId )
              .GroupBy(f => f.BOOK_NO)
              .Select(g => new
              {
@@ -257,8 +258,8 @@ namespace FairControlManagement.Controllers
                 var employees = _context.UsersName
                     .Where(e => e.FLAG_DEL == "0")
                     .ToList();
-
-                var fairDataTable = _context.UploadsFile
+             
+               var fairDataTable = _context.UploadsFile
                     .Where(f => f.FLAG_DEL == "0" && f.FAIR_ID == fairId && f.STEP_ID == 10)
                     .ToList()
                     .GroupBy(f => f.BOOK_NO)
@@ -268,6 +269,7 @@ namespace FairControlManagement.Controllers
                         var fileList = new List<FairDataDTO>();
 
                         var totalFile = group.FirstOrDefault(f => f.FILE_NAME.Contains("TOTAL") || f.FILE_NAME.Contains("STOT"));
+                        var taxFile = group.FirstOrDefault(f => f.FILE_NAME.Contains("TAX") || f.FILE_NAME.Contains("STAX"));
 
                         var filesTotalList = _context.ImportTotalFile
                             .Where(t => t.FLAG_DEL == "0" && t.BILL_STATUS != "cancelled")
@@ -278,6 +280,8 @@ namespace FairControlManagement.Controllers
                         if (totalFile != null)
                         {
                             var emp = employees.FirstOrDefault(e => e.EMP_ID == totalFile.CREATED_BY);
+                           
+
                             string createdByName = emp != null
                                 ? $"{totalFile.CREATED_BY} - {emp.EMP_NAME} {emp.EMP_SURNAME}"
                                 : totalFile.CREATED_BY;
@@ -303,10 +307,14 @@ namespace FairControlManagement.Controllers
                                 BILL_TAX_ID = (totalFile.TOTAL_BILLTAX ?? 0).ToString(),
                                 TOTAL_QTY_BILLTAX = totalFile.TOTAL_QTY_BILLTAX ?? 0,
                                 SUM_AMT_BILLTAX = totalFile.SUM_AMT_BILLTAX ?? 0,
+                                SUM_EXCAMT_BILLTAX = taxFile?.SUM_EXCAMT_BILLTAX ?? 0,
+
                                 FAIR_DESC = fairInfo != null ? fairInfo.FAIR_DESC : "-"
                             });
-                        }
 
+
+                        }
+                      
                         return fileList;
                     }).ToList();
 
@@ -428,6 +436,8 @@ namespace FairControlManagement.Controllers
                         foreach (var file in filesToUpdate)
                         {
                             file.STEP_ID = 20;
+                            file.APPROVED_BY = empId; 
+                            file.APPROVED_ON = DateTime.Now; 
                         }
                     }
 
@@ -449,10 +459,6 @@ namespace FairControlManagement.Controllers
 
             return RedirectToAction("Index");
         }
-
-
-
-
 
     }
 }

@@ -11,15 +11,18 @@ namespace FairControlManagement.DTO
         public string FILE_STATUS { get; set; }
         public DateTime? CREATED_ON { get; set; }
         public DateTime? BILL_DATE { get; set; }
+        public DateTime? APPROVED_ON { get; set; }
         public string? BILL_STATUS { get; set; }
         public string CREATED_BY { get; set; }
         public string FILE_PATH { get; set; }
+        public string APPROVED_BY { get; set; }
         public string FAIR_DESC { get; set; } 
         public string BOOK_ID { get; set; }
         public decimal? SUM_AMOUNT { get; set; }
-     
+        public string CUST_NAME { get; set; }
         public int TOTAL_BILLTAX { get; set; }
         public decimal? SUM_AMT_BILLTAX { get; set; }
+        public decimal? SUM_EXCAMT_BILLTAX { get; set; }
         public string BOOK_NO { get; set; }
         public decimal? TOTAL_AMOUNT { get; set; }
         public int? STEP_ID { get; set; }
@@ -42,6 +45,8 @@ namespace FairControlManagement.DTO
 
         public decimal? TOTAL_AMT_EXCVAT { get; set; }
         public decimal? TOTAL_AMT_INCVAT { get; set; }
+        public decimal? TOTAL_NETAMT_EXCVAT { get; set; }
+       
         public string? BILL_TAX_ID { get; set; }
         public decimal? TOTAL_NETAMT_INCVAT { get; set; }
         public string VALIDATION_MESSAGE { get; set; }

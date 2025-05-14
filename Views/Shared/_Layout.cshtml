@@ -108,22 +108,53 @@
           
 
             <ul class="nav flex-column">
-                @if (roleId == "1" || roleId == "2")
+                @if (roleId == "1")
                 {
+                    <li class="nav-item ms-2 mt-2">
+                        <a class="nav-link" href="/FCM/Status">
+                            <i class="fas fa-clipboard-list"></i> Track Status
+                        </a>
+                    </li>
                     <li class="nav-item ms-2 mt-2">
                         <a class="nav-link" href="/FCM/Import">
                             <i class="fas fa-file-import"></i> Import files
                         </a>
                     </li>
-                }
-
-                @if (roleId == "4")
-                {
                     <li class="nav-item ms-2 mt-2">
                         <a class="nav-link" href="/FCM/Approved">
                             <i class="fas fa-check-square"></i> Approved Files
                         </a>
                     </li>
+                  
+                }
+                else if (roleId == "2")
+                {
+                    <li class="nav-item ms-2 mt-2">
+                        <a class="nav-link" href="/FCM/Status">
+                            <i class="fas fa-clipboard-list"></i> Track Status
+                        </a>
+                    </li>
+                    <li class="nav-item ms-2 mt-2">
+                        <a class="nav-link" href="/FCM/Import">
+                            <i class="fas fa-file-import"></i> Import files
+                        </a>
+                    </li>
+                 
+                }
+
+                else if (roleId == "4")
+                {
+                    <li class="nav-item ms-2 mt-2">
+                        <a class="nav-link" href="/FCM/Status">
+                            <i class="fas fa-clipboard-list"></i> Track Status
+                        </a>
+                    </li>
+                    <li class="nav-item ms-2 mt-2">
+                        <a class="nav-link" href="/FCM/Approved">
+                            <i class="fas fa-check-square"></i> Approved Files
+                        </a>
+                    </li>
+             
                 }
             </ul>
 
@@ -150,6 +181,7 @@
     <script src="~/js/jquery-3.6.0.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/select2.min.js"></script>
+
 
     @await RenderSectionAsync("Scripts", required: false)
 </body>

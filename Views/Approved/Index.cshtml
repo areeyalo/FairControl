@@ -79,7 +79,7 @@
             <input type="hidden" name="startDate" value="@ViewBag.StartDate" />
             <input type="hidden" name="endDate" value="@ViewBag.EndDate" />
             <input type="hidden" name="fairDesc" value="@ViewBag.SelectedFairDesc" />
-            @* <input type="hidden" name="fairId" value="@item.Value" /> *@
+            
 
             <div class="row mt-2">
                 <div class="col-md-5 mt-2">
@@ -104,9 +104,9 @@
                             <th class="text-center" rowspan="3">
                                 <input type="checkbox" id="selectAllCheckbox" name="selectedAllBookId">
                             </th>
+                            <th rowspan="3">#</th>
                             <th rowspan="3">FairID</th>
                             <th rowspan="3" style="white-space: nowrap;">Fair Name</th>
-                            <th rowspan="3">#</th>
                             <th rowspan="3">BookID</th>
                             <th rowspan="3">Statement Code</th>
                             <th rowspan="3">Cust No</th>
@@ -116,7 +116,7 @@
 
 
                             <th colspan="3" style="white-space: nowrap; background-color: #BEA9DF" ;>ใบกำกับภาษีอย่างย่อ</th>
-                            <th colspan="3" style="white-space: nowrap; background-color: #9DCAEB" ;>ใบกำกับภาษีเต็มรูปแบบ</th>
+                            <th colspan="4" style="white-space: nowrap; background-color: #9DCAEB" ;>ใบกำกับภาษีเต็มรูปแบบ</th>
                             <th colspan="4" style="white-space: nowrap; background-color: #AEDCAE" ;>รวมใบกำกับภาษี</th>
 
                             <th rowspan="3">Files Total</th>
@@ -132,6 +132,7 @@
 
                             <th rowspan="2" style=" background-color: #C3EEFA" ;>Bill No</th>
                             <th rowspan="2" style=" background-color: #C3EEFA" ;>Qty</th>
+                            <th rowspan="2" style=" background-color: #C3EEFA" ;>Amt ExcVat</th>
                             <th rowspan="2" style=" background-color: #C3EEFA" ;>Amt IncVat</th>
 
                             <th style=" background-color: #CDEBC5" ;>Bill No</th>
@@ -166,6 +167,7 @@
                                 {
 
                                     var totalFile = fairGroup.FirstOrDefault(f => f.FILE_NAME.Contains("TOTAL") || f.FILE_NAME.Contains("STOT"));
+                                   
                                     if (totalFile == null) continue;
 
                                     bool firstFairRow = true;
@@ -184,10 +186,9 @@
                                                 <td class="text-center">
                                                     <input type="checkbox" class="row-checkbox" name="selectedBookId" value="@item.BOOK_ID">
                                                 </td>
-
-                                                <td rowspan="@fileList.Count" class="text-end">@item.FAIR_ID</td>
-                                                <td rowspan="@fileList.Count" class="text-end">@item.FAIR_DESC</td>
                                                 <td rowspan="@fileList.Count" class="text-end">@rowIndex</td>
+                                                <td rowspan="@fileList.Count" class="text-end">@item.FAIR_ID</td>
+                                                <td rowspan="@fileList.Count" class="text-end">@item.FAIR_DESC</td>  
                                                 <td rowspan="@fileList.Count" class="text-end">@group.Key</td>
                                                 firstBookRow = false;
                                             }
@@ -229,6 +230,11 @@
 
                                             <td class="text-end" style=" background-color: #C3EEFA" ;>
                                                 @(item.TOTAL_QTY_BILLTAX.HasValue && item.TOTAL_QTY_BILLTAX != 0 ? item.TOTAL_QTY_BILLTAX.Value.ToString("N0") : "-")
+                                            </td>
+                                            <td class="text-end" style=" background-color: #C3EEFA" ;>
+                                                @(item.SUM_EXCAMT_BILLTAX.HasValue && item.SUM_EXCAMT_BILLTAX.HasValue && item.SUM_EXCAMT_BILLTAX.Value != 0
+                                                    ? item.SUM_EXCAMT_BILLTAX.Value.ToString("N2")
+                                                    : "-")
                                             </td>
                                             <td class="text-end" style=" background-color: #C3EEFA" ;>
                                                 @(item.SUM_AMT_BILLTAX.HasValue && item.SUM_AMT_BILLTAX.HasValue && item.SUM_AMT_BILLTAX.Value != 0
@@ -314,6 +320,7 @@
                             var totalAmtExVat = Model.FairData.Sum(f => f.TOTAL_AMOUNT_BEFORE_VAT ?? 0);
                             var totalQtyBillTax = Model.FairData.Sum(f => f.TOTAL_QTY_BILLTAX ?? 0);
                             var totalNetAmtIncVat = Model.FairData.Sum(f => f.SUM_AMT_BILLTAX ?? 0);
+                            var totalNetExcAmtIncVat = Model.FairData.Sum(f => f.SUM_EXCAMT_BILLTAX ?? 0);
                             var totalBillTax = Model.FairData
                             .Where(f => int.TryParse(f.BILL_TAX_ID, out _))
                             .Sum(f => int.Parse(f.BILL_TAX_ID));
@@ -329,6 +336,7 @@
 
                                 <td class="text-end" style="background-color: #C3EEFA">@totalBillTax.ToString("N0")</td>
                                 <td class="text-end" style="background-color: #C3EEFA">@totalQtyBillTax.ToString("N0")</td>
+                                <td class="text-end" style="background-color: #C3EEFA">@totalNetExcAmtIncVat.ToString("N2")</td>
                                 <td class="text-end" style="background-color: #C3EEFA">@totalNetAmtIncVat.ToString("N2")</td>
 
                                 <td class="text-end" style="background-color: #CDEBC5">@totalBill</td>
@@ -377,7 +385,7 @@
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content">
             <div class="modal-header bg-warning text-black">
-                <h5 class="modal-title" id="warningModalLabel">แจ้งเตือน</h5>
+               <h5 class="modal-title w-100 text-center" id="warningModalLabel">แจ้งเตือน</h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body">

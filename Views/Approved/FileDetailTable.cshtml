@@ -37,14 +37,14 @@
                             <th>#</th>
                             <th>Bill No</th>
                             <th>Total Qty</th>
-                            <th>Total Amount IncVat</th>
-                            <th>Total Net Amount IncVat</th>
-                            <th>Customer Payment Amount</th>
+                            <th>Total Amt IncVat</th>
+                            <th>Total Net Amt IncVat</th>
+                            <th>Customer Payment Amt</th>
                             <th>Cashier Name</th>
                             <th>Payment Type</th>
                             <th>Credit Card No</th>
                             <th>Company</th>
-                            <th>Employee ID</th>
+                            <th>Emp Id</th>
                             <th>Bill Tax ID</th>
                             <th>Bill Status</th>
                         </tr>
@@ -71,7 +71,7 @@
                                         <td>@(file.CREDITCARD_NO == null || file.CREDITCARD_NO == 0 ? "-" : file.CREDITCARD_NO.ToString())</td>
                                         <td>@(string.IsNullOrWhiteSpace(file.COMPANY) || file.COMPANY == "0" || file.COMPANY.ToUpper() == "NULL" ? "-" : file.COMPANY)</td>
                                         <td>@(string.IsNullOrWhiteSpace(file.EMP_ID) || file.EMP_ID == "0" || file.EMP_ID.ToUpper() == "NULL" ? "-" : file.EMP_ID)</td>
-                                        <td>@(string.IsNullOrWhiteSpace(file.BILL_TAX_ID) || file.BILL_TAX_ID == "0" || file.BILL_TAX_ID.ToUpper() == "NULL" ? "-" : file.BILL_TAX_ID)</td>
+                                        <td style="text-align:left;">@(string.IsNullOrWhiteSpace(file.BILL_TAX_ID) || file.BILL_TAX_ID == "0" || file.BILL_TAX_ID.ToUpper() == "NULL" ? "-" : file.BILL_TAX_ID)</td>
                                         <td>@(string.IsNullOrWhiteSpace(file.BILL_STATUS) || file.BILL_STATUS == "0" || file.BILL_STATUS.ToUpper() == "NULL" ? "-" : file.BILL_STATUS)</td>
                                     </tr>
                     rowNumber++;
@@ -99,9 +99,9 @@
                             <th>Item SKU</th>
                             <th>NetPrice ExcVat</th>
                             <th>NetPrice IncVat</th>
-                            <th>Amount InVat</th>
+                            <th>Amt InVat</th>
                             <th>Discount</th>
-                            <th>NetAmount IncVat</th>
+                            <th>NetAmt IncVat</th>
                             <th>Emp Id</th>
                             <th>Document</th>
                             <th>Bill Status</th>
@@ -124,7 +124,7 @@
                                         <td>@(string.IsNullOrWhiteSpace(order.BILL_NO) || order.BILL_NO == "0" || order.BILL_NO.ToUpper() == "NULL" ? "-" : order.BILL_NO)</td>
                                         <td>@(order.LINE_ITEM == null || order.LINE_ITEM == 0 ? "-" : order.LINE_ITEM.ToString())</td>
                                         <td>@(order.TOTAL_QTY == null || order.TOTAL_QTY == 0 ? "-" : order.TOTAL_QTY.ToString())</td>
-                                        <td>@(string.IsNullOrWhiteSpace(order.ITEM_SKU) || order.ITEM_SKU == "0" || order.ITEM_SKU.ToUpper() == "NULL" ? "-" : order.ITEM_SKU)</td>
+                                        <td style="text-align:left;">@(string.IsNullOrWhiteSpace(order.ITEM_SKU) || order.ITEM_SKU == "0" || order.ITEM_SKU.ToUpper() == "NULL" ? "-" : order.ITEM_SKU)</td>
                                         <td>@(order.NETPRICE_EXCVAT == null || order.NETPRICE_EXCVAT == 0 ? "-" : order.NETPRICE_EXCVAT.ToString())</td>
                                         <td>@(order.NETPRICE_INCVAT == null || order.NETPRICE_INCVAT == 0 ? "-" : order.NETPRICE_INCVAT.ToString())</td>
                                         <td>@(order.AMOUNT_INVAT == null || order.AMOUNT_INVAT == 0 ? "-" : order.AMOUNT_INVAT.ToString())</td>
@@ -157,9 +157,9 @@
                             <th>Bill Tax Id</th>
                             <th>Customer Id Card</th>
                             <th>Emp Id</th>
-                            <th>Total Net Amount IncVat</th>
-                            <th>Vat Amount</th>
-                            <th>Total Net Amount ExcVat </th>
+                            <th>Total NetAmt IncVat</th>
+                            <th>Vat Amt</th>
+                            <th>Total NetAmt ExcVat </th>
                             <th>Total Qty</th>
                             <th>Customer Tel</th>
                             <th>Customer Name</th>

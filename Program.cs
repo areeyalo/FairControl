@@ -1,5 +1,6 @@
 using System.Globalization;
-using FairControlManagement.Interfaces;
+
+
 using FairControlManagement.Models;
 
 using FairControlManagement.Services;
@@ -9,7 +10,7 @@ var builder = WebApplication.CreateBuilder(args);
 
 
 builder.Services.AddControllersWithViews();
-builder.Services.AddSession(options =>
+builder.Services.AddSession(options => //session timeout
 {
     options.IdleTimeout = TimeSpan.FromMinutes(30); 
     options.Cookie.HttpOnly = true;
@@ -20,7 +21,8 @@ builder.Services.AddHttpClient();
 
 builder.Services.AddDbContext<fairdatabaseContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
-
+builder.Services.AddDbContext<fairexpensedatabaseContext>(options =>
+    options.UseSqlServer(builder.Configuration.GetConnectionString("SecondConnection")));
 
 
 builder.Services.AddScoped<AuthenServices, AuthenServices>();

@@ -66,6 +66,7 @@ public class ImportFile
 
     public DateTime? BILL_DATE { get; set; }
     public decimal? SUM_AMT_BILLTAX { get; set; }
+    public decimal? SUM_EXCAMT_BILLTAX { get; set; }
     public int? NUM_SHEET { get; set; }
     public string? SHEET_LIST { get; set; }
     public string FILE_PATH { get; set; }
@@ -116,7 +117,7 @@ public class ImportTempTotalFile
 [Table("FCM_TEMP_ORDER_FILES")]
 public class ImportTempOrderFile
 {
-    [Key]
+    
     public string? BOOK_NO { get; set; }
     public string? BILL_NO { get; set; }
     public int? LINE_ITEM { get; set; } 
@@ -145,7 +146,7 @@ public class ImportTempOrderFile
 [Table("FCM_TEMP_TAX_FILES")]
     public class ImportTempTaxFile
     {
-        [Key]
+        
         public string? BOOK_NO { get; set; }
         public string? BILL_NO { get; set; }
         public DateTime? BILL_DATE { get; set; }
@@ -178,11 +179,13 @@ public class UploadsFile
     public string FILE_STATUS { get; set; }
     public DateTime? CREATED_ON { get; set; }
     public string CREATED_BY { get; set; }
+    public string APPROVED_BY { get; set; }
     public int? NUM_SHEET { get; set; }
     public string? SHEET_LIST { get; set; }
     public string FILE_PATH { get; set; }
     public decimal? TOTAL_AMT_EXCVAT { get; set; }
     public DateTime? BILL_DATE { get; set; }
+    public DateTime? APPROVED_ON { get; set; }
     public int? TOTAL_QTY_BILLTAX { get; set; }
     public string? CUSTID { get; set; }
     public int? TOTAL_BILL { get; set; }
@@ -192,15 +195,17 @@ public class UploadsFile
 
     public int? TOTAL_BILLTAX { get; set; }
     public decimal? SUM_AMT_BILLTAX { get; set; }
-
+    public decimal? SUM_EXCAMT_BILLTAX { get; set; }
     public string? FAIR_STATEMENT_CODE { get; set; }
     public string? FAIR_HEAD_TYPE { get; set; }
     public string FLAG_DEL { get; set; }
 
     public int? FAIR_ID { get; set; }
     public int? STEP_ID { get; set; }
+    [ForeignKey("STEP_ID")]
+    public MasStep? MasStep { get; set; }
 
-   
+
 
 
 
@@ -240,16 +245,16 @@ public class ImportTotalFile
 public class ImportOrderFile
 {
     [Key]
-    public int ORD_HEAD_ID { get; set; }
+    public int ORD_DETAIL_ID { get; set; }
     public string? BOOK_NO { get; set; }
     public string? BILL_NO { get; set; }
     public string FILE_NAME { get; set; }
-    public int? LINE_ITEM { get; set; } 
+    public int LINE_ITEM { get; set; } 
     public DateTime? BILL_DATE { get; set; } 
     public int? TOTAL_QTY { get; set; } 
     public string? ITEM_SKU { get; set; }
-    public decimal? NETPRICE_EXCVAT { get; set; } 
-    public decimal? NETPRICE_INCVAT { get; set; }
+    public decimal NETPRICE_EXCVAT { get; set; } 
+    public decimal NETPRICE_INCVAT { get; set; }
     public decimal? AMOUNT_INVAT { get; set; } 
     public decimal? DISCOUNT { get; set; } 
     public decimal? NETAMOUNT_INCVAT { get; set; } 
@@ -271,7 +276,7 @@ public class ImportOrderFile
 public class ImportTaxFile
 {
     [Key]
-    public int ORD_HEAD_ID { get; set; }
+    public int ORD_TAX_ID { get; set; }
     public string? BOOK_NO { get; set; }
     public string? BILL_NO { get; set; }
     public DateTime? BILL_DATE { get; set; } 
@@ -347,6 +352,64 @@ public class MasterPage
     [ForeignKey("ROLE_ID")]
     public MasterRoles MasterRoles { get; set; }
 
+}
+[Table("FCM_LOGS")]
+public class Logs
+{
+    [Key]
+    public int LOG_ID { get; set; }
+    public string? LOG_ACTION { get; set; }
+    public DateTime? CREATE_ON { get; set; }
+    public string? CREATED_BY { get; set; }
+
+
+}
+[Table("FCM_TEMP_ORDER_DETAIL_ITEM")]
+public class ImportTempOrderItem
+{
+    [Key]
+    public int ORDER_ITEM_ID { get; set; }
+    public string BOOK_NO { get; set; }
+    public string BILL_NO { get; set; }
+    public int LINE_ITEM { get; set; }
+    public int QTY { get; set; }
+    public decimal PRICE_BEF_DIS_INCVAT { get; set; }
+    public decimal PRICE_BEF_DIS_EXCVAT { get; set; }
+    public decimal NET_PRICE_INCVAT { get; set; }
+    public decimal NET_PRICE_EXCVAT { get; set; }
+    public decimal VAT_AMT { get; set; }
+    public decimal ADJUST_VAT { get; set; }
+    public decimal NEW_ADJUST_VAT { get; set; }
+    public decimal NEW_VAT_AMT { get; set; }
+    public decimal NEW_NET_PRICE_EXCVAT { get; set; }
+    public int? ORD_DETAIL_ID { get; set; }
+
+    [ForeignKey("ORD_DETAIL_ID")]
+    public ImportOrderFile? ImportOrderFile { get; set; }
+
+}
+[Table("FCM_ORDER_DETAIL_ITEM")]
+public class ImportOrderItem
+{
+    [Key]
+    public int ORDER_ITEM_ID { get; set; }
+    public string BOOK_NO { get; set; }
+    public string BILL_NO { get; set; }
+    public int LINE_ITEM { get; set; }
+    public int QTY { get; set; }
+    public decimal PRICE_BEF_DIS_INCVAT { get; set; }
+    public decimal PRICE_BEF_DIS_EXCVAT { get; set; }
+    public decimal NET_PRICE_INCVAT { get; set; }
+    public decimal NET_PRICE_EXCVAT { get; set; }
+    public decimal VAT_AMT { get; set; }
+    public decimal ADJUST_VAT { get; set; }
+    public decimal NEW_ADJUST_VAT { get; set; }
+    public decimal NEW_VAT_AMT { get; set; }
+    public decimal NEW_NET_PRICE_EXCVAT { get; set; }
+    public int? ORD_DETAIL_ID { get; set; }
+
+    [ForeignKey("ORD_DETAIL_ID")]
+    public ImportOrderFile? ImportOrderFile { get; set; }
 }
 
 

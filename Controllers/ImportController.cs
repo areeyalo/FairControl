@@ -516,6 +516,7 @@ namespace FairControlManagement.Controllers
                                     {
                                         try
                                         {
+
                                             var fields = line.Split(',');
 
                                             if (fields.Length < 14) continue;
@@ -616,8 +617,6 @@ namespace FairControlManagement.Controllers
                                 }
 
 
-
-
                                 var maxBillTotal = tempTotalList
                                   .Where(t =>
                                       t.BILL_STATUS != "cancelled" &&
@@ -688,9 +687,10 @@ namespace FairControlManagement.Controllers
                                                               ? "P" : "E";
 
                                     _context.ImportFiles.Update(processedFile);
-                                    _context.ImportTempTotalFile.AddRange(tempTotalList.Distinct());
-                                    _context.ImportTempOrderFile.AddRange(tempOrderList.Distinct());
-                                    _context.ImportTempTaxFile.AddRange(tempTaxList.Distinct());
+                                 
+                                    _context.ImportTempTotalFile.AddRange(tempTotalList);
+                                    _context.ImportTempOrderFile.AddRange(tempOrderList);
+                                    _context.ImportTempTaxFile.AddRange(tempTaxList);
 
                                 }
 
@@ -760,7 +760,6 @@ namespace FairControlManagement.Controllers
                 .Select(f => f.BOOK_NO.Trim().ToLower())
                 .Distinct()
                 .Count();
-
 
 
                 var totalFiles = _context.ImportFiles.Count(f => f.FLAG_DEL == "0");
@@ -1039,6 +1038,7 @@ namespace FairControlManagement.Controllers
                                 BILL_TAX_ID = bookTaxList.Count(t => !string.IsNullOrWhiteSpace(t.BILL_TAX_ID)).ToString(),
                                 TOTAL_QTY_BILLTAX = bookTaxList.Sum(t => t.TOTAL_QTY ?? 0),
                                 TOTAL_NETAMT_INCVAT = bookTaxList.Sum(t => t.TOTAL_NETAMT_INCVAT ?? 0),
+                                TOTAL_NETAMT_EXCVAT = bookTaxList.Sum(t => t.TOTAL_NETAMT_EXCVAT ?? 0),
                                 VALIDATION_MESSAGE = validationMessage
                             });
                         }
@@ -1060,8 +1060,9 @@ namespace FairControlManagement.Controllers
                     importFile.TOTAL_BILLTAX = string.IsNullOrEmpty(file.BILL_TAX_ID) || file.BILL_TAX_ID == "-" ? 0 : int.Parse(file.BILL_TAX_ID);
                     importFile.TOTAL_QTY_BILLTAX = file.TOTAL_QTY_BILLTAX ?? 0;
                     importFile.SUM_AMT_BILLTAX = file.TOTAL_NETAMT_INCVAT ?? 0;
+                    importFile.SUM_EXCAMT_BILLTAX = file.TOTAL_NETAMT_EXCVAT ?? 0;
                     importFile.BILL_DATE = file.BILL_DATE?.Date;
-
+                    
                 }
             }
             _context.SaveChanges();
@@ -1275,12 +1276,13 @@ namespace FairControlManagement.Controllers
                     string insertUploadsFileSql = @"
                 INSERT INTO FCM_FILES (FILE_ID, FILE_NAME, CREATED_BY, NUM_SHEET, FILE_STATUS, CREATED_ON, FILE_PATH, FAIR_ID, 
                                         TOTAL_BILL, TOTAL_QTY, TOTAL_AMOUNT,BILL_DATE, TOTAL_BILLTAX, SUM_AMT_BILLTAX, FLAG_DEL, 
-                                        FAIR_STATEMENT_CODE,TOTAL_QTY_BILLTAX, FAIR_HEAD_TYPE, STEP_ID,BOOK_NO,TOTAL_AMT_EXCVAT,CUSTID)
+                                        FAIR_STATEMENT_CODE,TOTAL_QTY_BILLTAX, FAIR_HEAD_TYPE, STEP_ID,BOOK_NO,TOTAL_AMT_EXCVAT,CUSTID,SUM_EXCAMT_BILLTAX)
                 SELECT FILE_ID, FILE_NAME, CREATED_BY, NUM_SHEET, FILE_STATUS, CREATED_ON, FILE_PATH, FAIR_ID, 
                        TOTAL_BILL, TOTAL_QTY, TOTAL_AMOUNT,BILL_DATE, TOTAL_BILLTAX, SUM_AMT_BILLTAX, FLAG_DEL, FAIR_STATEMENT_CODE,TOTAL_QTY_BILLTAX, 
-                       FAIR_HEAD_TYPE, STEP_ID ,BOOK_NO,TOTAL_AMT_EXCVAT ,CUSTID
+                       FAIR_HEAD_TYPE, STEP_ID ,BOOK_NO,TOTAL_AMT_EXCVAT ,CUSTID,SUM_EXCAMT_BILLTAX 
                 FROM FCM_TEMP_FILES
                 WHERE FLAG_DEL != '1'";
+                
 
                     _context.Database.ExecuteSqlRaw(insertUploadsFileSql);
 
@@ -1292,7 +1294,8 @@ namespace FairControlManagement.Controllers
                 SELECT BOOK_NO, BILL_NO, BILL_DATE, TOTAL_QTY, TOTAL_AMT_INCVAT, TOTAL_NETAMT_INCVAT, CUST_PAY_AMT, CASHSHIRE_NAME, 
                        PAYMENT_TYPE, CREDITCARD_NO, COMPANY, EMP_ID, BILL_TAX_ID, BILL_STATUS, FLAG_DEL, FILE_ID,FILE_NAME
                 FROM FCM_TEMP_TOTAL_FILES
-                WHERE FLAG_DEL != '1'";
+                WHERE FLAG_DEL != '1'
+                ORDER BY BOOK_NO, BILL_NO";
 
                     _context.Database.ExecuteSqlRaw(insertTotalFileSql);
 
@@ -1304,7 +1307,8 @@ namespace FairControlManagement.Controllers
                 SELECT BOOK_NO, BILL_NO, LINE_ITEM, BILL_DATE, TOTAL_QTY, ITEM_SKU, NETPRICE_EXCVAT, NETPRICE_INCVAT, 
                        AMOUNT_INVAT, DISCOUNT, NETAMOUNT_INCVAT, EMP_ID, DOCUMENT, BILL_STATUS, FLAG_DEL, FILE_ID,FILE_NAME
                 FROM FCM_TEMP_ORDER_FILES
-                WHERE FLAG_DEL != '1'";
+                WHERE FLAG_DEL != '1'
+                ORDER BY BOOK_NO, BILL_NO";
 
                     _context.Database.ExecuteSqlRaw(insertOrderFileSql);
 
@@ -1316,7 +1320,8 @@ namespace FairControlManagement.Controllers
                 SELECT BOOK_NO, BILL_NO, BILL_DATE, BILL_TAX_ID, CUSTOMER_ID_CARD, EMP_ID, TOTAL_NETAMT_INCVAT, VAT_AMT, 
                        TOTAL_NETAMT_EXCVAT, TOTAL_QTY, CUST_TEL, CUST_NAME, CUST_ADDR, CUST_POST, FLAG_DEL, FILE_ID,FILE_NAME
                 FROM FCM_TEMP_TAX_FILES
-                WHERE FLAG_DEL != '1'";
+                WHERE FLAG_DEL != '1'
+                ORDER BY BOOK_NO, BILL_NO";
 
                     _context.Database.ExecuteSqlRaw(insertTaxFileSql);
 
@@ -1324,8 +1329,10 @@ namespace FairControlManagement.Controllers
                     string deleteTempFilesSql = "DELETE FROM FCM_TEMP_FILES WHERE FLAG_DEL != '1'";
                     _context.Database.ExecuteSqlRaw(deleteTempFilesSql);
 
+
                     string deleteTempTotalFilesSql = "DELETE FROM FCM_TEMP_TOTAL_FILES WHERE FLAG_DEL != '1'";
                     _context.Database.ExecuteSqlRaw(deleteTempTotalFilesSql);
+
 
                     string deleteTempOrderFilesSql = "DELETE FROM FCM_TEMP_ORDER_FILES WHERE FLAG_DEL != '1'";
                     _context.Database.ExecuteSqlRaw(deleteTempOrderFilesSql);
@@ -1343,6 +1350,7 @@ namespace FairControlManagement.Controllers
                     int taxFilesCountAfter = _context.ImportTaxFile.Count();
 
 
+
                     int insertedUploadFilesCount = uploadFilesCountAfter - uploadFilesCountBefore;
                     int insertedTotalFilesCount = totalFilesCountAfter - totalFilesCountBefore;
                     int insertedOrderFilesCount = orderFilesCountAfter - orderFilesCountBefore;
@@ -1354,13 +1362,212 @@ namespace FairControlManagement.Controllers
                         insertedOrderFilesCount != tempOrderFiles.Count ||
                         insertedTaxFilesCount != tempTaxFiles.Count)
                     {
+                      
 
                         transaction.Rollback();
-                        TempData["warningModal"] = "Save Fail!";
-                        TempData["ShowUploadButton"] = true;
+                        string mismatchSummary = "";
 
+                        if (insertedUploadFilesCount != tempFiles.Count)
+                            mismatchSummary += "<p style='color: red; font-size: 18px;'>❌ จำนวนแถว FCM_TEMPFILES ไม่ตรงกับ FCM_FILES</p>";
+                        if (insertedTotalFilesCount != tempTotalFiles.Count)
+                            mismatchSummary += "<p style='color: red; font-size: 18px;'>❌ จำนวนแถว ORDER_HEAD_TEMP ไม่ตรงกับ ORDER_HEAD</p>";
+                        if (insertedOrderFilesCount != tempOrderFiles.Count)
+                            mismatchSummary += "<p style='color: red; font-size: 18px;'>❌ จำนวนแถว ORDER_DETAIL_TEMP ไม่ตรงกับ ORDER_DETAIL</p>";
+                        if (insertedTaxFilesCount != tempTaxFiles.Count)
+                            mismatchSummary += "<p style='color: red; font-size: 18px;'>❌ จำนวนแถว ORDER_TAX_TEMP ไม่ตรงกับ ORDER_TAX</p>";
+
+                      
+                        if (!string.IsNullOrEmpty(mismatchSummary))
+                        {
+                            mismatchSummary += "<p style='color: red; font-size: 18px; font-weight: bold;'>‼️ ไม่สามารถบันทึกข้อมูลได้ กรุณาตรวจสอบอีกครั้ง</p>";
+                        }
+
+                        string message = $@"
+                            <strong style='font-size: 22px; display: block; margin-bottom: 5px;'>Record TempFiles:</strong>
+                            <p style='font-size: 20px; margin: 2px 0;'>FCM_TEMPFILES: <span>{tempFiles.Count}</span></p>
+                            <p style='font-size: 20px; margin: 2px 0;'>ORDER_HEAD_TEMP: <span>{tempTotalFiles.Count}</span></p>
+                            <p style='font-size: 20px; margin: 2px 0;'>ORDER_DETAIL_TEMP: <span>{tempOrderFiles.Count}</span></p>
+                            <p style='font-size: 20px; margin: 2px 0;'>ORDER_TAX_TEMP: <span>{tempTaxFiles.Count}</span></p>
+
+                            <strong style='font-size: 22px; display: block; margin-top: 10px; margin-bottom: 5px;'>Record Files:</strong>
+                            <p style='font-size: 20px; margin: 2px 0;'>FCM_FILES: <span>{insertedUploadFilesCount}</span></p>
+                            <p style='font-size: 20px; margin: 2px 0;'>ORDER_HEAD: <span>{insertedTotalFilesCount}</span></p>
+                            <p style='font-size: 20px; margin: 2px 0;'>ORDER_DETAIL: <span>{insertedOrderFilesCount}</span></p>
+                            <p style='font-size: 20px; margin: 2px 0;'>ORDER_TAX: <span>{insertedTaxFilesCount}</span></p>
+
+                            {mismatchSummary}
+                            ";
+
+
+                        TempData["warningMessage"] = message;
+                        TempData["ShowUploadButton"] = true;
+                        TempData["warningModal"] = true; 
                         return RedirectToAction("Index");
                     }
+                 
+
+                    var bookBillKeys = tempOrderFiles
+                        .Select(t => $"{t.BOOK_NO}::{t.BILL_NO}")
+                        .ToHashSet();
+
+                    var orderDetails = _context.ImportOrderFile
+                        .Where(o => o.FLAG_DEL != "1" && o.BILL_STATUS != "cancelled")
+                        .AsEnumerable()
+                        .Where(o => bookBillKeys.Contains($"{o.BOOK_NO}::{o.BILL_NO}"))
+                        .ToList();
+
+                    var groupedOrders = orderDetails
+                        .GroupBy(o => new { o.BOOK_NO, o.BILL_NO })
+                        .ToList();
+
+                    List<ImportTempOrderItem> allTempItems = new List<ImportTempOrderItem>();
+
+                    foreach (var group in groupedOrders)
+                    {
+                        List<ImportTempOrderItem> tempItems = new List<ImportTempOrderItem>();
+                        int lineItemCounter = 10;
+
+                        foreach (var item in group)
+                        {
+                            for (int i = 0; i < item.TOTAL_QTY; i++)
+                            {
+                                decimal priceBefDisIncVat = item.NETPRICE_EXCVAT;
+                                decimal priceBefDisExcVat = Math.Round((priceBefDisIncVat * 100) / 107, 2);
+                                decimal netPriceIncVat = item.NETPRICE_INCVAT;
+                                decimal netPriceExcVat = Math.Round((netPriceIncVat * 100) / 107, 2);
+                                decimal vatPerItem = netPriceIncVat - netPriceExcVat;
+
+                                var tempItem = new ImportTempOrderItem
+                                {
+                                    ORD_DETAIL_ID = item.ORD_DETAIL_ID,
+                                    BOOK_NO = item.BOOK_NO,
+                                    BILL_NO = item.BILL_NO,
+                                    LINE_ITEM = lineItemCounter,
+                                    QTY = 1,
+                                    PRICE_BEF_DIS_INCVAT = priceBefDisIncVat,
+                                    PRICE_BEF_DIS_EXCVAT = priceBefDisExcVat,
+                                    NET_PRICE_INCVAT = netPriceIncVat,
+                                    NET_PRICE_EXCVAT = netPriceExcVat,
+                                    VAT_AMT = vatPerItem,
+                                    ADJUST_VAT = 0,
+                                    NEW_ADJUST_VAT = 0,
+                                    NEW_VAT_AMT = 0,
+                                    NEW_NET_PRICE_EXCVAT = 0
+                                };
+
+                                tempItems.Add(tempItem);
+                                lineItemCounter += 10;
+                            }
+                        }
+
+                        allTempItems.AddRange(tempItems);
+                    }
+
+                    _context.ImportTempOrderItem.AddRange(allTempItems);
+                    _context.SaveChanges();
+
+                    var orderItems = allTempItems;
+                    var groupedItems = orderItems
+                        .GroupBy(o => new { o.BOOK_NO, o.BILL_NO })
+                        .ToList();
+
+                    List<string> errorMessages = new List<string>();
+                    HashSet<string> invalidBookNos = new HashSet<string>();
+                    List<ImportTempOrderItem> validTempItems = new List<ImportTempOrderItem>();
+
+                    foreach (var group in groupedItems)
+                    {
+                        var sumVatLineItems = group.Sum(a => a.VAT_AMT);
+                        decimal totalNetPriceIncVat = group.Sum(o => o.NET_PRICE_INCVAT);
+                        decimal totalNetPriceExcVat = Math.Round(totalNetPriceIncVat * 100 / 107, 2);
+                        decimal sumVatBill = totalNetPriceIncVat - totalNetPriceExcVat;
+                        decimal diff = sumVatBill - sumVatLineItems;
+
+                        var firstNonFreeItem = group.FirstOrDefault(a => a.NET_PRICE_EXCVAT > 0);
+
+                        if (firstNonFreeItem != null)
+                        {
+                            if (diff != 0)
+                            {
+                                if (Math.Abs(diff) > 0.1m)
+                                {
+                                    errorMessages.Add(
+                                        $"BOOK_NO: {firstNonFreeItem.BOOK_NO}, BILL_NO: {firstNonFreeItem.BILL_NO}<br>" +
+                                        $"มีค่า ADJUST_VAT = {diff:F2}<br>" +
+                                        $"<span style='color: red;'>ค่า ADJUST_VAT ไม่ควรมากกว่า -0.10  หรือ 0.10 กรุณาตรวจสอบใหม่</span>");
+                                    invalidBookNos.Add(firstNonFreeItem.BOOK_NO);
+
+                                    firstNonFreeItem.ADJUST_VAT = diff;
+                                    firstNonFreeItem.NEW_ADJUST_VAT = -diff;
+                                    firstNonFreeItem.NEW_VAT_AMT = firstNonFreeItem.VAT_AMT + diff;
+                                    firstNonFreeItem.NEW_NET_PRICE_EXCVAT = firstNonFreeItem.NET_PRICE_EXCVAT - diff;
+                                    continue;
+                                }
+
+                                firstNonFreeItem.ADJUST_VAT = diff;
+                                firstNonFreeItem.NEW_ADJUST_VAT = -diff;
+                                firstNonFreeItem.NEW_VAT_AMT = firstNonFreeItem.VAT_AMT + diff;
+                                firstNonFreeItem.NEW_NET_PRICE_EXCVAT = firstNonFreeItem.NET_PRICE_EXCVAT - diff;
+                            }
+                            else
+                            {
+                                firstNonFreeItem.NEW_VAT_AMT = firstNonFreeItem.VAT_AMT;
+                                firstNonFreeItem.NEW_NET_PRICE_EXCVAT = firstNonFreeItem.NET_PRICE_EXCVAT;
+                            }
+                        }
+
+                        validTempItems.AddRange(group);
+                    }
+
+                    _context.SaveChanges();
+
+                    var tempOrderItems = validTempItems
+                      .Where(x => !invalidBookNos.Contains(x.BOOK_NO))
+                      .ToList();
+
+                    foreach (var item in tempOrderItems)
+                    {
+                        var orderItem = new ImportOrderItem
+                        {
+                            ORDER_ITEM_ID = item.ORDER_ITEM_ID,
+                            BOOK_NO = item.BOOK_NO,
+                            BILL_NO = item.BILL_NO,
+                            LINE_ITEM = item.LINE_ITEM,
+                            QTY = item.QTY,
+                            PRICE_BEF_DIS_INCVAT = item.PRICE_BEF_DIS_INCVAT,
+                            PRICE_BEF_DIS_EXCVAT = item.PRICE_BEF_DIS_EXCVAT,
+                            NET_PRICE_INCVAT = item.NET_PRICE_INCVAT,
+                            NET_PRICE_EXCVAT = item.NET_PRICE_EXCVAT,
+                            VAT_AMT = item.VAT_AMT,
+                            ADJUST_VAT = item.ADJUST_VAT,
+                            NEW_ADJUST_VAT = item.NEW_ADJUST_VAT,
+                            NEW_VAT_AMT = item.NEW_VAT_AMT,
+                            NEW_NET_PRICE_EXCVAT = item.NEW_NET_PRICE_EXCVAT,
+                            ORD_DETAIL_ID = item.ORD_DETAIL_ID,
+                        };
+
+                        _context.ImportOrderItem.Add(orderItem);
+                    }
+
+                    _context.SaveChanges();
+
+                    _context.ImportTempOrderItem.RemoveRange(tempOrderItems);
+                    _context.SaveChanges();
+
+                    if (errorMessages.Any())
+                    {
+                        var fullMessage = string.Join("<br>", errorMessages);
+                        string message = $@"
+        <div style='margin-top: 10px; font-size: 16px;'>
+            {fullMessage}
+        </div>";
+
+                        TempData["warningMessage"] = message;
+                        TempData["ShowUploadButton"] = true;
+                        TempData["warningModal"] = true;
+                        // return RedirectToAction("Index"); 
+                    }
+
                     transaction.Commit();
                     await _logService.SaveLog("SAVE", $"SAVE FILES: {tempFiles}", "บันทึกข้อมูลสำเร็จ", empId, url, ip);
 
