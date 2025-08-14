@@ -1,0 +1,97 @@
+﻿
+@{
+    ViewData["Title"] = "Index";
+}
+@model UsersName
+
+<div class="main-content">
+    <div class="header  py-7 py-lg-8 pt-lg-9">
+        <div class="container">
+            <div class="header-body text-center mb-3">
+                <div class="row justify-content-center">
+                    <div class="col-xl-5 col-lg-6 col-md-8 px-5">
+                        <h1 class="text-black mt-4" style=" white-space: nowrap; font-size : 25px;">Fair  Control Management</h1>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="container mt--8 pb-5">
+        <div class="row justify-content-center">
+            <div class="col-lg-5 col-md-7">
+                <div class="card bg-white border-0 mb-0 shadow-lg rounded-4">
+
+
+                    <div id="contentLogin">
+                        <div class="card-body px-lg-5 py-lg-5">
+                            <div class="text-center text-muted mb-4">
+                                <small>Please Login</small>
+                            </div>
+                            <form asp-action="btnSubmitForm_Click" asp-controller="Login" method="post">
+
+                                <div class="form-group mb-3">
+                                    <div class="input-group">
+                                        <span class="input-group-text border-end-0 bg-white">
+                                            <i class="fa fa-user text-muted"></i>
+                                        </span>
+                                        <input type="text" name="Username" class="form-control border-start-0" placeholder="Username" required>
+                                    </div>
+                                </div>
+
+                                <div class="form-group mb-3">
+                                    <div class="input-group">
+                                        <span class="input-group-text border-end-0 bg-white">
+                                            <i class="fa fa-lock text-muted"></i>
+                                        </span>
+                                        <input type="password" name="Password" class="form-control border-start-0" placeholder="Password" required>
+                                    </div>
+                                </div>
+
+                                <div class="text-center">
+                                    <button type="submit" class="btn btn-primary my-4">Sign In</button>
+                                </div>
+                            </form>
+                           
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+<div class="modal fade" id="warningModal" tabindex="-1" aria-labelledby="warningModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header bg-warning text-black">
+                <h5 class="modal-title w-100 text-center" id="warningModalLabel">แจ้งเตือน</h5>
+
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p id="modalMessage">@ViewBag.WarningMessage</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+@if (!string.IsNullOrEmpty(ViewBag.WarningMessage))
+{
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            setTimeout(function () { 
+                var modalMessage = document.getElementById("modalMessage");
+                if (modalMessage) {
+                    modalMessage.innerHTML = "@Html.Raw(ViewBag.WarningMessage)";
+                }
+                var warningModal = new bootstrap.Modal(document.getElementById("warningModal"));
+                warningModal.show();
+            }, 500); 
+        });
+    </script>
+}
+

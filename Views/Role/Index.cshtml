@@ -1,0 +1,92 @@
+﻿@using FairControlManagement.DTO
+
+@{
+    ViewData["Title"] = "Index";
+}
+
+@model UserRole
+
+<div class="main-content">
+    <div class="header py-7 py-lg-8 pt-lg-9">
+        <div class="container">
+            <div class="header-body text-center mb-4">
+                <div class="row justify-content-center">
+                    <div class="col-xl-5 col-lg-6 col-md-8 px-5">
+                        <h1 class="text-black mt-4" style="font-size: 28px; font-weight: 600;">
+                            Fair Control Management
+                        </h1>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container mt--8 pb-5">
+        <div class="row justify-content-center">
+            <div class="col-lg-5 col-md-7">
+                <div class="card bg-white border-0 shadow-lg rounded-4">
+
+                    <div class="card-body px-4 py-5 ">
+                        <h1 class="text-black text-center ms-4 " style="font-size: 20px; font-weight: 600;">
+                            กรุณาเลือกสิทธิ์การเข้าใช้งาน
+                        </h1>
+                        <form asp-controller="Role" asp-action="SelectRole" method="post">
+                           
+                            <div class="d-flex flex-column align-items-center mt-3">
+                                <div style="max-width: 260px; width: 100%;">
+                                    @if (ViewBag.Roles != null)
+                                    {
+                                        @foreach (var role in ViewBag.Roles)
+                                        {
+                                            <div class="form-check mb-3">
+                                                <input type="radio" class="form-check-input" name="roleId" value="@role.ID" id="role_@role.ID">
+                                                <label class="form-check-label ms-2" for="role_@role.ID" style="font-size: 16px;">
+                                                    @role.ROLE
+                                                </label>
+                                            </div>
+                                        }
+                                    }
+
+                                    <div class="mt-4 text-center">
+                                        <button type="submit" class="btn btn-primary w-90 py-2" style="font-size: 16px;">
+                                            Submit
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="warningModal" tabindex="-1" aria-labelledby="warningModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header bg-warning text-black">
+                <h5 class="modal-title w-100 text-center" id="warningModalLabel">แจ้งเตือน</h5>
+
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p id="modalMessage">@ViewBag.WarningMessage</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@if (!string.IsNullOrEmpty(ViewBag.WarningMessage))
+{
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            var warningModal = new bootstrap.Modal(document.getElementById("warningModal"));
+            warningModal.show();
+        });
+    </script>
+}
+

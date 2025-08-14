@@ -1,40 +1,55 @@
-using FairControlManagement.Interfaces;
+using System.Globalization;
+
+
 using FairControlManagement.Models;
-using FairControlManagement.Repositories;
+
+using FairControlManagement.Services;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container
-builder.Services.AddControllersWithViews();
 
-// เชื่อมต่อฐานข้อมูลผ่าน DbContext
+builder.Services.AddControllersWithViews();
+builder.Services.AddSession(options => //session timeout
+{
+    options.IdleTimeout = TimeSpan.FromMinutes(30); 
+    options.Cookie.HttpOnly = true;
+    options.Cookie.IsEssential = true;
+});
+builder.Services.AddHttpContextAccessor(); 
+builder.Services.AddHttpClient();
+
 builder.Services.AddDbContext<fairdatabaseContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+builder.Services.AddDbContext<fairexpensedatabaseContext>(options =>
+    options.UseSqlServer(builder.Configuration.GetConnectionString("SecondConnection")));
 
-builder.Services.AddScoped<IUploadRepository, UploadRepository>();
 
+builder.Services.AddScoped<AuthenServices, AuthenServices>();
+builder.Services.AddScoped<RoleEntitiesServices, RoleEntitiesServices>();
+builder.Services.AddScoped<LogServices, LogServices>();
 var app = builder.Build();
 
-// Configure the HTTP request pipeline
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Home/Error");
     app.UseHsts();
-}   
-
+}
+var cultureInfo = new CultureInfo("en-US");
+CultureInfo.DefaultThreadCurrentCulture = cultureInfo;
+CultureInfo.DefaultThreadCurrentUICulture = cultureInfo;
+app.UsePathBase("/FCM");
 app.UseHttpsRedirection();
 app.UseStaticFiles();
-
 app.UseRouting();
 app.UseAuthorization();
+app.UseAuthorization();
+app.UseSession();
 
-// กำหนดเส้นทางเริ่มต้น
 app.MapControllerRoute(
     name: "default",
-    pattern: "{controller=Index}/{action=Import}");
+    pattern: "{controller=Login}/{action=Index}");
 
-// ตรวจสอบการเชื่อมต่อและจัดการฐานข้อมูล
 using (var scope = app.Services.CreateScope())
 {
     var services = scope.ServiceProvider;
