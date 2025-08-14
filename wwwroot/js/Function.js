@@ -1,14 +1,11 @@
 ﻿
 document.addEventListener('DOMContentLoaded', function () {
-
-
     const successModal = document.getElementById('successModal');
     const fileInput = document.getElementById("fileInput");
     let startDate = document.querySelector("#FAIR_START_DATE");
     let endDate = document.querySelector("#FAIR_END_DATE");
     let previousStartDate = startDate ? startDate.value : "";
     let previousEndDate = endDate ? endDate.value : "";
-    
     let modalData = document.getElementById("modalData");
     let warningMessage = modalData ? modalData.getAttribute("data-warning-message") || "" : "";
     let showUploadButton = modalData ? modalData.getAttribute("data-show-upload-button") === "true" : false;

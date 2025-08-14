@@ -16,14 +16,16 @@ namespace FairControlManagement.Controllers
         private readonly IWebHostEnvironment _env;
         private readonly ILogger<ApprovedController> _logger;
         private readonly fairdatabaseContext _context;
+        private readonly fairexpensedatabaseContext _dbcontext;
         private readonly AuthenServices _authenService;
         private readonly LogServices _logService;
 
-        public ApprovedController(ILogger<ApprovedController> logger, fairdatabaseContext context, IWebHostEnvironment env, LogServices logService, AuthenServices authenService)
+        public ApprovedController(ILogger<ApprovedController> logger, fairdatabaseContext context, fairexpensedatabaseContext dbcontext,IWebHostEnvironment env, LogServices logService, AuthenServices authenService)
         {
             _env = env;
             _logger = logger;
             _context = context;
+            _dbcontext = dbcontext;
             _authenService = authenService;
             _logService = logService;
         }
@@ -201,7 +203,7 @@ namespace FairControlManagement.Controllers
                                              fair.FAIR_START_DATE,
                                              fair.FAIR_END_DATE
                                          }).ToList();
-
+                
                 if (start.HasValue && end.HasValue)
                 {
                     fairDataWithDates = fairDataWithDates
@@ -258,8 +260,19 @@ namespace FairControlManagement.Controllers
                 var employees = _context.UsersName
                     .Where(e => e.FLAG_DEL == "0")
                     .ToList();
-             
-               var fairDataTable = _context.UploadsFile
+
+
+                var customers = _dbcontext.MasCust
+                .Where(c => c.FLAG_STATUS == "A")
+                .Select(c => new { c.CUST_ID, c.CUST_NAME })
+                .ToList();
+
+                var statementcode = _dbcontext.MasFair
+             .Where(c => c.FLAG_STATUS == "A")
+             .Select(c => new { c.FAIR_CODE, c.FAIR_NAME })
+             .ToList();
+
+                var fairDataTable = _context.UploadsFile
                     .Where(f => f.FLAG_DEL == "0" && f.FAIR_ID == fairId && f.STEP_ID == 10)
                     .ToList()
                     .GroupBy(f => f.BOOK_NO)
@@ -277,6 +290,7 @@ namespace FairControlManagement.Controllers
 
                         var bookTotalList = filesTotalList.Where(t => t.BOOK_NO == bookId).ToList();
 
+
                         if (totalFile != null)
                         {
                             var emp = employees.FirstOrDefault(e => e.EMP_ID == totalFile.CREATED_BY);
@@ -286,13 +300,22 @@ namespace FairControlManagement.Controllers
                                 ? $"{totalFile.CREATED_BY} - {emp.EMP_NAME} {emp.EMP_SURNAME}"
                                 : totalFile.CREATED_BY;
 
+
                             fileList.Add(new FairDataDTO
                             {
                                 FILE_ID = totalFile.FILE_ID,
                                 FAIR_ID = totalFile.FAIR_ID ?? 0,
                                 FILE_NAME = totalFile.FILE_NAME ?? "-",
-                                FAIR_STATEMENT_CODE = string.IsNullOrEmpty(totalFile.FAIR_STATEMENT_CODE) ? "-" : totalFile.FAIR_STATEMENT_CODE,
-                                CUSTID = totalFile.CUSTID ?? "-",
+                                FAIR_STATEMENT_CODE = statementcode
+        .FirstOrDefault(c => c.FAIR_CODE.Trim().ToLower() == (totalFile.FAIR_STATEMENT_CODE ?? "").Trim().ToLower()) is var sc && sc != null
+        ? $"{sc.FAIR_CODE} - {sc.FAIR_NAME}"
+        : totalFile.FAIR_STATEMENT_CODE ?? "-",
+
+                                CUSTID = customers
+        .FirstOrDefault(c => c.CUST_ID == totalFile.CUSTID) is var cust && cust != null
+        ? $"{totalFile.CUSTID} - {cust.CUST_NAME}"
+        : totalFile.CUSTID ?? "-",
+
                                 BOOK_ID = bookId,
                                 CREATED_BY = createdByName,
                                 CREATED_ON = totalFile.CREATED_ON,
@@ -308,7 +331,6 @@ namespace FairControlManagement.Controllers
                                 TOTAL_QTY_BILLTAX = totalFile.TOTAL_QTY_BILLTAX ?? 0,
                                 SUM_AMT_BILLTAX = totalFile.SUM_AMT_BILLTAX ?? 0,
                                 SUM_EXCAMT_BILLTAX = taxFile?.SUM_EXCAMT_BILLTAX ?? 0,
-
                                 FAIR_DESC = fairInfo != null ? fairInfo.FAIR_DESC : "-"
                             });
 

@@ -37,7 +37,7 @@
             <div class="col-md-3">
                 <div class="card text-center shadow-lg p-3" style="background-color: #AFD5F0; border-radius: 15px; border: 1px solid #dee2e6;">
                     <div class="card-body">
-                        <h5 class="card-title fw-bold" style="color: #000000;">Total Amount</h5>
+                        <h5 class="card-title fw-bold" style="color: #000000;">Sum Amount</h5>
                         <h3 id="totalAmount" style="color: #000000;">@ViewBag.TotalAmount</h3>
                     </div>
                 </div>
@@ -381,6 +381,16 @@
     </div>
 </div>
 
+<div class="modal" id="modal-loading" data-backdrop="static">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-body text-center">
+                <div class="loading-spinner mb-2"></div>
+                <div id="loading-text">Loading...</div>
+            </div>
+        </div>
+    </div>
+</div>
 <div class="modal fade" id="warningModal" tabindex="-1" aria-labelledby="warningModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content">

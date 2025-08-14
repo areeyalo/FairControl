@@ -197,7 +197,7 @@ public partial class fairdatabaseContext : DbContext
             entity.Property(e => e.DOCUMENT).HasMaxLength(255);
             entity.Property(e => e.BILL_STATUS).HasMaxLength(50);
             entity.Property(e => e.TOTAL_QTY).HasColumnType("int");
-            entity.Property(e => e.NETPRICE_EXCVAT).HasColumnType("decimal(9,2)");
+            entity.Property(e => e.PRICE_BEF_DIS_INCVAT).HasColumnType("decimal(9,2)");
             entity.Property(e => e.NETPRICE_INCVAT).HasColumnType("decimal(9,2)");
             entity.Property(e => e.AMOUNT_INVAT).HasColumnType("decimal(9,2)");
             entity.Property(e => e.DISCOUNT).HasColumnType("decimal(9,2)");
@@ -342,7 +342,7 @@ public partial class fairdatabaseContext : DbContext
                 entity.Property(e => e.DOCUMENT).HasMaxLength(255);
                 entity.Property(e => e.BILL_STATUS).HasMaxLength(50);
                 entity.Property(e => e.TOTAL_QTY).HasColumnType("int");
-                entity.Property(e => e.NETPRICE_EXCVAT).HasColumnType("decimal(9,2)");
+                entity.Property(e => e.PRICE_BEF_DIS_INCVAT).HasColumnType("decimal(9,2)");
                 entity.Property(e => e.NETPRICE_INCVAT).HasColumnType("decimal(9,2)");
                 entity.Property(e => e.AMOUNT_INVAT).HasColumnType("decimal(9,2)");
                 entity.Property(e => e.DISCOUNT).HasColumnType("decimal(9,2)");
@@ -466,8 +466,6 @@ public partial class fairdatabaseContext : DbContext
             entity.Property(e => e.CREATE_ON).HasColumnType("datetime");
             entity.Property(e => e.CREATED_BY)
              .HasMaxLength(50);
-
-
 
 
         });

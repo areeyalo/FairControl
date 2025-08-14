@@ -18,6 +18,7 @@ namespace FairControlManagement.DTO
         public string APPROVED_BY { get; set; }
         public string FAIR_DESC { get; set; } 
         public string BOOK_ID { get; set; }
+
         public decimal? SUM_AMOUNT { get; set; }
         public string CUST_NAME { get; set; }
         public int TOTAL_BILLTAX { get; set; }
@@ -28,6 +29,10 @@ namespace FairControlManagement.DTO
         public int? STEP_ID { get; set; }
         public string FAIR_HEAD_TYPE { get; set; }
         public string FAIR_STATEMENT_CODE { get; set; }
+        public string FAIR_CODE { get; set; }
+        public string FAIR_NAME { get; set; }
+        public string CUST_ID { get; set; }
+
         public string BILL_NO { get; set; }
         public int? TOTAL_QTY { get; set; }
         public decimal? TOTAL_AMOUNT_BEFORE_VAT { get; set; }

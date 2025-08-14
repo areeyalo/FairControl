@@ -83,7 +83,7 @@
 {
     <script>
         document.addEventListener("DOMContentLoaded", function () {
-            setTimeout(function () { // Delay เพื่อให้ Modal โหลดครบก่อนแสดง
+            setTimeout(function () { 
                 var modalMessage = document.getElementById("modalMessage");
                 if (modalMessage) {
                     modalMessage.innerHTML = "@Html.Raw(ViewBag.WarningMessage)";

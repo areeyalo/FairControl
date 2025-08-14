@@ -8,28 +8,26 @@
     var fileName = Model?.FileName; 
 }
 <link rel="stylesheet" href="~/css/custom.css" />
-@if (Model.CurrentFileType == "TOTAL" && (Model.ImportTotalFile == null || !Model.ImportTotalFile.Any()) && (Model.ImportTempTotalFile == null || !Model.ImportTempTotalFile.Any()))
+@if (Model.CurrentFileType == "TOTAL" && (Model.ImportTotalFile == null || !Model.ImportTotalFile.Any()) )
 {
         <div class="text-center text-muted p-3">ไม่มีข้อมูล </div>
 }
 
-@if (Model.CurrentFileType == "ORDER" && (Model.ImportOrderFile == null || !Model.ImportOrderFile.Any()) && (Model.ImportTempOrderFile == null || !Model.ImportTempOrderFile.Any()))
+@if (Model.CurrentFileType == "ORDER" && (Model.ImportOrderFile == null || !Model.ImportOrderFile.Any()) )
 {
         <div class="text-center text-muted p-3">ไม่มีข้อมูล </div>
 }
 
-@if (Model.CurrentFileType == "TAX" && (Model.ImportTaxFile == null || !Model.ImportTaxFile.Any()) && (Model.ImportTempTaxFile == null || !Model.ImportTempTaxFile.Any()))
+@if (Model.CurrentFileType == "TAX" && (Model.ImportTaxFile == null || !Model.ImportTaxFile.Any()) )
 {
         <div class="text-center text-muted p-3">ไม่มีข้อมูล </div>
 }
 
-@if ((Model.ImportTotalFile != null && Model.ImportTotalFile.Any()) ||
-   (Model.ImportTempTotalFile != null && Model.ImportTempTotalFile.Any()))
+@if ((Model.ImportTotalFile != null && Model.ImportTotalFile.Any()) )
 {
     <h5 class="table-header text-center text-black p-2 rounded" style="background-color: #bdbdbd;">
-        BOOK NO : @(Model.ImportTotalFile.FirstOrDefault()?.BOOK_NO ?? Model.ImportTempTotalFile.FirstOrDefault()?.BOOK_NO) |
-        DATE: @(Model.ImportTotalFile.FirstOrDefault()?.BILL_DATE?.ToString("dd/MM/yyyy") ??
-      Model.ImportTempTotalFile.FirstOrDefault()?.BILL_DATE?.ToString("dd/MM/yyyy"))
+        BOOK NO : @(Model.ImportTotalFile.FirstOrDefault()?.BOOK_NO ) |
+        DATE: @(Model.ImportTotalFile.FirstOrDefault()?.BILL_DATE?.ToString("dd/MM/yyyy") )
     </h5>
 
     <div class="table-responsive table-wrapper">
@@ -56,8 +54,7 @@
                     int rowNumber = 1;
                     
                     var combinedFiles =
-                    Model.ImportTotalFile.Cast<dynamic>()
-                    .Concat(Model.ImportTempTotalFile.Cast<dynamic>());
+                    Model.ImportTotalFile.Cast<dynamic>() ;
                 }
 
                 @foreach (var file in combinedFiles.OrderBy(file =>
@@ -87,13 +84,11 @@
         </table>
     </div>
 }
-@if ((Model.ImportOrderFile != null && Model.ImportOrderFile.Any()) ||
- (Model.ImportTempOrderFile != null && Model.ImportTempOrderFile.Any()))
+@if ((Model.ImportOrderFile != null && Model.ImportOrderFile.Any()) )
 {
     <h5 class="table-header text-center text-black p-2 rounded" style="background-color: #bdbdbd;">
-        BOOK NO : @(Model.ImportOrderFile.FirstOrDefault()?.BOOK_NO ?? Model.ImportTempOrderFile.FirstOrDefault()?.BOOK_NO) |
-        DATE: @(Model.ImportOrderFile.FirstOrDefault()?.BILL_DATE?.ToString("dd/MM/yyyy") ??
-      Model.ImportTempOrderFile.FirstOrDefault()?.BILL_DATE?.ToString("dd/MM/yyyy"))
+        BOOK NO : @(Model.ImportOrderFile.FirstOrDefault()?.BOOK_NO ) |
+        DATE: @(Model.ImportOrderFile.FirstOrDefault()?.BILL_DATE?.ToString("dd/MM/yyyy"))
     </h5>
 
     <div class="table-responsive table-wrapper">
@@ -120,8 +115,7 @@
                     int rowNumber = 1;
 
                     var combinedFiles = Model.ImportOrderFile
-                    .Select(x => (dynamic)x)
-                    .Concat(Model.ImportTempOrderFile.Select(x => (dynamic)x));
+                    .Select(x => (dynamic)x) ;
 
                 }
 
@@ -137,7 +131,7 @@
                         <td>@(order.LINE_ITEM == 0 ? "-" : order.LINE_ITEM.ToString())</td>
                         <td>@(order.TOTAL_QTY == 0 ? "-" : order.TOTAL_QTY.ToString())</td>
                         <td style="text-align:left;">@(string.IsNullOrWhiteSpace(order.ITEM_SKU) || order.ITEM_SKU == "0" || order.ITEM_SKU.ToUpper() == "NULL" ? "-" : order.ITEM_SKU)</td>
-                        <td>@(order.NETPRICE_EXCVAT == 0 ? "-" : order.NETPRICE_EXCVAT.ToString("N2"))</td>
+                        <td>@(order.PRICE_BEF_DIS_INCVAT == 0 ? "-" : order.PRICE_BEF_DIS_INCVAT.ToString("N2"))</td>
                         <td>@(order.NETPRICE_INCVAT == 0 ? "-" : order.NETPRICE_INCVAT.ToString("N2"))</td>
                         <td>@(order.AMOUNT_INVAT == 0 ? "-" : order.AMOUNT_INVAT.ToString("N2"))</td>
                         <td>@(order.DISCOUNT == 0 ? "-" : order.DISCOUNT.ToString("N2"))</td>
@@ -154,13 +148,11 @@
     </div>
 }
 
-@if ((Model.ImportTaxFile != null && Model.ImportTaxFile.Any()) ||
-(Model.ImportTempTaxFile != null && Model.ImportTempTaxFile.Any()))
+@if ((Model.ImportTaxFile != null && Model.ImportTaxFile.Any()))
 {
     <h5 class="table-header text-center text-black p-2 rounded" style="background-color: #bdbdbd;">
-        BOOK NO : @(Model.ImportTaxFile.FirstOrDefault()?.BOOK_NO ?? Model.ImportTempTaxFile.FirstOrDefault()?.BOOK_NO) |
-        DATE: @(Model.ImportTaxFile.FirstOrDefault()?.BILL_DATE?.ToString("dd/MM/yyyy") ??
-      Model.ImportTempTaxFile.FirstOrDefault()?.BILL_DATE?.ToString("dd/MM/yyyy"))
+        BOOK NO : @(Model.ImportTaxFile.FirstOrDefault()?.BOOK_NO ) |
+        DATE: @(Model.ImportTaxFile.FirstOrDefault()?.BILL_DATE?.ToString("dd/MM/yyyy"))
     </h5>
 
     <div class="table-responsive table-wrapper">
@@ -187,8 +179,7 @@
                     int rowNumber = 1;
 
                     var combinedFiles =
-                    Model.ImportTaxFile.Cast<dynamic>()
-                    .Concat(Model.ImportTempTaxFile.Cast<dynamic>());
+                    Model.ImportTaxFile.Cast<dynamic>();
                 }
 
                 @foreach (var tax in combinedFiles.OrderBy(file =>

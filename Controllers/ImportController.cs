@@ -18,14 +18,16 @@ namespace FairControlManagement.Controllers
         private readonly IWebHostEnvironment _env;
         private readonly ILogger<ImportController> _logger;
         private readonly fairdatabaseContext _context;
+        private readonly fairexpensedatabaseContext _dbcontext;
         private readonly AuthenServices _authenService;
         private readonly LogServices _logService;
 
-        public ImportController(ILogger<ImportController> logger, fairdatabaseContext context, LogServices logService, AuthenServices authenService, IWebHostEnvironment env)
+        public ImportController(ILogger<ImportController> logger, fairdatabaseContext context, fairexpensedatabaseContext dbcontext, LogServices logService, AuthenServices authenService, IWebHostEnvironment env)
         {
             _env = env;
             _logger = logger;
             _context = context;
+            _dbcontext = dbcontext;
             _authenService = authenService;
             _logService = logService;
         }
@@ -190,14 +192,17 @@ namespace FairControlManagement.Controllers
                 UploadFairData respData = new UploadFairData()
                 {
                     selectFairItems = fairs,
-                    FairData = fairData
+                    FairData = fairData,
+                    SelectFairId = data.SelectFairId
                 };
 
                 ViewBag.FairList = fairs;
+                
                 if (!string.IsNullOrEmpty(warningMessage))
                 {
                     ViewBag.WarningMessage = warningMessage;
                     ViewBag.ShowUploadButton = showUploadButton;
+                 
                 }
                 return View("Index", respData);
 
@@ -566,7 +571,7 @@ namespace FairControlManagement.Controllers
                                                     BILL_DATE = string.IsNullOrWhiteSpace(fields[3]) ? (DateTime?)null : DateTime.ParseExact(fields[3].Trim(), "yyyyMMdd", CultureInfo.InvariantCulture),
                                                     TOTAL_QTY = string.IsNullOrWhiteSpace(fields[4]) ? (int?)null : int.Parse(fields[4].Trim()),
                                                     ITEM_SKU = string.IsNullOrWhiteSpace(fields[5]) ? null : fields[5].Trim(),
-                                                    NETPRICE_EXCVAT = string.IsNullOrWhiteSpace(fields[6]) ? (decimal?)null : decimal.Parse(fields[6].Trim()),
+                                                    PRICE_BEF_DIS_INCVAT = string.IsNullOrWhiteSpace(fields[6]) ? (decimal?)null : decimal.Parse(fields[6].Trim()),
                                                     NETPRICE_INCVAT = string.IsNullOrWhiteSpace(fields[7]) ? (decimal?)null : decimal.Parse(fields[7].Trim()),
                                                     AMOUNT_INVAT = string.IsNullOrWhiteSpace(fields[8]) ? (decimal?)null : decimal.Parse(fields[8].Trim()),
                                                     DISCOUNT = string.IsNullOrWhiteSpace(fields[9]) ? (decimal?)null : decimal.Parse(fields[9].Trim()),
@@ -674,8 +679,8 @@ namespace FairControlManagement.Controllers
                                     .Where(t => !string.IsNullOrWhiteSpace(t.BILL_TAX_ID))
                                     .Sum(t => t.TOTAL_NETAMT_INCVAT ?? 0);
                                 var isTaxDataValid = (totalBillTaxCount == taxBillTaxCount) &&
-                         (sumQtyTotalTax == sumQtyTax) &&
-                         (sumTotalAmountInvatTax == sumTaxNetAmount);
+                                 (sumQtyTotalTax == sumQtyTax) &&
+                                 (sumTotalAmountInvatTax == sumTaxNetAmount);
 
 
                                 foreach (var processedFile in bookGroup)
@@ -709,7 +714,17 @@ namespace FairControlManagement.Controllers
                    
 
                     transaction.Commit();
-                    await _logService.SaveLog("UPLOAD", $"UPLOAD FILES: {data}" , "อัปโหลดข้อมูลสำเร็จ", empId, url, ip);
+                    var uploadedBookNumbers = files
+                    .Select(f => Path.GetFileNameWithoutExtension(f.FileName))
+                    .Where(name => validPrefixes.Any(p => name.StartsWith(p)))
+                    .Select(name => name.Substring(validPrefixes.First(p => name.StartsWith(p)).Length)) 
+                    .Distinct()
+                    .ToList();
+
+                    string bookNumbersStr = string.Join(",", uploadedBookNumbers);
+                    await _logService.SaveLog("UPLOAD", $"UPLOAD BOOK NO: {bookNumbersStr}", "อัปโหลดข้อมูลสำเร็จ", empId, url, ip);
+
+                   
 
 
 
@@ -731,6 +746,7 @@ namespace FairControlManagement.Controllers
                     {
                         selectFairItems = fairs,
                         FairData = fairData
+
 
                     };
 
@@ -812,7 +828,14 @@ namespace FairControlManagement.Controllers
             var employees = _context.UsersName
                         .Where(e => e.FLAG_DEL == "0")
                         .ToList();
-
+            var customers = _dbcontext.MasCust
+                 .Where(c => c.FLAG_STATUS == "A")
+                 .Select(c => new { c.CUST_ID, c.CUST_NAME })
+                 .ToList();
+            var statementcode = _dbcontext.MasFair
+            .Where(c => c.FLAG_STATUS == "A")
+            .Select(c => new { c.FAIR_CODE, c.FAIR_NAME })
+            .ToList();
 
             var fairDataTable = _context.ImportFiles
 
@@ -842,7 +865,7 @@ namespace FairControlManagement.Controllers
 
                     var fileList = new List<FairDataDTO>();
 
-
+                   
 
                     if (totalFile != null || orderFile != null || taxFile != null)
                     {
@@ -946,7 +969,14 @@ namespace FairControlManagement.Controllers
                             fileList.Add(new FairDataDTO
                             {
                                 FILE_ID = totalFile.FILE_ID,
-                                FAIR_STATEMENT_CODE = string.IsNullOrEmpty(totalFile.FAIR_STATEMENT_CODE) ? "-" : totalFile.FAIR_STATEMENT_CODE,
+                                FAIR_STATEMENT_CODE = statementcode
+                                .FirstOrDefault(c => c.FAIR_CODE.Trim().ToLower() == (totalFile.FAIR_STATEMENT_CODE ?? "").Trim().ToLower()) is var sc && sc != null
+                                ? $"{sc.FAIR_CODE} - {sc.FAIR_NAME}"
+                                : totalFile.FAIR_STATEMENT_CODE ?? "-",
+                                CUSTID = customers
+                                .FirstOrDefault(c => c.CUST_ID == totalFile.CUSTID) is var cust && cust != null
+                                ? $"{totalFile.CUSTID} - {cust.CUST_NAME}"
+                                : totalFile.CUSTID ?? "-",
                                 FAIR_ID = (int)totalFile.FAIR_ID,
                                 FILE_NAME = totalFile.FILE_NAME,
                                 FILE_STATUS = totalFile.FILE_STATUS,
@@ -956,8 +986,7 @@ namespace FairControlManagement.Controllers
                                 BILL_NO = bookTotalList.Any() ? bookTotalList.Count().ToString() : "-",
                                 BILL_DATE = bookTotalList.Any(t => t.BILL_DATE.HasValue)
                                 ? bookTotalList.Max(t => t.BILL_DATE)?.Date
-                                : null,
-                                CUSTID = totalFile.CUSTID ?? "-",
+                                : null, 
                                 TOTAL_QTY = bookTotalList.Sum(t => t.TOTAL_QTY ?? 0),
                                 TOTAL_AMT_INCVAT = bookTotalList 
                                 .Sum(t => t.TOTAL_NETAMT_INCVAT ?? 0),
@@ -1228,7 +1257,6 @@ namespace FairControlManagement.Controllers
             };
 
             ViewBag.FairList = fairs;
-
             ViewBag.ShowModal = true;
 
             return View("Index", respData);
@@ -1247,7 +1275,6 @@ namespace FairControlManagement.Controllers
             {
                 try
                 {
-
 
                     var tempFiles = _context.ImportFiles.Where(f => f.FLAG_DEL != "1").ToList();
                     var tempTotalFiles = _context.ImportTempTotalFile.Where(f => f.FLAG_DEL != "1").ToList();
@@ -1283,6 +1310,7 @@ namespace FairControlManagement.Controllers
                 FROM FCM_TEMP_FILES
                 WHERE FLAG_DEL != '1'";
                 
+                
 
                     _context.Database.ExecuteSqlRaw(insertUploadsFileSql);
 
@@ -1295,20 +1323,22 @@ namespace FairControlManagement.Controllers
                        PAYMENT_TYPE, CREDITCARD_NO, COMPANY, EMP_ID, BILL_TAX_ID, BILL_STATUS, FLAG_DEL, FILE_ID,FILE_NAME
                 FROM FCM_TEMP_TOTAL_FILES
                 WHERE FLAG_DEL != '1'
-                ORDER BY BOOK_NO, BILL_NO";
+                ORDER BY TRY_CAST(BOOK_NO AS INT), TRY_CAST(BILL_NO AS INT);";
+               
 
                     _context.Database.ExecuteSqlRaw(insertTotalFileSql);
 
 
                     string insertOrderFileSql = @"
-                INSERT INTO FCM_ORDER_DETAIL (BOOK_NO, BILL_NO, LINE_ITEM, BILL_DATE, TOTAL_QTY, ITEM_SKU, NETPRICE_EXCVAT, 
+                INSERT INTO FCM_ORDER_DETAIL (BOOK_NO, BILL_NO, LINE_ITEM, BILL_DATE, TOTAL_QTY, ITEM_SKU, PRICE_BEF_DIS_INCVAT, 
                                             NETPRICE_INCVAT, AMOUNT_INVAT, DISCOUNT, NETAMOUNT_INCVAT, EMP_ID, DOCUMENT, 
                                             BILL_STATUS, FLAG_DEL, FILE_ID,FILE_NAME)
-                SELECT BOOK_NO, BILL_NO, LINE_ITEM, BILL_DATE, TOTAL_QTY, ITEM_SKU, NETPRICE_EXCVAT, NETPRICE_INCVAT, 
+                SELECT BOOK_NO, BILL_NO, LINE_ITEM, BILL_DATE, TOTAL_QTY, ITEM_SKU, PRICE_BEF_DIS_INCVAT, NETPRICE_INCVAT, 
                        AMOUNT_INVAT, DISCOUNT, NETAMOUNT_INCVAT, EMP_ID, DOCUMENT, BILL_STATUS, FLAG_DEL, FILE_ID,FILE_NAME
                 FROM FCM_TEMP_ORDER_FILES
                 WHERE FLAG_DEL != '1'
-                ORDER BY BOOK_NO, BILL_NO";
+                ORDER BY TRY_CAST(BOOK_NO AS INT), TRY_CAST(BILL_NO AS INT);";
+               
 
                     _context.Database.ExecuteSqlRaw(insertOrderFileSql);
 
@@ -1321,7 +1351,8 @@ namespace FairControlManagement.Controllers
                        TOTAL_NETAMT_EXCVAT, TOTAL_QTY, CUST_TEL, CUST_NAME, CUST_ADDR, CUST_POST, FLAG_DEL, FILE_ID,FILE_NAME
                 FROM FCM_TEMP_TAX_FILES
                 WHERE FLAG_DEL != '1'
-                ORDER BY BOOK_NO, BILL_NO";
+                ORDER BY TRY_CAST(BOOK_NO AS INT), TRY_CAST(BILL_NO AS INT)";
+              
 
                     _context.Database.ExecuteSqlRaw(insertTaxFileSql);
 
@@ -1431,7 +1462,7 @@ namespace FairControlManagement.Controllers
                         {
                             for (int i = 0; i < item.TOTAL_QTY; i++)
                             {
-                                decimal priceBefDisIncVat = item.NETPRICE_EXCVAT;
+                                decimal priceBefDisIncVat = item.PRICE_BEF_DIS_INCVAT;
                                 decimal priceBefDisExcVat = Math.Round((priceBefDisIncVat * 100) / 107, 2);
                                 decimal netPriceIncVat = item.NETPRICE_INCVAT;
                                 decimal netPriceExcVat = Math.Round((netPriceIncVat * 100) / 107, 2);
@@ -1472,7 +1503,7 @@ namespace FairControlManagement.Controllers
                         .ToList();
 
                     List<string> errorMessages = new List<string>();
-                    HashSet<string> invalidBookNos = new HashSet<string>();
+                    
                     List<ImportTempOrderItem> validTempItems = new List<ImportTempOrderItem>();
 
                     foreach (var group in groupedItems)
@@ -1488,20 +1519,21 @@ namespace FairControlManagement.Controllers
                         if (firstNonFreeItem != null)
                         {
                             if (diff != 0)
+
                             {
-                                if (Math.Abs(diff) > 0.1m)
+                                if (diff > 0.1m)
                                 {
                                     errorMessages.Add(
                                         $"BOOK_NO: {firstNonFreeItem.BOOK_NO}, BILL_NO: {firstNonFreeItem.BILL_NO}<br>" +
-                                        $"มีค่า ADJUST_VAT = {diff:F2}<br>" +
-                                        $"<span style='color: red;'>ค่า ADJUST_VAT ไม่ควรมากกว่า -0.10  หรือ 0.10 กรุณาตรวจสอบใหม่</span>");
-                                    invalidBookNos.Add(firstNonFreeItem.BOOK_NO);
+                                         $"<span style='color: orange;'>มีค่า ADJUST_VAT = {diff:F2}</span><br>" +
+                                            $"<span style='color: orange;'>ค่า ADJUST_VAT ไม่ควรมากกว่า  0.10 กรุณาตรวจสอบใหม่</span>");
+
 
                                     firstNonFreeItem.ADJUST_VAT = diff;
                                     firstNonFreeItem.NEW_ADJUST_VAT = -diff;
                                     firstNonFreeItem.NEW_VAT_AMT = firstNonFreeItem.VAT_AMT + diff;
                                     firstNonFreeItem.NEW_NET_PRICE_EXCVAT = firstNonFreeItem.NET_PRICE_EXCVAT - diff;
-                                    continue;
+                                    
                                 }
 
                                 firstNonFreeItem.ADJUST_VAT = diff;
@@ -1521,9 +1553,8 @@ namespace FairControlManagement.Controllers
 
                     _context.SaveChanges();
 
-                    var tempOrderItems = validTempItems
-                      .Where(x => !invalidBookNos.Contains(x.BOOK_NO))
-                      .ToList();
+                    var tempOrderItems = validTempItems;
+
 
                     foreach (var item in tempOrderItems)
                     {
@@ -1565,7 +1596,7 @@ namespace FairControlManagement.Controllers
                         TempData["warningMessage"] = message;
                         TempData["ShowUploadButton"] = true;
                         TempData["warningModal"] = true;
-                        // return RedirectToAction("Index"); 
+                      
                     }
 
                     transaction.Commit();

@@ -120,7 +120,7 @@
                                 <td>@(order.LINE_ITEM == null || order.LINE_ITEM == 0 ? "-" : order.LINE_ITEM.ToString())</td>
                                 <td>@(order.TOTAL_QTY == null || order.TOTAL_QTY == 0 ? "-" : order.TOTAL_QTY.ToString())</td>
                                 <td style="text-align:left;">@(string.IsNullOrWhiteSpace(order.ITEM_SKU) || order.ITEM_SKU == "0" || order.ITEM_SKU.ToUpper() == "NULL" ? "-" : order.ITEM_SKU)</td>
-                                <td>@(order.NETPRICE_EXCVAT == null || order.NETPRICE_EXCVAT == 0 ? "-" : order.NETPRICE_EXCVAT.ToString())</td>
+                                <td>@(order.PRICE_BEF_DIS_INCVAT == null || order.PRICE_BEF_DIS_INCVAT == 0 ? "-" : order.PRICE_BEF_DIS_INCVAT.ToString())</td>
                                 <td>@(order.NETPRICE_INCVAT == null || order.NETPRICE_INCVAT == 0 ? "-" : order.NETPRICE_INCVAT.ToString())</td>
                                 <td>@(order.AMOUNT_INVAT == null || order.AMOUNT_INVAT == 0 ? "-" : order.AMOUNT_INVAT.ToString())</td>
                                 <td>@(order.DISCOUNT == null || order.DISCOUNT == 0 ? "-" : order.DISCOUNT.ToString())</td>

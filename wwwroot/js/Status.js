@@ -6,10 +6,18 @@
     var modalMessage = document.getElementById("modalMessage");
     var warningModalEl = document.getElementById("warningModal");
     var warningModal = new bootstrap.Modal(warningModalEl);
+    let searchButton = document.getElementById("searchButton");
+    let modalLoading = new bootstrap.Modal(document.getElementById("modal-loading"));
 
     document.querySelectorAll('[data-bs-toggle="tooltip"]').forEach(function (tooltipTriggerEl) {
         new bootstrap.Tooltip(tooltipTriggerEl);
     });
+    function showModalLoading(text) {
+        if (modalLoading) {
+            document.getElementById("loading-text").innerText = text;
+            modalLoading.show();
+        }
+    }
 
     function showWarningModal(message) {
         if (modalMessage) {
@@ -18,7 +26,11 @@
      
         warningModal.show();
     }
-
+    if (searchButton) {
+        searchButton.addEventListener("click", function () {
+            showModalLoading("Searching...");
+        });
+    }
     function checkEndDate() {
         if (startDate.value && endDate.value) {
             if (new Date(endDate.value) < new Date(startDate.value)) {

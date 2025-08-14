@@ -24,7 +24,7 @@ public class FairData
     public string? FAIR_HEAD_TYPE { get; set; }
 
     [ForeignKey("FAIR_HEAD_TYPE")]
-    public Company? company { get; set; }
+    public Company company { get; set; }
 
 
 
@@ -81,11 +81,11 @@ public class ImportFile
 
 
     [ForeignKey("STEP_ID")]
-    public MasStep? MasStep { get; set; }
+    public MasStep MasStep { get; set; }
 
  
     [ForeignKey("FAIR_ID")]
-    public FairData? Fair { get; set; }
+    public FairData Fair { get; set; }
 
    
 }
@@ -124,7 +124,7 @@ public class ImportTempOrderFile
     public DateTime? BILL_DATE { get; set; }
     public int? TOTAL_QTY { get; set; }
     public string? ITEM_SKU { get; set; }
-    public decimal? NETPRICE_EXCVAT { get; set; }
+    public decimal? PRICE_BEF_DIS_INCVAT { get; set; }
     public decimal? NETPRICE_INCVAT { get; set; } 
     public decimal? AMOUNT_INVAT { get; set; } 
     public decimal? DISCOUNT { get; set; } 
@@ -203,7 +203,7 @@ public class UploadsFile
     public int? FAIR_ID { get; set; }
     public int? STEP_ID { get; set; }
     [ForeignKey("STEP_ID")]
-    public MasStep? MasStep { get; set; }
+    public MasStep MasStep { get; set; }
 
 
 
@@ -238,7 +238,7 @@ public class ImportTotalFile
     public int FILE_ID { get; set; }
 
     [ForeignKey("FILE_ID")]
-    public UploadsFile? UploadsFile { get; set; }
+    public UploadsFile UploadsFile { get; set; }
 }
 
 [Table("FCM_ORDER_DETAIL")]
@@ -253,7 +253,7 @@ public class ImportOrderFile
     public DateTime? BILL_DATE { get; set; } 
     public int? TOTAL_QTY { get; set; } 
     public string? ITEM_SKU { get; set; }
-    public decimal NETPRICE_EXCVAT { get; set; } 
+    public decimal PRICE_BEF_DIS_INCVAT { get; set; } 
     public decimal NETPRICE_INCVAT { get; set; }
     public decimal? AMOUNT_INVAT { get; set; } 
     public decimal? DISCOUNT { get; set; } 
@@ -266,7 +266,7 @@ public class ImportOrderFile
     public int FILE_ID { get; set; }
 
     [ForeignKey("FILE_ID")]
-    public UploadsFile? UploadsFile { get; set; }
+    public UploadsFile UploadsFile { get; set; }
 }
 
 
@@ -297,7 +297,7 @@ public class ImportTaxFile
     public int FILE_ID { get; set; }
 
     [ForeignKey("FILE_ID")]
-    public UploadsFile? UploadsFile { get; set; }
+    public UploadsFile UploadsFile { get; set; }
 
 }
 
@@ -385,7 +385,7 @@ public class ImportTempOrderItem
     public int? ORD_DETAIL_ID { get; set; }
 
     [ForeignKey("ORD_DETAIL_ID")]
-    public ImportOrderFile? ImportOrderFile { get; set; }
+    public ImportOrderFile ImportOrderFile { get; set; }
 
 }
 [Table("FCM_ORDER_DETAIL_ITEM")]
@@ -409,7 +409,7 @@ public class ImportOrderItem
     public int? ORD_DETAIL_ID { get; set; }
 
     [ForeignKey("ORD_DETAIL_ID")]
-    public ImportOrderFile? ImportOrderFile { get; set; }
+    public ImportOrderFile ImportOrderFile { get; set; }
 }
 
 

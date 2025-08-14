@@ -59,8 +59,7 @@ namespace FairControlManagement.Controllers
                         f.FAIR_START_DATE >= startDate &&
                         f.FAIR_END_DATE <= endDate &&
                         (
-                            _context.UploadsFile.Any(u => u.FLAG_DEL == "0" && u.FAIR_ID == f.FAIR_ID) ||
-                            _context.ImportFiles.Any(i => i.FLAG_DEL == "0" && i.FAIR_ID == f.FAIR_ID)
+                            _context.UploadsFile.Any(u => u.FLAG_DEL == "0" && u.FAIR_ID == f.FAIR_ID)  
                         )
                     )
                     .OrderByDescending(f => f.FAIR_END_DATE)
@@ -70,21 +69,7 @@ namespace FairControlManagement.Controllers
                         Text = $"{f.FAIR_ID} - {f.FAIR_DESC} - ({f.FAIR_START_DATE:dd/MM/yyyy} - {f.FAIR_END_DATE:dd/MM/yyyy})"
                     })
                     .ToList();
-                  var importBooks = _context.ImportFiles
-                 .Join(_context.FairData,
-                     i => i.FAIR_ID,
-                     f => f.FAIR_ID,
-                     (i, f) => new { File = i, Fair = f })
-                 .Where(x => x.File.FLAG_DEL == "0" &&
-                             x.File.FILE_STATUS != "E" && 
-                             x.Fair.FAIR_START_DATE >= startDate &&
-                             x.Fair.FAIR_END_DATE <= endDate)
-                 .Select(x => new
-                 {
-                     BookNo = (x.File.BOOK_NO ?? "").Trim().ToLower(),
-                     StepId = x.File.STEP_ID ?? 0  
-                 });
-
+                
                 var uploadBooks = _context.UploadsFile
                     .Join(_context.FairData,
                         u => u.FAIR_ID,
@@ -92,6 +77,7 @@ namespace FairControlManagement.Controllers
                         (u, f) => new { File = u, Fair = f })
                     .Where(x => x.File.FLAG_DEL == "0" &&
                                 x.File.FILE_STATUS != "E" &&
+                                 x.File.FILE_STATUS != "U" &&
                                 x.Fair.FAIR_START_DATE >= startDate &&
                                 x.Fair.FAIR_END_DATE <= endDate)
                     .Select(x => new
@@ -100,24 +86,19 @@ namespace FairControlManagement.Controllers
                         StepId = x.File.STEP_ID ?? 0   
                     });
 
-                var allBooks = importBooks
-                    .Concat(uploadBooks)              
-                    .Where(b => !string.IsNullOrEmpty(b.BookNo))
-                    .Distinct()
-                    .ToList();
-
-                ViewBag.TotalBook = allBooks
+              
+                ViewBag.TotalBook = uploadBooks
                     .Select(b => b.BookNo)
                     .Distinct()
                     .Count();
 
-                ViewBag.TotalBookImport = allBooks
+                ViewBag.TotalBookImport = uploadBooks
                     .Where(b => b.StepId == 10)
                     .Select(b => b.BookNo)
                     .Distinct()
                     .Count();
 
-                ViewBag.TotalBookApproved = allBooks
+                ViewBag.TotalBookApproved = uploadBooks
                     .Where(b => b.StepId == 20)
                     .Select(b => b.BookNo)
                     .Distinct()
@@ -157,23 +138,7 @@ namespace FairControlManagement.Controllers
                 ).ToList(); 
 
                
-                var imports = (
-                    from f in _context.ImportFiles
-                    join fair in _context.FairData on f.FAIR_ID equals fair.FAIR_ID
-                    join emp in _context.UsersName on f.CREATED_BY equals emp.EMP_ID into empGroup
-                    from emp in empGroup.DefaultIfEmpty()
-                    where f.FLAG_DEL == "0"
-                        && f.FAIR_ID.HasValue
-                         && f.FILE_STATUS != "E"
-                        && fair.FAIR_START_DATE >= startDate
-                        && fair.FAIR_END_DATE <= endDate
-                    select new
-                    {
-                        f,
-                        fair,
-                        emp
-                    }
-                ).ToList(); 
+            
                
                 var fairDataTable = uploads
                     .Select(x => new FairDataDTO
@@ -182,13 +147,13 @@ namespace FairControlManagement.Controllers
                         FAIR_ID = x.f.FAIR_ID ?? 0,
                         FILE_NAME = x.f.FILE_NAME ?? "-",
                         FAIR_STATEMENT_CODE = statementcode
-    .FirstOrDefault(c => c.FAIR_CODE.Trim().ToLower() == (x.f.FAIR_STATEMENT_CODE ?? "").Trim().ToLower()) is var sc && sc != null
-    ? $"{sc.FAIR_CODE} - {sc.FAIR_NAME}"
-    : x.f.FAIR_STATEMENT_CODE ?? "-",
+                        .FirstOrDefault(c => c.FAIR_CODE.Trim().ToLower() == (x.f.FAIR_STATEMENT_CODE ?? "").Trim().ToLower()) is var sc && sc != null
+                        ? $"{sc.FAIR_CODE} - {sc.FAIR_NAME}"
+                        : x.f.FAIR_STATEMENT_CODE ?? "-",
 
-                        CUST_NAME = customers.FirstOrDefault(c => c.CUST_ID == x.f.CUSTID) is var cust && cust != null
-    ? $"{x.f.CUSTID} - {cust.CUST_NAME}"
-    : x.f.CUSTID ?? "-",
+                                            CUST_NAME = customers.FirstOrDefault(c => c.CUST_ID == x.f.CUSTID) is var cust && cust != null
+                        ? $"{x.f.CUSTID} - {cust.CUST_NAME}"
+                        : x.f.CUSTID ?? "-",
                         APPROVED_BY = x.emp != null ? $"{x.f.APPROVED_BY} - {x.emp.EMP_NAME} {x.emp.EMP_SURNAME}" : x.f.APPROVED_BY,
                         APPROVED_ON = x.f.APPROVED_ON,
                         BOOK_ID = x.f.BOOK_NO ?? "-",
@@ -198,32 +163,8 @@ namespace FairControlManagement.Controllers
                         STEP_ID = x.f.STEP_ID,
                         FAIR_DESC = x.fair.FAIR_DESC ?? "-"
                     })
-                    .Union(imports.Select(x => new FairDataDTO
-                    {
-                        FILE_ID = x.f.FILE_ID,
-                        FAIR_ID = x.f.FAIR_ID ?? 0,
-                        FILE_NAME = x.f.FILE_NAME ?? "-",
-                        FAIR_STATEMENT_CODE = statementcode
-    .FirstOrDefault(c => c.FAIR_CODE.Trim().ToLower() == (x.f.FAIR_STATEMENT_CODE ?? "").Trim().ToLower()) is var sc && sc != null
-    ? $"{sc.FAIR_CODE} - {sc.FAIR_NAME}"
-    : x.f.FAIR_STATEMENT_CODE ?? "-",
-                        CUST_NAME = customers.FirstOrDefault(c => c.CUST_ID == x.f.CUSTID) is var cust && cust != null
-    ? $"{x.f.CUSTID} - {cust.CUST_NAME}"
-    : x.f.CUSTID ?? "-",
-                        
-                        BOOK_ID = x.f.BOOK_NO ?? "-",
-                        CREATED_BY = x.emp != null ? $"{x.f.CREATED_BY} - {x.emp.EMP_NAME} {x.emp.EMP_SURNAME}" : x.f.CREATED_BY,
-                        CREATED_ON = x.f.CREATED_ON,
-                        BILL_DATE = x.f.BILL_DATE,
-                        STEP_ID = x.f.STEP_ID ?? 0,
-                        FAIR_DESC = x.fair.FAIR_DESC ?? "-"
-                    }))
-                    .ToList();
-
-
-
-
-
+                     .ToList();
+             
                 UploadFairData response = new UploadFairData
                 {
                     selectFairItems = fairs,
@@ -243,24 +184,11 @@ namespace FairControlManagement.Controllers
         public IActionResult Search(DateTime? startDate = null, DateTime? endDate = null, string fairDesc = "")
         {
 
-
             var fairDataWithDates = (
                  from uploadFile in _context.UploadsFile
                  join fair in _context.FairData
                  on uploadFile.FAIR_ID equals fair.FAIR_ID
                  where uploadFile.FLAG_DEL == "0" 
-                 select new
-                 {
-                     fair.FAIR_ID,
-                     fair.FAIR_DESC,
-                     fair.FAIR_START_DATE,
-                     fair.FAIR_END_DATE
-                 })
-                 .Union(
-                 from importFile in _context.ImportFiles
-                 join fair in _context.FairData
-                 on importFile.FAIR_ID equals fair.FAIR_ID
-                 where importFile.FLAG_DEL == "0"
                  select new
                  {
                      fair.FAIR_ID,
@@ -317,7 +245,7 @@ namespace FairControlManagement.Controllers
             ViewBag.TotalBook = "0";
             ViewBag.TotalBookImport = "0";
             ViewBag.TotalBookApproved = "0";
-            ViewBag.TotalBookSAP = "0";
+           
 
             ViewBag.FairList = fairs;
             ViewBag.StartDate = startDate?.ToString("dd/MM/yyyy");
@@ -383,9 +311,15 @@ namespace FairControlManagement.Controllers
                         .ToList();
                 }
 
-                var fairs = fairDataWithDates
-                    .GroupBy(f => f.FAIR_ID)
-                    .Select(g => g.First())
+             
+                var fairs = _context.FairData
+                    .Where(f =>
+                        f.FAIR_START_DATE >= start &&
+                        f.FAIR_END_DATE <= end &&
+                        (
+                            _context.UploadsFile.Any(u => u.FLAG_DEL == "0" && u.FAIR_ID == f.FAIR_ID) 
+                        )
+                    )
                     .OrderByDescending(f => f.FAIR_END_DATE)
                     .Select(f => new SelectListItem
                     {
@@ -393,19 +327,7 @@ namespace FairControlManagement.Controllers
                         Text = $"{f.FAIR_ID} - {f.FAIR_DESC} - ({f.FAIR_START_DATE:dd/MM/yyyy} - {f.FAIR_END_DATE:dd/MM/yyyy})"
                     })
                     .ToList();
-
-                var importBooks = _context.ImportFiles
-                    .Where(f => f.FLAG_DEL == "0" && (!fairId.HasValue || f.FAIR_ID == fairId) && f.FILE_STATUS != "E")
-                    .Join(_context.FairData,
-                        i => i.FAIR_ID,
-                        f => f.FAIR_ID,
-                        (i, f) => new { File = i, Fair = f })
-                    .Where(x => x.Fair.FAIR_START_DATE >= start && x.Fair.FAIR_END_DATE <= end )
-                    .Select(x => new
-                    {
-                        BookNo = (x.File.BOOK_NO ?? "").Trim().ToLower(),
-                        StepId = x.File.STEP_ID ?? 0
-                    });
+               
 
                 var uploadBooks = _context.UploadsFile
                     .Where(f => f.FLAG_DEL == "0" && (!fairId.HasValue || f.FAIR_ID == fairId) && f.FILE_STATUS != "E")
@@ -420,39 +342,31 @@ namespace FairControlManagement.Controllers
                         StepId = x.File.STEP_ID ?? 0
                     });
 
-                var allBooks = importBooks
-                    .Concat(uploadBooks)
-                    .Where(b => !string.IsNullOrEmpty(b.BookNo))
-                    .Distinct()
-                    .ToList();
+           
 
-                ViewBag.TotalBook = allBooks
+                ViewBag.TotalBook = uploadBooks
                     .Select(b => b.BookNo)
                     .Distinct()
                     .Count();
 
-                ViewBag.TotalBookImport = allBooks
+                ViewBag.TotalBookImport = uploadBooks
                     .Where(b => b.StepId == 10)
                     .Select(b => b.BookNo)
                     .Distinct()
                     .Count();
 
-                ViewBag.TotalBookApproved = allBooks
+                ViewBag.TotalBookApproved = uploadBooks
                     .Where(b => b.StepId == 20)
                     .Select(b => b.BookNo)
                     .Distinct()
                     .Count();
 
-                ViewBag.TotalBookSAP = allBooks
-                    .Where(b => b.StepId == 30)
-                    .Select(b => b.BookNo)
-                    .Distinct()
-                    .Count();
+            
                 
                 var customers = _dbcontext.MasCust
-   .Where(c => c.FLAG_STATUS == "A")
-   .Select(c => new { c.CUST_ID, c.CUST_NAME })
-   .ToList();
+               .Where(c => c.FLAG_STATUS == "A")
+               .Select(c => new { c.CUST_ID, c.CUST_NAME })
+               .ToList();
                 var statementcode = _dbcontext.MasFair
               .Where(c => c.FLAG_STATUS == "A")
               .Select(c => new { c.FAIR_CODE, c.FAIR_NAME })
@@ -467,17 +381,7 @@ namespace FairControlManagement.Controllers
                     select new { f, fair, emp }
                 ).ToList();
 
-                
-                var imports = (
-                    from f in _context.ImportFiles
-                    where f.FLAG_DEL == "0" && (!fairId.HasValue || f.FAIR_ID == fairId) && f.FILE_STATUS != "E"    
-                    join fair in _context.FairData on f.FAIR_ID equals fair.FAIR_ID into fairGroup
-                    from fair in fairGroup.DefaultIfEmpty()
-                    join emp in _context.UsersName on f.CREATED_BY equals emp.EMP_ID into empGroup
-                    from emp in empGroup.DefaultIfEmpty()
-                    select new { f, fair, emp }
-                ).ToList();
-
+             
                
                 var fairDataTable = uploads
                     .Select(x => new FairDataDTO
@@ -498,20 +402,7 @@ namespace FairControlManagement.Controllers
                         STEP_ID = x.f.STEP_ID,
                         FAIR_DESC = x.fair != null ? x.fair.FAIR_DESC ?? "-" : "-"
                     })
-                    .Union(imports.Select(x => new FairDataDTO
-                    {
-                        FILE_ID = x.f.FILE_ID,
-                        FAIR_ID = x.f.FAIR_ID ?? 0,
-                        FILE_NAME = x.f.FILE_NAME ?? "-",
-                        FAIR_STATEMENT_CODE = statementcode.FirstOrDefault(c => c.FAIR_CODE.Trim().ToLower() == (x.f.FAIR_STATEMENT_CODE ?? "").Trim().ToLower()) is var sc && sc != null ? $"{sc.FAIR_CODE} - {sc.FAIR_NAME}" : x.f.FAIR_STATEMENT_CODE ?? "-",
-                        CUST_NAME = customers.FirstOrDefault(c => c.CUST_ID == x.f.CUSTID) is var cust && cust != null ? $"{x.f.CUSTID} - {cust.CUST_NAME}" : x.f.CUSTID ?? "-",
-                        BOOK_ID = x.f.BOOK_NO ?? "-",
-                        CREATED_BY = x.emp != null ? $"{x.f.CREATED_BY} - {x.emp.EMP_NAME} {x.emp.EMP_SURNAME}" : x.f.CREATED_BY,
-                        CREATED_ON = x.f.CREATED_ON,
-                        BILL_DATE = x.f.BILL_DATE,
-                        STEP_ID = x.f.STEP_ID ?? 0,
-                        FAIR_DESC = x.fair != null ? x.fair.FAIR_DESC ?? "-" : "-"
-                    }))
+                  
                     .ToList();
 
 
@@ -525,7 +416,7 @@ namespace FairControlManagement.Controllers
                 ViewBag.StartDate = startDate;
                 ViewBag.EndDate = endDate;
                 ViewBag.SelectedFairDesc = fairDesc;
-                  ViewBag.SelectedFairId = selectedFairId;
+                ViewBag.SelectedFairId = selectedFairId;
                 return View("Index", response);
             }
             catch (Exception ex)
@@ -549,14 +440,14 @@ namespace FairControlManagement.Controllers
                 }
 
                 var file = _context.UploadsFile.FirstOrDefault(f => f.FILE_ID == fileId);
-                var files = _context.ImportFiles.FirstOrDefault(f => f.FILE_ID == fileId);
+              
 
-                if (file == null && files == null)
+                if (file == null )
                 {
                     return NotFound("File not found.");
                 }
 
-                var bookId = file?.BOOK_NO ?? files?.BOOK_NO;
+                var bookId = file?.BOOK_NO ;
 
                 if (bookId == null)
                 {
@@ -580,14 +471,7 @@ namespace FairControlManagement.Controllers
                             .Select(x => x.total)
                             .ToList();
 
-                        model.ImportTempTotalFile = _context.ImportTempTotalFile
-                            .Join(_context.ImportFiles,
-                                total => total.FILE_ID,
-                                file => file.FILE_ID,
-                                (total, file) => new { total, file })
-                            .Where(x => x.file.BOOK_NO == bookId)
-                            .Select(x => x.total)
-                            .ToList();
+                       
                         break;
 
                     case "ORDER":
@@ -600,14 +484,7 @@ namespace FairControlManagement.Controllers
                             .Select(x => x.order)
                             .ToList();
 
-                        model.ImportTempOrderFile = _context.ImportTempOrderFile
-                            .Join(_context.ImportFiles,
-                                order => order.FILE_ID,
-                                file => file.FILE_ID,
-                                (order, file) => new { order, file })
-                            .Where(x => x.file.BOOK_NO == bookId)
-                            .Select(x => x.order)
-                            .ToList();
+                     
                         break;
 
                     case "TAX":
@@ -620,14 +497,7 @@ namespace FairControlManagement.Controllers
                             .Select(x => x.tax)
                             .ToList();
 
-                        model.ImportTempTaxFile = _context.ImportTempTaxFile
-                            .Join(_context.ImportFiles,
-                                tax => tax.FILE_ID,
-                                file => file.FILE_ID,
-                                (tax, file) => new { tax, file })
-                            .Where(x => x.file.BOOK_NO == bookId)
-                            .Select(x => x.tax)
-                            .ToList();
+                       
                         break;
                 }
 
@@ -641,8 +511,6 @@ namespace FairControlManagement.Controllers
                 return StatusCode(500, "Internal server error");
             }
         }
-
-
 
     }
 

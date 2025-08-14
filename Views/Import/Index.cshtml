@@ -446,6 +446,11 @@
          data-warning-message="@ViewBag.WarningMessage"
          data-show-upload-button="@((ViewBag.ShowUploadButton != null && (bool)ViewBag.ShowUploadButton) ? " true" : "false")">
     </div>
+    <div id="modalData"
+         data-warning-message="@Html.Raw(TempData["warningMessage"])"
+         data-show-upload-button="@TempData["ShowUploadButton"]">
+    </div>
+
     <script src="~/js/Function.js"></script>
     @if (!string.IsNullOrEmpty(ViewBag.DeleteSuccess))
     {
@@ -456,11 +461,6 @@
             });
         </script>
     }
-
-    <div id="modalData"
-         data-warning-message="@Html.Raw(TempData["warningMessage"])"
-         data-show-upload-button="@TempData["ShowUploadButton"]">
-    </div>
 
     @if (!string.IsNullOrEmpty(ViewBag.SaveSuccess))
     {
