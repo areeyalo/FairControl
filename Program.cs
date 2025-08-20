@@ -28,6 +28,7 @@ builder.Services.AddDbContext<fairexpensedatabaseContext>(options =>
 builder.Services.AddScoped<AuthenServices, AuthenServices>();
 builder.Services.AddScoped<RoleEntitiesServices, RoleEntitiesServices>();
 builder.Services.AddScoped<LogServices, LogServices>();
+builder.Services.AddScoped<LoadDataServices, LoadDataServices>();
 var app = builder.Build();
 
 if (!app.Environment.IsDevelopment())

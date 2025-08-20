@@ -8,7 +8,6 @@ namespace FairControlManagement.DTO
         public int FILE_ID { get; set; }
         public int FAIR_ID { get; set; }
 
-
         public string FILE_NAME { get; set; }
         public string FILE_STATUS { get; set; }
         public DateTime? CREATED_ON { get; set; }
@@ -49,6 +48,16 @@ namespace FairControlManagement.DTO
         public int? TOTAL_QTY_BILLTAX { get; set; }
         public string? EMP_ID { get; set; }
         public string? CUSTID { get; set; }
+        public string? CUSTNO { get; set; }
+        public string? CUSTOMER_ID_CARD { get; set; }
+
+        public decimal? VAT_AMT { get; set; }
+
+        public string? CUST_TEL { get; set; }
+
+        public string? CUST_ADDR { get; set; }
+
+        public string? CUST_POST { get; set; }
 
         public decimal? TOTAL_AMT_EXCVAT { get; set; }
         public decimal? TOTAL_AMT_INCVAT { get; set; }

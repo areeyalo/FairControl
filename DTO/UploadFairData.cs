@@ -46,6 +46,10 @@ namespace FairControlManagement.DTO
         public List<SelectListItem> fairDataList { get; set; }
 
         public int? SelectFairId { get; set; }
+
+        public string? SelectFairStatementCode { get; set; }
+
+        public string? selectedCustId { get; set; }
         public int SelectCompanyId { get; set; }
     }
 
