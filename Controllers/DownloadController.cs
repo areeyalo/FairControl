@@ -351,7 +351,13 @@ namespace FairControlManagement.Controllers
             string username = "TDCENTER2";
             string password = "Disp@082025";
             DataTable dt = new DataTable();
-            string dataLoad = _loadDataServices.GetDataFairPrint(sap_url, username, password, dt);
+
+            string errorMsg = string.Empty;
+            string dataLoad = _loadDataServices.GetDataFairPrint(sap_url, username, password, dt, ref errorMsg);
+            if (string.IsNullOrEmpty(errorMsg))
+            {
+                //do something here
+            }
             try
             {
                 if (string.IsNullOrEmpty(selectedFairId))
