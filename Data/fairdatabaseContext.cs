@@ -37,6 +37,9 @@ public partial class fairdatabaseContext : DbContext
     public DbSet<ImportTempOrderItem> ImportTempOrderItem { get; set; }
     public DbSet<ImportOrderItem> ImportOrderItem { get; set; }
 
+    public DbSet<BookDataHeader> BookDataHeaders { get; set; }
+
+    public DbSet<BookDataDetail> BookDataDetails { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

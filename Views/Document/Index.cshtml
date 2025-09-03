@@ -1,0 +1,202 @@
+﻿@using FairControlManagement.DTO
+@model DocumentDTO
+
+<style>
+    .bg-primary {
+        background: #5e72e4 !important;
+    }
+
+    .btn-primary {
+        background: #5e72e4 !important;
+    }
+</style>
+
+
+<div class="container py-5">
+
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <h2 class="fw-bold pt-2" style="font-size: 24px;">Upload Files</h2>
+        </div>
+
+        <div class="col-lg-10 col-md-12 col-sm-12">
+
+
+            <div class="card shadow-sm rounded p-4 p-sm-5 my-4">
+                <div class="d-flex align-items-center justify-content-between mb-3">
+                    <h5 class="mb-0 fw-bold">Upload File</h5>
+                </div>
+                <div class="card-body">
+                    <!-- Show message if exists -->
+                    @if (Model?.Message != null && Model?.Message.Length > 0)
+                    {
+                        <div class="alert @(Model.Message.ToString().StartsWith("✅") ? "alert-success" : "alert-danger")">
+                            @Model.Message
+                        </div>
+                    }
+
+                    <form asp-action="UploadFile" method="POST" enctype="multipart/form-data">
+
+                        <!-- File Upload -->
+                        <div class="mb-3">
+                            <label for="formFile" class="form-label">Choose file</label>
+                            <input class="form-control" type="file" id="formFile" name="uploadFile" required>
+                        </div>
+
+                        <div class="d-flex justify-content-center">
+                            <!-- Submit Button -->
+                            <button type="submit" class="btn btn-primary btn-lg w-100">Upload</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="mt-5 col-lg-10 col-md-12 col-sm-12">
+
+            <div class="card shadow-sm rounded p-4 p-sm-5">
+                <div class="d-flex align-items-center justify-content-between mb-3">
+                    <h5 class="mb-0 fw-bold">Search Data</h5>
+                </div>
+                <div class="card-body">
+                    <!-- Show message if exists -->
+                    @if (Model?.MessageSearch != null && Model?.MessageSearch.Length > 0)
+                    {
+                        <div class="alert @(Model.MessageSearch.ToString().StartsWith("✅") ? "alert-success" : "alert-danger")">
+                            @Model.MessageSearch
+                        </div>
+                    }
+                    <form asp-action="SearchDocument" method="POST">
+                        <!-- Book Id -->
+                        <div class="mb-3">
+                            <label for="formBookId" class="form-label">Book Id</label>
+                            <input class="form-control" type="text" id="formBookId" name="bookId" value="@Model?.BookId">
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <!-- Data Date -->
+                                <div class="mb-3">
+                                    <label for="formDataDateStart" class="form-label">Data Date Start</label>
+                                    <input class="form-control" type="date" id="formDataDateStart" name="dataDateStart" value="@Model?.DateStart">
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <!-- Data Date -->
+                                <div class="mb-3">
+                                    <label for="formDataDateEnd" class="form-label">Data Date End</label>
+                                    <input class="form-control" type="date" id="formDataDateEnd" name="dataDateEnd" value="@Model?.DateEnd">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Submit Button -->
+                        <button type="submit" class="btn btn-primary btn-lg w-100">Search</button>
+                    </form>
+                </div>
+
+                <div class="card-body">
+                    <h4 class="fw-bold mt-4">ข้อมูลทั้งหมด</h4>
+                    <br />
+
+                    <div class="table-responsive table-active">
+                        <table class="table">
+                            <thead class="text-center">
+                                <tr>
+                                    <th>No.</th>
+                                    <th>Book Id</th>
+                                    <th>Data Date</th>
+                                    <th class="text-end">Total Amount(฿)</th>
+                                    <th class="text-end">Total Qty</th>
+                                    <th>Created By</th>
+                                    <th class="text-center">File</th>
+                                    <th class="text-center">Detail</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+                                @{
+                                    int i = 1;
+                                }
+                                @if (Model?.BookDataHeaders != null)
+                                {
+                                    @foreach (var p in Model.BookDataHeaders)
+                                    {
+                                        <tr>
+                                            <td class="text-center">@i</td>
+                                            <td class="text-center">@p.BookId</td>
+                                            <td class="text-center">@p.DataDate.ToString("dd/MM/yyyy HH:mm:ss")</td>
+                                            <td class="text-end">@p.TotalAmount.ToString("N2")</td>
+                                            <td class="text-end">@p.TotalQty.ToString("N0")</td>
+                                            <td class="text-center">
+                                                <span data-bs-toggle="tooltip"
+                                                      data-bs-placement="right"
+                                                      title="@p.CreatedOn.ToString("dd/MM/yyyy HH:mm:ss")" style="cursor:pointer;">@p.CreatedBy</span>
+                                            </td>
+                                            <td class="text-center">
+                                                <a class="fa-solid fa-file-pdf text-secondary" download style="font-size:18px;cursor:pointer;" href="@p.PathFile" target="_blank" data-bs-toggle="tooltip"
+                                                   data-bs-placement="right" title="View File PDF"></a>
+                                            </td>
+                                            <td class="text-center">
+                                                <i class="fa-solid fa-eye text-secondary" style="cursor:pointer;" data-bs-toggle="modal" data-bs-target="#detailModal" onclick="openModal('@Url.Action("GetData", "Document", new { dataId = p.DataId })')"></i>
+                                            </td>
+
+                                        </tr>
+                                        i++;
+                                    }
+                                }
+
+                                @if (Model?.BookDataHeaders == null || Model?.BookDataHeaders.Count <= 0)
+                                {
+                                    <tr>
+                                        <td colspan="7" class="text-center">No Data Found</td>
+                                    </tr>
+                                }
+
+                            </tbody>
+                        </table>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Empty modal body -->
+<div class="modal fade" id="detailModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Data Details</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="detailModalContent">
+                <!-- content will load here -->
+            </div>
+        </div>
+    </div>
+</div>
+<script src="~/js/Function.js"></script>
+<script>
+    // Save scroll position before leaving/reloading
+    window.addEventListener("beforeunload", function () {
+      localStorage.setItem("scrollPosition", window.scrollY);
+    });
+
+    // Restore scroll position on load
+    window.addEventListener("load", function () {
+      const scrollPosition = localStorage.getItem("scrollPosition");
+      if (scrollPosition) {
+        window.scrollTo(0, parseInt(scrollPosition, 10));
+      }
+    });
+        function openModal(url) {
+        $("#detailModalContent").load(url, function () {
+            $("#detailModal").modal("show");
+        });
+    }
+</script>

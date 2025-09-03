@@ -1,8 +1,8 @@
 using System.Globalization;
-
-
+using FairControlManagement.Data;
+using FairControlManagement.Interfaces;
 using FairControlManagement.Models;
-
+using FairControlManagement.Repositories;
 using FairControlManagement.Services;
 using Microsoft.EntityFrameworkCore;
 
@@ -24,10 +24,22 @@ builder.Services.AddDbContext<fairdatabaseContext>(options =>
 builder.Services.AddDbContext<fairexpensedatabaseContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("SecondConnection")));
 
+//Web API
+var environment = builder.Configuration["Environment"];
+builder.Services.Configure<WebAPISetting>(
+    builder.Configuration.GetSection($"WebAPIConnection:{environment}"));
+
+//FTP Connection
+builder.Services.Configure<FTPSetting>(
+    builder.Configuration.GetSection($"FTPConnection:{environment}")
+);
 
 builder.Services.AddScoped<AuthenServices, AuthenServices>();
 builder.Services.AddScoped<RoleEntitiesServices, RoleEntitiesServices>();
 builder.Services.AddScoped<LogServices, LogServices>();
+builder.Services.AddScoped<IDocumentService, DocumentService>();
+builder.Services.AddScoped<IDocumentRepository, DocumentRepository>();
+
 var app = builder.Build();
 
 if (!app.Environment.IsDevelopment())

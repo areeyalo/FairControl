@@ -1,0 +1,70 @@
+﻿@using FairControlManagement.DTO
+@model DocumentDTO
+<div>
+    <!-- Show message if exists -->
+    @if (Model?.Message != null && Model?.Message.Length > 0)
+    {
+        <div class="alert @(Model.Message.ToString().StartsWith("✅") ? "alert-success" : "alert-danger")">
+            @Model.Message
+        </div>
+    }
+    <h6>Book ID: @Model?.BookDataHeaders?[0]?.BookId?.ToString()</h6>
+    <h6></h6>
+    <h6>Total Amount: @Model?.BookDataHeaders?[0]?.TotalAmount.ToString("N2") THB</h6>
+    <h6>Total Qty: @Model?.BookDataHeaders?[0]?.TotalQty.ToString("N0") ชิ้น</h6>
+  
+
+    <div class="table-responsive table-active">
+        <table class="table">
+            <thead class="text-center">
+                <tr>
+                    <th>No.</th>
+                    <th>Product Name</th>
+                    <th class="text-end">Total Amount(฿)</th>
+                    <th class="text-end">Total Qty</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                @{
+                    int i = 1;
+                    decimal sumAmount = 0;
+                    int sumQty = 0;
+                }
+                @if (Model?.BookDataDetails != null)
+                {
+                    @foreach (var d in Model.BookDataDetails)
+                    {
+                        <tr>
+                            <td class="text-center">@i</td>
+                            <td class="text-center">@d.ProductName</td>
+                            <td class="text-end">@d.Amount.ToString("N2")</td>
+                            <td class="text-end">@d.Qty.ToString("N0")</td>
+
+                        </tr>
+                        sumAmount += d.Amount;
+                        sumQty += d.Qty;
+                        i++;
+                    }
+
+                }
+
+                @if (Model?.BookDataDetails == null || Model?.BookDataDetails.Count <= 0)
+                {
+                    <tr>
+                        <td colspan="7" class="text-center">No Data Found</td>
+                    </tr>
+                }
+
+            </tbody>
+            <tfoot class="table-light">
+                <tr>
+                    <th colspan="2" class="text-center">Summary</th>
+                    <th class="text-end">@sumAmount.ToString("N2")</th>
+                    <th class="text-end">@sumQty.ToString("N0")</th>
+                </tr>
+            </tfoot>
+
+        </table>
+    </div>
+</div>

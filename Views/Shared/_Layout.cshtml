@@ -20,32 +20,32 @@
 </head>
 
 @{
-    var currentController = ViewContext.RouteData.Values["controller"]?.ToString()?.ToLower();
-    var currentAction = ViewContext.RouteData.Values["action"]?.ToString()?.ToLower();
+        var currentController = ViewContext.RouteData.Values["controller"]?.ToString()?.ToLower();
+        var currentAction = ViewContext.RouteData.Values["action"]?.ToString()?.ToLower();
 
-    var roleId = Context.Session.GetString("SelectedRole");
-    var roleName = Context.Session.GetString("SelectedRoleName") ?? "No Role";
-    var userProfileJson = Context.Session.GetString("UserProfile");
-    string fullName = "Guest";
+        var roleId = Context.Session.GetString("SelectedRole");
+        var roleName = Context.Session.GetString("SelectedRoleName") ?? "No Role";
+        var userProfileJson = Context.Session.GetString("UserProfile");
+        string fullName = "Guest";
 
-    if (!string.IsNullOrEmpty(userProfileJson))
-    {
-        var user = JsonConvert.DeserializeObject<UserName>(userProfileJson);
-        fullName = $"{user.EMP_NAME} {user.EMP_SURNAME}";
-    }
-    bool isAllowedRole = roleId == "1" || roleId == "2" || roleId == "4";
+        if (!string.IsNullOrEmpty(userProfileJson))
+        {
+                var user = JsonConvert.DeserializeObject<UserName>(userProfileJson);
+                fullName = $"{user.EMP_NAME} {user.EMP_SURNAME}";
+        }
+        bool isAllowedRole = roleId == "1" || roleId == "2" || roleId == "4";
 
-    bool hideNavbar =
-    string.IsNullOrEmpty(userProfileJson) ||
-    string.IsNullOrEmpty(roleId) || 
-    !isAllowedRole ||  
-    (currentController == "role" && currentAction == "index") ||
-    (currentController == "login" && currentAction == "index") ||
-    (currentController == "logout") ||
-    (currentController == "error");
+        bool hideNavbar =
+        string.IsNullOrEmpty(userProfileJson) ||
+        string.IsNullOrEmpty(roleId) ||
+        !isAllowedRole ||
+        (currentController == "role" && currentAction == "index") ||
+        (currentController == "login" && currentAction == "index") ||
+        (currentController == "logout") ||
+        (currentController == "error");
 
 
-    bool showNavbar = !hideNavbar;
+        bool showNavbar = !hideNavbar;
 }
 
 <body style="background-color: #F8F9FE;">
@@ -53,12 +53,12 @@
         <nav id="navbar" class="navbar navbar-expand-sm navbar-light border-bottom box-shadow" style="background-color: #5e72e4; height: 80px; padding: 5px 20px;">
             @if (showNavbar)
             {
-     
-            <div class="container-fluid">
-                <i id="toggleSidebar" class="fas fa-bars" style="font-size: 30px; cursor: pointer; color: white;"></i>
+
+                <div class="container-fluid">
+                    <i id="toggleSidebar" class="fas fa-bars" style="font-size: 30px; cursor: pointer; color: white;"></i>
 
                     @{
-                        string targetUrl = "/FCM"; 
+                        string targetUrl = "/FCM";
                         if (roleId == "4")
                         {
                             targetUrl = "/FCM/Approved";
@@ -75,15 +75,15 @@
                         Fair Control Management
                     </a>
 
-                <div class="d-flex align-items-center text-white ms-auto">
-                    <i class="bi bi-person-circle me-2" style="font-size: 24px;"></i>
-                    <div class="d-flex flex-column">
-                        <span class="mb-0 text-sm fw-bold">@fullName</span>
-                        <span class="text-white" style="font-size: 0.85rem;">@roleName</span>
+                    <div class="d-flex align-items-center text-white ms-auto">
+                        <i class="bi bi-person-circle me-2" style="font-size: 24px;"></i>
+                        <div class="d-flex flex-column">
+                            <span class="mb-0 text-sm fw-bold">@fullName</span>
+                            <span class="text-white" style="font-size: 0.85rem;">@roleName</span>
+                        </div>
                     </div>
                 </div>
-            </div>
-        
+
             }
 
         </nav>
@@ -105,7 +105,7 @@
                 </a>
 
             }
-          
+
 
             <ul class="nav flex-column">
                 @if (roleId == "1")
@@ -125,7 +125,7 @@
                             <i class="fas fa-check-square me-1"></i> Approved Files
                         </a>
                     </li>
-                  
+
                 }
                 else if (roleId == "2")
                 {
@@ -139,7 +139,7 @@
                             <i class="fas fa-file-import me-1"></i> Import files
                         </a>
                     </li>
-                 
+
                 }
 
                 else if (roleId == "4")
@@ -154,8 +154,14 @@
                             <i class="fas fa-check-square me-1"></i> Approved Files
                         </a>
                     </li>
-             
+
                 }
+
+                <li class="nav-item ms-2 mt-2">
+                    <a class="nav-link" href="/FCM/Document">
+                        <i class="fas fa-clipboard-list me-1"></i> Document
+                    </a>
+                </li>
             </ul>
 
             <ul class="nav flex-column mt-auto">

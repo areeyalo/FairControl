@@ -16,8 +16,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Include="Interfaces\" />
-    <Folder Include="Repositories\" />
     <Folder Include="Upload\" />
     <Folder Include="wwwroot\uploads\" />
   </ItemGroup>
