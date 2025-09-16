@@ -55,7 +55,7 @@ namespace FairControlManagement.Controllers
                 DateTime endDate = DateTime.Now;
 
                 var fairs = _context.FairData
-                    .Where(f => f.FAIR_START_DATE >= startDate && f.FAIR_END_DATE <= endDate)
+                    .Where(f => f.FAIR_START_DATE >= startDate && f.FAIR_END_DATE <= endDate && f.FAIR_STATUS != "D")
                     .OrderByDescending(f => f.FAIR_END_DATE)
                     .Select(f => new SelectListItem
                     {
@@ -89,7 +89,8 @@ namespace FairControlManagement.Controllers
             var fairs = _context.FairData
                 .AsNoTracking()
                 .Where(f => (startDate == null || f.FAIR_START_DATE >= startDate) &&
-                            (endDate == null || f.FAIR_END_DATE <= endDate))
+                            (endDate == null || f.FAIR_END_DATE <= endDate) &&
+                            f.FAIR_STATUS != "D")
                 .OrderByDescending(f => f.FAIR_END_DATE)
                 .Select(f => new SelectListItem
                 {
@@ -179,7 +180,7 @@ namespace FairControlManagement.Controllers
 
 
                 var fairs = _context.FairData
-                    .Where(f => f.FAIR_START_DATE >= startDate && f.FAIR_END_DATE <= endDate)
+                    .Where(f => f.FAIR_START_DATE >= startDate && f.FAIR_END_DATE <= endDate && f.FAIR_STATUS != "D")
                     .OrderByDescending(f => f.FAIR_END_DATE)
                     .Select(f => new SelectListItem
                     {
@@ -760,7 +761,7 @@ namespace FairControlManagement.Controllers
                     string errorMesg = ex.Message;
                     transaction.Rollback();
                     _logger.LogError(ex, "Error while uploading file.");
-                    return Json(new { success = false, message = "❌ เกิดข้อผิดพลาดในการอัปโหลดไฟล์! กรุณาลองใหม่" });
+                    return BadRequest("❌ เกิดข้อผิดพลาดในการอัปโหลดไฟล์!");
                 }
                 
             }
@@ -1499,11 +1500,10 @@ namespace FairControlManagement.Controllers
 
                     var orderItems = allTempItems;
                     var groupedItems = orderItems
-                        .GroupBy(o => new { o.BOOK_NO, o.BILL_NO })
-                        .ToList();
+    .GroupBy(o => new { o.BOOK_NO, o.BILL_NO })
+    .ToList();
 
                     List<string> errorMessages = new List<string>();
-                    
                     List<ImportTempOrderItem> validTempItems = new List<ImportTempOrderItem>();
 
                     foreach (var group in groupedItems)
@@ -1519,21 +1519,13 @@ namespace FairControlManagement.Controllers
                         if (firstNonFreeItem != null)
                         {
                             if (diff != 0)
-
                             {
                                 if (diff > 0.1m)
                                 {
                                     errorMessages.Add(
                                         $"BOOK_NO: {firstNonFreeItem.BOOK_NO}, BILL_NO: {firstNonFreeItem.BILL_NO}<br>" +
-                                         $"<span style='color: orange;'>มีค่า ADJUST_VAT = {diff:F2}</span><br>" +
-                                            $"<span style='color: orange;'>ค่า ADJUST_VAT ไม่ควรมากกว่า  0.10 กรุณาตรวจสอบใหม่</span>");
-
-
-                                    firstNonFreeItem.ADJUST_VAT = diff;
-                                    firstNonFreeItem.NEW_ADJUST_VAT = -diff;
-                                    firstNonFreeItem.NEW_VAT_AMT = firstNonFreeItem.VAT_AMT + diff;
-                                    firstNonFreeItem.NEW_NET_PRICE_EXCVAT = firstNonFreeItem.NET_PRICE_EXCVAT - diff;
-                                    
+                                        $"<span style='color: orange;'>มีค่า ADJUST_VAT = {diff:F2}</span><br>" +
+                                        $"<span style='color: orange;'>ค่า ADJUST_VAT ไม่ควรมากกว่า 0.10 กรุณาตรวจสอบใหม่</span>");
                                 }
 
                                 firstNonFreeItem.ADJUST_VAT = diff;
@@ -1546,10 +1538,20 @@ namespace FairControlManagement.Controllers
                                 firstNonFreeItem.NEW_VAT_AMT = firstNonFreeItem.VAT_AMT;
                                 firstNonFreeItem.NEW_NET_PRICE_EXCVAT = firstNonFreeItem.NET_PRICE_EXCVAT;
                             }
+
+                           
+                            foreach (var item in group)
+                            {
+                                if (item != firstNonFreeItem)
+                                {
+                                    item.NEW_NET_PRICE_EXCVAT = item.NET_PRICE_EXCVAT; 
+                                }
+                            }
                         }
 
                         validTempItems.AddRange(group);
                     }
+
 
                     _context.SaveChanges();
 

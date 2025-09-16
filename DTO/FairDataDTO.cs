@@ -65,6 +65,9 @@ namespace FairControlManagement.DTO
        
         public string? BILL_TAX_ID { get; set; }
         public decimal? TOTAL_NETAMT_INCVAT { get; set; }
+        public string BOOK_NO_STEP10 { get; set; }  
+        public string BOOK_NO_STEP20 { get; set; }
+        public int DOWNLOADCOUNT { get; set; }
         public string VALIDATION_MESSAGE { get; set; }
         public List<ImportTempTotalFile> ImportTempTotalFile { get; set; }
         public List<ImportTempOrderFile> ImportTempOrderFile { get; set; }

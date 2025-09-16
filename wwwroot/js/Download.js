@@ -5,12 +5,24 @@
     let previousEndDate = endDate ? endDate.value : "";
     var saveModalEl = document.getElementById("saveModal");
     var saveModal = new bootstrap.Modal(saveModalEl);
+    let modalData = document.getElementById("modalData");
+    let warningMessage = modalData ? modalData.getAttribute("data-warning-message") || "" : "";
+    let showUploadButton = modalData ? modalData.getAttribute("data-show-upload-button") === "true" : false;
     let modalLoading = new bootstrap.Modal(document.getElementById("modal-loading"));
     var modalMessage = document.getElementById("modalMessage");
     var warningModalEl = document.getElementById("warningModal");
     var warningModal = new bootstrap.Modal(warningModalEl);
     let searchButton = document.getElementById("searchButton");
+    const checkboxes = document.querySelectorAll(".row-checkbox");
 
+    if (warningMessage.trim() !== "") {
+        document.getElementById("modalMessage").innerText = warningMessage;
+        if (showUploadButton && openUploadModalButton) {
+            openUploadModalButton.style.display = "block";
+        }
+        let warningModal = new bootstrap.Modal(document.getElementById("warningModal"));
+        warningModal.show();
+    }
     function checkEndDate() {
         if (startDate.value && endDate.value) {
             if (new Date(endDate.value) < new Date(startDate.value)) {
@@ -58,14 +70,31 @@
             showModalLoading("Searching...");
         });
     }
+
+    const grouped = {};
+    checkboxes.forEach(cb => {
+        const statement = cb.getAttribute("data-statement");
+        if (!grouped[statement]) {
+            grouped[statement] = [];
+        }
+        grouped[statement].push(cb);
+    });
+
+ 
+    Object.values(grouped).forEach(group => {
+        if (group.some(cb => cb.disabled)) {
+            group.forEach(cb => cb.disabled = true);
+        }
+    });
     document.querySelector('#selectAllCheckbox').addEventListener("change", function () {
         const checked = this.checked;
-        var rowCheckboxes = document.querySelectorAll('.row-checkbox');
+        var rowCheckboxes = document.querySelectorAll('.row-checkbox:not([disabled])'); 
         rowCheckboxes.forEach(function (checkbox) {
             checkbox.checked = checked;
         });
         setTimeout(() => modalLoading.hide(), 500);
     });
+
 
     document.querySelector('#ConfirmSave').addEventListener('click', function (e) {
         e.preventDefault();
@@ -103,7 +132,7 @@
             saveModal.hide();
             showWarningModal('Please select files to Download');
         } else {
-            hideModalAndShowLoading(e, "Saving...");
+            hideModalAndShowLoading(e, "Downloading...");
         }
     });
 

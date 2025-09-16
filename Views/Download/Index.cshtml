@@ -66,13 +66,19 @@
                     <thead class="text-end">
                         <tr>
                             <th class="text-center" rowspan="3">
-                                <input type="checkbox" id="selectAllCheckbox" name="selectedAllBookId">
+                                <input type="checkbox" id="selectAllCheckbox" name="selectedAllFaircode">
                             </th>
-                            <th>#</th>
-                            <th>Statement Code</th>
-                            <th>Cust No</th>
-                            <th>FairID</th>
-                           
+                            <th class="text-center">#</th>
+                            <th class="text-center">Statement Code</th>
+                            <th class="text-center">Cust No</th>
+                            <th class="text-center">Fair Name</th>
+                            <th class="text-center">Book ที่อนุมัติแล้ว</th>
+                            <th class="text-center" style="background-color: #ffb3b3; color: black;">
+                                Book ที่ยังไม่อนุมัติ
+                            </th>
+                            <th class="text-center">Download Count</th>
+
+                   
                         </tr>
                     </thead>
                     <tbody>
@@ -85,31 +91,60 @@
                             int rowIndex = 1;
                             foreach (var group in groupedData)
                             {
-                       
                                 var fairList = group
-                                .Select(f => new { f.FAIR_ID, f.FAIR_DESC })
+                                .Select(f => new FairDataDTO
+                    {
+                        FAIR_ID = f.FAIR_ID,
+                        FAIR_DESC = f.FAIR_DESC,
+                        BOOK_NO_STEP10 = f.BOOK_NO_STEP10,
+                        BOOK_NO_STEP20 = f.BOOK_NO_STEP20,
+                        DOWNLOADCOUNT = f.DOWNLOADCOUNT
+                        })
                                 .Distinct()
                                 .ToList();
 
-                               
                                 var fairIdsValue = string.Join(",", fairList.Select(f => f.FAIR_ID));
-
                                 int fairCount = fairList.Count;
                                 bool firstRow = true;
 
+                                bool hasUnapproved = group.Any(f => 
+                                   
+                                    f.BOOK_NO_STEP20 == "-" 
+                                   
+                                    || (!string.IsNullOrEmpty(f.BOOK_NO_STEP10) && f.BOOK_NO_STEP10 != "-"
+                                        && !string.IsNullOrEmpty(f.BOOK_NO_STEP20) && f.BOOK_NO_STEP20 != "-")
+                                );
+                               
                                 foreach (var fair in fairList)
                                 {
                                     <tr>
                                         @if (firstRow)
                                         {
                                             <td class="text-center" rowspan="@fairCount">
-                                                <input type="checkbox" class="row-checkbox" name="selectedFairId" value="@fairIdsValue" />
+                                                <input type="checkbox"
+                                                       class="row-checkbox"
+                                                       name="selectedFairId"
+                                                       value="@fairIdsValue"
+                                                       data-statement="@group.Key.FAIR_STATEMENT_CODE"
+                                                @(hasUnapproved ? "disabled" : "") />
                                             </td>
-                                            <td class="text-end" rowspan="@fairCount">@rowIndex</td>
-                                            <td class="text-end" rowspan="@fairCount">@group.Key.FAIR_STATEMENT_CODE</td>
-                                            <td class="text-end" rowspan="@fairCount">@group.Key.CUSTID</td>
+
+                                            <td class="text-center" rowspan="@fairCount">@rowIndex</td>
+                                            <td class="text-center" rowspan="@fairCount">@group.Key.FAIR_STATEMENT_CODE</td>
+                                            <td class="text-center" rowspan="@fairCount">@group.Key.CUSTID</td>
+
                                         }
-                                        <td class="text-end">@($"{fair.FAIR_DESC}")</td>
+                                        <td class="text-center">@fair.FAIR_DESC</td>
+                                        <td class="text-center">@fair.BOOK_NO_STEP20</td>
+                                        <td class="text-center" style="background-color: #ffe6e6; color: black;">@fair.BOOK_NO_STEP10</td>
+                                        <td class="text-center">
+                                            @if (firstRow)
+                                            {
+                                                @fair.DOWNLOADCOUNT
+                                            }
+                                        </td>
+
+
                                     </tr>
 
                                     firstRow = false;
@@ -126,17 +161,39 @@
                         }
                     </tbody>
 
+
                 </table>
             </div>
 
-            @if (Model.FairData != null && Model.FairData.Any() && !Model.FairData.Any(f => f.FILE_STATUS == "E"))
+            @{
+                bool hasSelectable = false;
+
+                if (Model.FairData != null && Model.FairData.Any())
+                {
+                    var groupedData = Model.FairData
+                    .GroupBy(f => new { f.FAIR_STATEMENT_CODE });
+
+                  
+                    hasSelectable = groupedData.Any(group =>
+                    group.All(f => f.BOOK_NO_STEP20 != "-" &&
+                    !(!string.IsNullOrEmpty(f.BOOK_NO_STEP10) && f.BOOK_NO_STEP10 != "-"
+                    && !string.IsNullOrEmpty(f.BOOK_NO_STEP20) && f.BOOK_NO_STEP20 != "-")
+                    )
+                    );
+                }
+            }
+            @if (hasSelectable)
             {
                 <div class="d-flex justify-content-end w-100 mt-3">
-                    <button type="button" class="btn fw-bold text-white px-4" data-bs-toggle="modal" data-bs-target="#saveModal" style="background-color: #2dce89;">
+                    <button type="button" class="btn fw-bold text-white px-4"
+                            data-bs-toggle="modal" data-bs-target="#saveModal"
+                            style="background-color: #2dce89;">
                         Download
                     </button>
                 </div>
+
             }
+
 
         </div>
 </div>
@@ -181,6 +238,25 @@
     </div>
 </div>
 
+    <div class="modal fade" id="errorModal" tabindex="-1" aria-labelledby="errorModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header bg-danger text-white">
+                    <h5 class="modal-title" id="errorModalLabel">เกิดข้อผิดพลาด</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="ปิด"></button>
+                </div>
+               <div class="modal-body">
+                    <pre>@Html.Raw(TempData["ErrorMessage"])</pre>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">ปิด</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
 <div class="modal fade" id="saveModal" tabindex="-1" aria-labelledby="saveModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content">
@@ -189,7 +265,7 @@
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body">
-                <form id="saveForm" asp-action="Save" asp-controller="Download" method="post">
+                <form id="saveForm" asp-action="DownloadFiles" asp-controller="Download" method="post">
                     <input type="hidden" name="SaveForm" value="Save" />
                         <input type="hidden" name="selectedFairId" id="selectedFairId" />
                     <p>คุณต้องการจะดาวน์โหลดไฟล์ใช่ไหม?</p>
@@ -224,6 +300,17 @@
     </div>
 </div>
 </div>
+   <div id="modalData"
+         data-warning-message="@ViewBag.WarningMessage"
+         data-show-upload-button="@((ViewBag.ShowUploadButton != null && (bool)ViewBag.ShowUploadButton) ? " true" : "false")">
+    </div>
+    <div id="modalData"
+         data-warning-message="@Html.Raw(TempData["warningMessage"])"
+         data-show-upload-button="@TempData["ShowUploadButton"]">
+    </div>
+
+
+
 
 <script src="~/js/Download.js"></script>
 @if (TempData["SaveSuccess"] != null)
@@ -236,4 +323,14 @@
         });
     </script>
 }
-
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            var errorMessage = @Html.Raw(Json.Serialize(TempData["ErrorMessage"]));
+            if (errorMessage && errorMessage.trim() !== "") {
+                var modal = new bootstrap.Modal(document.getElementById('errorModal'));
+                modal.show();
+            }
+        });
+    </script>
+}

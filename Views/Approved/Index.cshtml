@@ -465,3 +465,14 @@
         });
     </script>
 }
+@if (TempData["ErrorMessage"] != null)
+{
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            var modal = new bootstrap.Modal(document.getElementById("warningModal"));
+            modal.show();
+            document.getElementById("warningModal").textContent = '@TempData["ErrorMessage"]';
+        });
+    </script>
+}
+

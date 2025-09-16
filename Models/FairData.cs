@@ -23,6 +23,8 @@ public class FairData
     public string? CUSTID { get; set; }
     public string? FAIR_HEAD_TYPE { get; set; }
 
+    public string? FAIR_STATUS { get; set; }
+
     [ForeignKey("FAIR_HEAD_TYPE")]
     public Company company { get; set; }
 
@@ -359,6 +361,7 @@ public class Logs
     [Key]
     public int LOG_ID { get; set; }
     public string? LOG_ACTION { get; set; }
+    public string? LOG_DETAIL { get; set; }
     public DateTime? CREATE_ON { get; set; }
     public string? CREATED_BY { get; set; }
 
@@ -412,4 +415,107 @@ public class ImportOrderItem
     public ImportOrderFile ImportOrderFile { get; set; }
 }
 
+[Table("FCM_SALES_CONSIGN_PRINT_HEADER")]
+public class SalesConsignPrintHeader
+{
+    [Key]
+    public string SALES_NO { get; set; }
+
+    public string DELIVERY_NO { get; set; }
+    public string SALES_ORG { get; set; }
+    public string DISTR_CHAN { get; set; }
+    public string DIVISION { get; set; }
+    public string SOLD_TO { get; set; }
+    public string PO_NUMBER { get; set; }
+    public DateTime? DOC_DATE { get; set; }
+
+    public float TOT_REQ_QTY { get; set; }
+    public float TOT_DELIVERY_QTY { get; set; }
+    public float TOT_NET_VALUE { get; set; }
+    public float TOT_VAT_VALUE { get; set; }
+
+    public string MMTYPE { get; set; }
+    public float MOV_PR { get; set; }
+    public DateTime? CREATE_ON { get; set; }
+    public string CREATE_BY { get; set; }
+    public string FAIR_STM_CODE { get; set; }
+    public int FAIR_ID { get; set; }
+
+    public float TOT_DLV_QTY { get; set; }
+    public string RESP_GRP { get; set; }
+    public string FAIR_NAME { get; set; }
+    public float TOT_ISSUE_QTY { get; set; }
+    public float TOT_BAL_QTY { get; set; }
+
+    public float TOT_PICKUP_QTY { get; set; }
+}
+
+[Table("FCM_SALES_CONSIGN_PRINT_ITEM")]
+public class SalesConsignPrintItems
+{
+    [Key]
+    public string SALES_NO { get; set; }
+    
+    [Key]
+    public int SALES_ITEM { get; set; }
+
+    public string DELIVERY_NO { get; set; }
+    public string MATERIAL { get; set; }
+    public float? REQ_QTY { get; set; }
+    public float? NET_PRICE { get; set; }
+    public float? NET_VALUE { get; set; }
+    public float? VAT_VALUE { get; set; }
+    public string MMTYPE { get; set; }
+    public float? MOV_PR { get; set; }
+    public string PLANT { get; set; }
+    public string SHIP_POINT { get; set; }
+    public string VAL_TYPE { get; set; }
+    public string STGE_LOC { get; set; }
+    public float? DLV_QTY { get; set; }
+    public string SALES_UNIT { get; set; }
+    public string BASE_UOM { get; set; }
+    public string PROFIT_CTR { get; set; }
+    public string ACCT_ASSGT { get; set; }
+    public DateTime? CREATE_DATE { get; set; }
+    public TimeSpan? REC_TIME { get; set; }
+    public string CREATED_BY { get; set; }
+    public string STGE_PICK { get; set; }
+    public string BUILDING { get; set; }
+    public string FLOOR { get; set; }
+    public float? RETAIL_PRICE { get; set; }
+    public float? RETAIL_PRICE_INCVAT { get; set; }
+    public float? NETPRICE_INCVAT { get; set; }
+    public float? STANDARD_PRICE { get; set; }
+    public string MATERIAL_GROUP { get; set; }
+    public float? STPRS { get; set; }
+    public string PICK_LOC { get; set; }
+    public float? ISSUE_QTY { get; set; }
+    public float? PICKUP_QTY { get; set; }
+    public float? BAL_QTY { get; set; }
+
+    public string? PRD_BUS { get; set; }
+    public string? PRD_BUS_DESC { get; set; }
+         
+
+}
+
+[Table("SHEET_SALES_HEADER")]
+public class Sheetsalesheader
+{
+    [Key]
+    public string HEAD_ID { get; set; }
+    public int FAIR_ID { get; set; }
+ 
+   
+
+}
+
+[Table("SALES_CONSIGN_HEADER")]
+public class SalesConsignHeader
+{
+    [Key]
+    public string SALES_CONSIGN_NO { get; set; }
+
+
+}
 
