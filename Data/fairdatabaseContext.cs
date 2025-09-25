@@ -41,8 +41,9 @@ public partial class fairdatabaseContext : DbContext
     public DbSet<Sheetsalesheader> Sheetsalesheader { get; set; }
     public DbSet<SalesConsignHeader> SalesConsignHeader { get; set; }
 
+    public DbSet<DownloadSalesHeader> DownloadSalesHeader { get; set; }
 
-
+    public DbSet<DownloadSalesItem> DownloadSalesItem { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -559,7 +560,6 @@ public partial class fairdatabaseContext : DbContext
             entity.Property(e => e.MMTYPE).HasMaxLength(50);
             entity.Property(e => e.MOV_PR).HasColumnType("float");
             entity.Property(e => e.TOT_DLV_QTY).HasColumnType("float");
-            entity.Property(e => e.RESP_GRP).HasMaxLength(50);
             entity.Property(e => e.FAIR_NAME).HasMaxLength(50);
             entity.Property(e => e.TOT_ISSUE_QTY).HasColumnType("float");
             entity.Property(e => e.TOT_BAL_QTY).HasColumnType("float");
@@ -578,10 +578,8 @@ public partial class fairdatabaseContext : DbContext
         {
             entity.ToTable("FCM_SALES_CONSIGN_PRINT_ITEM");
 
-            entity.HasKey(e => new { e.SALES_NO, e.SALES_ITEM }).HasName("PK_SALES_CONSIGN_PRINT_ITEM");
+            entity.HasKey(e => new { e.SALES_NO, e.SALES_ITEM,e.DELIVERY_NO }).HasName("PK_SALES_CONSIGN_PRINT_ITEM");
             entity.Property(e => e.SALES_NO)
-                  .HasMaxLength(50);
-            entity.Property(e => e.DELIVERY_NO)
                   .HasMaxLength(50);
             entity.Property(e => e.MATERIAL)
                   .HasMaxLength(250);
@@ -601,8 +599,6 @@ public partial class fairdatabaseContext : DbContext
                   .HasMaxLength(50);
             entity.Property(e => e.SHIP_POINT)
                   .HasMaxLength(50);
-            entity.Property(e => e.VAL_TYPE)
-                  .HasMaxLength(50);
             entity.Property(e => e.STGE_LOC)
                   .HasMaxLength(50);
             entity.Property(e => e.DLV_QTY)
@@ -615,13 +611,7 @@ public partial class fairdatabaseContext : DbContext
                   .HasMaxLength(50);
             entity.Property(e => e.ACCT_ASSGT)
                   .HasMaxLength(50);
-            entity.Property(e => e.CREATE_DATE)
-                  .HasColumnType("datetime");
-            entity.Property(e => e.REC_TIME)
-                  .HasColumnType("time(7)");
             entity.Property(e => e.CREATED_BY)
-                  .HasMaxLength(50);
-            entity.Property(e => e.STGE_PICK)
                   .HasMaxLength(50);
             entity.Property(e => e.BUILDING)
                   .HasMaxLength(50);
@@ -632,8 +622,6 @@ public partial class fairdatabaseContext : DbContext
             entity.Property(e => e.RETAIL_PRICE_INCVAT)
                   .HasColumnType("float");
             entity.Property(e => e.NETPRICE_INCVAT)
-                  .HasColumnType("float");
-            entity.Property(e => e.STANDARD_PRICE)
                   .HasColumnType("float");
             entity.Property(e => e.MATERIAL_GROUP)
                   .HasMaxLength(50);
@@ -669,6 +657,85 @@ public partial class fairdatabaseContext : DbContext
             entity.ToTable("SALES_CONSIGN_HEADER");
 
             entity.HasKey(e => e.SALES_CONSIGN_NO).HasName("PK_SALES_CONSIGN_NO");
+
+        });
+        modelBuilder.Entity<DownloadSalesHeader>(entity =>
+        {
+            entity.ToTable("FCM_DOWNLOADTEXT_HEADER");
+
+            entity.HasKey(e => e.HEAD_ID).HasName("PK_DOWNLOADTEXT_HEADER");
+
+            entity.Property(e => e.FAIR_ID)
+            .HasColumnType("nvarchar(MAX)");
+
+            entity.Property(e => e.SALES_NO)
+           .HasColumnType("nvarchar(MAX)");
+
+            entity.Property(e => e.TOT_QTY).HasColumnType("int");
+
+            entity.Property(e => e.TOT_NET_PRICE_EXCVAT)
+                  .HasColumnType("decimal(18,2)");
+
+            entity.Property(e => e.CREATED_BY)
+                  .HasMaxLength(50);
+
+            entity.Property(e => e.CREATE_ON).HasColumnType("datetime");
+
+            entity.Property(e => e.FAIR_STATEMENT_CODE)
+                 .HasMaxLength(20);
+
+            entity.Property(e => e.CUST_ID)
+                 .HasMaxLength(10);
+
+            entity.Property(e => e.TOT_NET_PRICE_INCVAT)
+                 .HasColumnType("decimal(18,2)");
+
+            entity.Property(e => e.TOT_VAT)
+                 .HasColumnType("decimal(18,2)");
+
+        });
+
+        modelBuilder.Entity<DownloadSalesItem>(entity =>
+        {
+            entity.ToTable("FCM_DOWNLOADTEXT_ITEM");
+
+            entity.HasKey(e => e.ITEM_ID).HasName("PK_DOWNLOADTEXT_ITEM");
+
+            entity.Property(e => e.BOOK_NO)
+                 .HasMaxLength(50);
+
+            entity.Property(e => e.BILL_NO)
+                 .HasMaxLength(50);
+
+            entity.Property(e => e.LINE_ITEM).HasColumnType("int");
+
+            entity.Property(e => e.BILL_DATE)
+            .HasColumnType("date");
+
+            entity.Property(e => e.PLANT)
+                 .HasMaxLength(50);
+
+            entity.Property(e => e.STGE_LOC)
+          .HasMaxLength(50);
+
+            entity.Property(e => e.ITEM_SKU)
+        .HasMaxLength(50);
+
+            entity.Property(e => e.QTY)
+                  .HasColumnType("float");
+
+            entity.Property(e => e.NET_PRICE_EXCVAT)
+                  .HasColumnType("float");
+
+            entity.Property(e => e.SALES_NO)
+                .HasMaxLength(50);
+
+            entity.Property(e => e.HEAD_ID).HasColumnType("int");
+
+            entity.HasOne(e => e.DownloadSalesHeader)
+        .WithMany()
+        .HasForeignKey(e => e.HEAD_ID)
+        .HasConstraintName("FK_FCM_DOWNLOADTEXT_HEADER_ID");
 
         });
 

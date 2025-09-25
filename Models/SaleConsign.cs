@@ -8,5 +8,11 @@ namespace FairControlManagement.Models
 
         public string SALES_DATE { get; set; }
         public string SOLD_TO { get; set; }
+
+        public string SALES_ORG { get; set; }
+
+        public string DISTR_CHAN { get; set; }
+
+        public string DIVISION { get; set; }
     }
 }

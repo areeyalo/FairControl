@@ -239,14 +239,25 @@
 </div>
 
     <div class="modal fade" id="errorModal" tabindex="-1" aria-labelledby="errorModalLabel" aria-hidden="true">
-        <div class="modal-dialog">
+        <div class="modal-dialog @(TempData["ErrorTable"] != null ? "modal-l" : "")">
+           
             <div class="modal-content">
                 <div class="modal-header bg-danger text-white">
                     <h5 class="modal-title" id="errorModalLabel">เกิดข้อผิดพลาด</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="ปิด"></button>
                 </div>
-               <div class="modal-body">
-                    <pre>@Html.Raw(TempData["ErrorMessage"])</pre>
+
+                <div class="modal-body">
+                    @if (TempData["ErrorTable"] != null)
+                    {
+                        <div class="table-responsive" style="max-height:600px; overflow:auto;">
+                            @Html.Raw(TempData["ErrorTable"])
+                        </div>
+                    }
+                    else if (TempData["ErrorMessage"] != null)
+                    {
+                        <pre>@Html.Raw(TempData["ErrorMessage"])</pre>
+                    }
                 </div>
 
                 <div class="modal-footer">
@@ -257,11 +268,12 @@
     </div>
 
 
+
 <div class="modal fade" id="saveModal" tabindex="-1" aria-labelledby="saveModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title" id="saveModalLabel">ยืนยันการอนุมัติ</h5>
+                <h5 class="modal-title" id="saveModalLabel">ยืนยันการดาวน์โหลด</h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body">
@@ -326,11 +338,14 @@
 @section Scripts {
     <script>
         $(document).ready(function () {
-            var errorMessage = @Html.Raw(Json.Serialize(TempData["ErrorMessage"]));
-            if (errorMessage && errorMessage.trim() !== "") {
+            var hasErrorTable = @Html.Raw(TempData["ErrorTable"] != null ? "true" : "false");
+            var hasErrorMessage = @Html.Raw(TempData["ErrorMessage"] != null ? "true" : "false");
+
+            if (hasErrorTable || hasErrorMessage) {
                 var modal = new bootstrap.Modal(document.getElementById('errorModal'));
                 modal.show();
             }
         });
     </script>
 }
+

@@ -442,7 +442,7 @@ public class SalesConsignPrintHeader
     public int FAIR_ID { get; set; }
 
     public float TOT_DLV_QTY { get; set; }
-    public string RESP_GRP { get; set; }
+ 
     public string FAIR_NAME { get; set; }
     public float TOT_ISSUE_QTY { get; set; }
     public float TOT_BAL_QTY { get; set; }
@@ -459,6 +459,7 @@ public class SalesConsignPrintItems
     [Key]
     public int SALES_ITEM { get; set; }
 
+    [Key]
     public string DELIVERY_NO { get; set; }
     public string MATERIAL { get; set; }
     public float? REQ_QTY { get; set; }
@@ -469,23 +470,18 @@ public class SalesConsignPrintItems
     public float? MOV_PR { get; set; }
     public string PLANT { get; set; }
     public string SHIP_POINT { get; set; }
-    public string VAL_TYPE { get; set; }
     public string STGE_LOC { get; set; }
     public float? DLV_QTY { get; set; }
     public string SALES_UNIT { get; set; }
     public string BASE_UOM { get; set; }
     public string PROFIT_CTR { get; set; }
     public string ACCT_ASSGT { get; set; }
-    public DateTime? CREATE_DATE { get; set; }
-    public TimeSpan? REC_TIME { get; set; }
     public string CREATED_BY { get; set; }
-    public string STGE_PICK { get; set; }
     public string BUILDING { get; set; }
     public string FLOOR { get; set; }
     public float? RETAIL_PRICE { get; set; }
     public float? RETAIL_PRICE_INCVAT { get; set; }
     public float? NETPRICE_INCVAT { get; set; }
-    public float? STANDARD_PRICE { get; set; }
     public string MATERIAL_GROUP { get; set; }
     public float? STPRS { get; set; }
     public string PICK_LOC { get; set; }
@@ -519,3 +515,50 @@ public class SalesConsignHeader
 
 }
 
+[Table("FCM_DOWNLOADTEXT_HEADER")]
+public class DownloadSalesHeader
+{
+    [Key]
+    public int HEAD_ID { get; set; }
+
+    public string FAIR_ID { get; set; }
+    public string SALES_NO { get; set; }
+    public int TOT_QTY { get; set; }
+    public decimal TOT_NET_PRICE_EXCVAT { get; set; }
+    public string CREATED_BY { get; set; }
+    public string FAIR_STATEMENT_CODE { get; set; }
+    public string CUST_ID { get; set; }
+
+    public DateTime CREATE_ON { get; set; }
+    public decimal TOT_NET_PRICE_INCVAT { get; set; }
+    public decimal TOT_VAT { get; set; }
+
+
+}
+
+[Table("FCM_DOWNLOADTEXT_ITEM")]
+public class DownloadSalesItem
+{
+    [Key]
+    public int ITEM_ID { get; set; }
+
+    public string BOOK_NO { get; set; }
+    public string BILL_NO { get; set; }
+    public int LINE_ITEM { get; set; }
+    public  DateTime BILL_DATE { get; set; }
+    public string PLANT { get; set; }
+
+    public string STGE_LOC { get; set; }
+
+    public string ITEM_SKU { get; set; }
+    public float QTY { get; set; }
+    public float NET_PRICE_EXCVAT { get; set; }
+
+    public string SALES_NO { get; set; }
+
+    public int HEAD_ID { get; set; }
+
+    [ForeignKey("HAED_ID")]
+    public DownloadSalesHeader DownloadSalesHeader { get; set; }
+
+}

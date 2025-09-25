@@ -119,8 +119,8 @@ namespace FairControlManagement.Services
             {
                 var binding = new BasicHttpBinding
                 {
-                    MaxBufferSize = 104857600,             
-                    MaxReceivedMessageSize = 104857600,    //  100 MB
+                    MaxBufferSize = 104857600,
+                    MaxReceivedMessageSize = 104857600,
                     ReaderQuotas = new System.Xml.XmlDictionaryReaderQuotas
                     {
                         MaxDepth = 64,
@@ -129,12 +129,19 @@ namespace FairControlManagement.Services
                         MaxBytesPerRead = 4096,
                         MaxNameTableCharCount = 16384
                     },
-                    Security =
-    {
-        Mode = BasicHttpSecurityMode.TransportCredentialOnly,
-        Transport = { ClientCredentialType = HttpClientCredentialType.Basic }
-    }
+                    Security = new BasicHttpSecurity
+                    {
+                        Mode = BasicHttpSecurityMode.TransportCredentialOnly,
+                        Transport = { ClientCredentialType = HttpClientCredentialType.Basic }
+                    },
+
+                  
+                    OpenTimeout = TimeSpan.FromMinutes(5),
+                    CloseTimeout = TimeSpan.FromMinutes(5),
+                    SendTimeout = TimeSpan.FromMinutes(5),
+                    ReceiveTimeout = TimeSpan.FromMinutes(5)
                 };
+
 
                 var endpoint = new EndpointAddress(sap_url);
                 var client = new Z_WS_TWC_SD_FAIR_PRINTClient(binding, endpoint);
@@ -151,9 +158,11 @@ namespace FairControlManagement.Services
                     SALES_ORG = "1000",
                     DISTR_CHAN = "20",
                     DIVISION = "00"
-                };
 
+
+                };
                 
+
                 var SC_DOC_SELECTION = new ZBAPI_SALESNO[salesConsignNos.Count];
                 for (int i = 0; i < salesConsignNos.Count; i++)
                 {
@@ -173,6 +182,7 @@ namespace FairControlManagement.Services
                 request.SOLD_TO = Array.Empty<ZBAPI_CUSTOMER>();
                 request.RETURN = Array.Empty<BAPIRET2>();
                 request.PICK_DATE = new ZBAPI_SALESDATE();
+                
 
                 #region SOLD_TO
                 ZBAPI_CUSTOMER[] ZBAPI_CUSTOMER = new ZBAPI_CUSTOMER[listSaleConsign.Count];

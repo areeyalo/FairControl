@@ -1436,11 +1436,14 @@ namespace FairControlManagement.Controllers
                         TempData["warningModal"] = true; 
                         return RedirectToAction("Index");
                     }
-                 
+
 
                     var bookBillKeys = tempOrderFiles
-                        .Select(t => $"{t.BOOK_NO}::{t.BILL_NO}")
-                        .ToHashSet();
+                          .Select(t => $"{t.BOOK_NO}::{t.BILL_NO}")
+                          .OrderBy(x => x.Split("::")[0]) 
+                          .ThenBy(x => x.Split("::")[1])  
+                          .ToList();
+
 
                     var orderDetails = _context.ImportOrderFile
                         .Where(o => o.FLAG_DEL != "1" && o.BILL_STATUS != "cancelled")
