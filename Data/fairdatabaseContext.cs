@@ -693,6 +693,9 @@ public partial class fairdatabaseContext : DbContext
             entity.Property(e => e.TOT_VAT)
                  .HasColumnType("decimal(18,2)");
 
+            entity.Property(e => e.BOOK_NO)
+           .HasColumnType("nvarchar(MAX)");
+
         });
 
         modelBuilder.Entity<DownloadSalesItem>(entity =>

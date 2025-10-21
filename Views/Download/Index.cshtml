@@ -13,20 +13,19 @@
 
         <h6 class="text-uppercase text-muted ls-1 mb-1">Download Files</h6>
         <h2 class="fw-bold pt-2" style="font-size: 24px;">ดาวน์โหลดไฟล์ </h2>
-        <br />
+     
 
-        
         <form asp-action="Search" method="get"> 
             <div class="row mt-4">
                 <div class="col-md-5">
-                    <label for="FAIR_START_DATE">Fair Start Date</label>
+                    <label for="FAIR_START_DATE">Bill Start Date</label>
                     <input id="FAIR_START_DATE" name="startDate" type="date" class="form-control"
                            value="@(ViewBag.StartDate != null ? DateTime.ParseExact(ViewBag.StartDate, "dd/MM/yyyy", null).ToString("yyyy-MM-dd") : DateTime.Now.AddMonths(-1).ToString("yyyy-MM-dd"))" />
                 </div>
 
 
                 <div class="col-md-5">
-                    <label for="FAIR_END_DATE">Fair End Date</label>
+                    <label for="FAIR_END_DATE">Bill End Date</label>
                     <input id="FAIR_END_DATE" name="endDate" type="date" class="form-control"
                            value="@(ViewBag.EndDate != null ? DateTime.ParseExact(ViewBag.EndDate, "dd/MM/yyyy", null).ToString("yyyy-MM-dd") : DateTime.Now.ToString("yyyy-MM-dd"))" />
                 </div>
@@ -57,7 +56,6 @@
         </form>  
 
         </<div>
-
             <h4 class="fw-bold mt-4">ข้อมูลการขายทั้งหมด</h4>
             <br />
 
@@ -69,16 +67,15 @@
                                 <input type="checkbox" id="selectAllCheckbox" name="selectedAllFaircode">
                             </th>
                             <th class="text-center">#</th>
+                            <th class="text-center">Bill Date</th>
                             <th class="text-center">Statement Code</th>
                             <th class="text-center">Cust No</th>
                             <th class="text-center">Fair Name</th>
-                            <th class="text-center">Book ที่อนุมัติแล้ว</th>
+                            <th class="text-center" style="background-color: #DDF2D1; color: black;">Book ที่อนุมัติแล้ว</th>
                             <th class="text-center" style="background-color: #ffb3b3; color: black;">
                                 Book ที่ยังไม่อนุมัติ
                             </th>
                             <th class="text-center">Download Count</th>
-
-                   
                         </tr>
                     </thead>
                     <tbody>
@@ -86,7 +83,7 @@
                         {
                             var groupedData = Model.FairData
                             .OrderBy(f => f.CUSTID)
-                            .GroupBy(f => new { f.FAIR_STATEMENT_CODE, f.CUSTID });
+                            .GroupBy(f => new { f.FAIR_STATEMENT_CODE, f.CUSTID,f.BILL_DATE });
 
                             int rowIndex = 1;
                             foreach (var group in groupedData)
@@ -98,7 +95,8 @@
                         FAIR_DESC = f.FAIR_DESC,
                         BOOK_NO_STEP10 = f.BOOK_NO_STEP10,
                         BOOK_NO_STEP20 = f.BOOK_NO_STEP20,
-                        DOWNLOADCOUNT = f.DOWNLOADCOUNT
+                        DOWNLOADCOUNT = f.DOWNLOADCOUNT,
+                        BILL_DATE = f.BILL_DATE
                         })
                                 .Distinct()
                                 .ToList();
@@ -107,44 +105,45 @@
                                 int fairCount = fairList.Count;
                                 bool firstRow = true;
 
-                                bool hasUnapproved = group.Any(f => 
-                                   
-                                    f.BOOK_NO_STEP20 == "-" 
-                                   
-                                    || (!string.IsNullOrEmpty(f.BOOK_NO_STEP10) && f.BOOK_NO_STEP10 != "-"
-                                        && !string.IsNullOrEmpty(f.BOOK_NO_STEP20) && f.BOOK_NO_STEP20 != "-")
-                                );
-                               
                                 foreach (var fair in fairList)
                                 {
                                     <tr>
                                         @if (firstRow)
                                         {
                                             <td class="text-center" rowspan="@fairCount">
+                                                @{
+                                                    bool hasBook10 = !string.IsNullOrEmpty(fair.BOOK_NO_STEP10) && fair.BOOK_NO_STEP10 != "-";
+                                                    bool hasBook20 = !string.IsNullOrEmpty(fair.BOOK_NO_STEP20) && fair.BOOK_NO_STEP20 != "-";
+
+                                                    bool isUnapproved =
+                                                    string.IsNullOrEmpty(fair.BOOK_NO_STEP20) ||
+                                                    fair.BOOK_NO_STEP20 == "-" ||
+                                                    (hasBook10 && hasBook20);
+                                                }
                                                 <input type="checkbox"
                                                        class="row-checkbox"
                                                        name="selectedFairId"
-                                                       value="@fairIdsValue"
+                                                       value="@($"{fair.FAIR_ID}|{fair.BOOK_NO_STEP20}")"
                                                        data-statement="@group.Key.FAIR_STATEMENT_CODE"
-                                                @(hasUnapproved ? "disabled" : "") />
+                                                       data-billdate="@group.Key.BILL_DATE?.ToString("dd/MM/yyyy")"
+                                                       @(isUnapproved ? "disabled" : "") />
                                             </td>
 
+
                                             <td class="text-center" rowspan="@fairCount">@rowIndex</td>
+                                            <td class="text-center" rowspan="@fairCount">@group.Key.BILL_DATE?.ToString("dd/MM/yyyy")</td>
                                             <td class="text-center" rowspan="@fairCount">@group.Key.FAIR_STATEMENT_CODE</td>
                                             <td class="text-center" rowspan="@fairCount">@group.Key.CUSTID</td>
-
                                         }
                                         <td class="text-center">@fair.FAIR_DESC</td>
-                                        <td class="text-center">@fair.BOOK_NO_STEP20</td>
+                                        <td class="text-center" style="background-color: #DDF2D1; color: black;">@fair.BOOK_NO_STEP20</td>
                                         <td class="text-center" style="background-color: #ffe6e6; color: black;">@fair.BOOK_NO_STEP10</td>
                                         <td class="text-center">
                                             @if (firstRow)
                                             {
-                                                @fair.DOWNLOADCOUNT
+                                                <span style="color: #5E8CC0;">@fair.DOWNLOADCOUNT</span>
                                             }
                                         </td>
-
-
                                     </tr>
 
                                     firstRow = false;
@@ -160,8 +159,6 @@
                             </tr>
                         }
                     </tbody>
-
-
                 </table>
             </div>
 
@@ -171,9 +168,8 @@
                 if (Model.FairData != null && Model.FairData.Any())
                 {
                     var groupedData = Model.FairData
-                    .GroupBy(f => new { f.FAIR_STATEMENT_CODE });
+                    .GroupBy(f => new { f.FAIR_STATEMENT_CODE,f.BILL_DATE });
 
-                  
                     hasSelectable = groupedData.Any(group =>
                     group.All(f => f.BOOK_NO_STEP20 != "-" &&
                     !(!string.IsNullOrEmpty(f.BOOK_NO_STEP10) && f.BOOK_NO_STEP10 != "-"
@@ -191,10 +187,7 @@
                         Download
                     </button>
                 </div>
-
             }
-
-
         </div>
 </div>
 <div class="modal fade" id="fileDetailModal" tabindex="-1" aria-labelledby="fileDetailModalLabel" aria-hidden="true">
@@ -277,7 +270,7 @@
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body">
-                <form id="saveForm" asp-action="DownloadFiles" asp-controller="Download" method="post">
+                    <form id="saveForm" asp-action="DownloadFiles" asp-controller="Download" method="post">
                     <input type="hidden" name="SaveForm" value="Save" />
                         <input type="hidden" name="selectedFairId" id="selectedFairId" />
                     <p>คุณต้องการจะดาวน์โหลดไฟล์ใช่ไหม?</p>
@@ -327,14 +320,31 @@
 <script src="~/js/Download.js"></script>
 @if (TempData["SaveSuccess"] != null)
 {
+    var downloadFiles = TempData["DownloadFiles"]?.ToString()?.Split(',') ?? Array.Empty<string>();
+
     <script>
         document.addEventListener("DOMContentLoaded", function () {
+           
             var modal = new bootstrap.Modal(document.getElementById("saveSuccessModal"));
             modal.show();
             document.getElementById("saveSuccessLabel").textContent = '@TempData["SaveSuccess"]';
+
+            
+            const files = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(downloadFiles));
+            files.forEach((url, index) => {
+                setTimeout(() => {
+                    const link = document.createElement('a');
+                    link.href = url;
+                    link.download = url.split('/').pop();
+                    document.body.appendChild(link);
+                    link.click();
+                    document.body.removeChild(link);
+                }, index * 1000);
+            });
         });
     </script>
 }
+
 @section Scripts {
     <script>
         $(document).ready(function () {

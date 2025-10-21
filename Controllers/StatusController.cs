@@ -49,7 +49,7 @@ namespace FairControlManagement.Controllers
             string rolesJson = HttpContext.Session.GetString("Roles");
             List<int> roleIds = rolesJson != null ? JsonConvert.DeserializeObject<List<int>>(rolesJson) : new List<int>();
 
-            if (roleIds.Contains(1) || roleIds.Contains(2) || roleIds.Contains(4))
+            if (roleIds.Contains(1) || roleIds.Contains(6) || roleIds.Contains(4))
             {
                 var startDate = DateTime.Now.AddMonths(-1);
                 var endDate = DateTime.Now;

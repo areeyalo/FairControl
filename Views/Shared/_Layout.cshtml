@@ -33,7 +33,7 @@
         var user = JsonConvert.DeserializeObject<UserName>(userProfileJson);
         fullName = $"{user.EMP_NAME} {user.EMP_SURNAME}";
     }
-    bool isAllowedRole = roleId == "1" || roleId == "2" || roleId == "4";
+    bool isAllowedRole = roleId == "1" || roleId == "4" || roleId == "6";
 
     bool hideNavbar =
     string.IsNullOrEmpty(userProfileJson) ||
@@ -63,7 +63,7 @@
                         {
                             targetUrl = "/FCM/Approved";
                         }
-                        else if (roleId == "1" || roleId == "2")
+                        else if (roleId == "1" || roleId == "6")
                         {
                             targetUrl = "/FCM/Import";
                         }
@@ -91,7 +91,7 @@
 
     <div class="d-flex">
         <nav id="sidebar" class="sidebar">
-            @if (roleId == "1" || roleId == "2")
+            @if (roleId == "1" || roleId == "6")
             {
                 <a href="/FCM/Import" class="text-decoration-none text-dark">
                     <h5 class="mb-0 ms-4">Fair Control Management</h5>
@@ -132,7 +132,7 @@
                     </li>
                   
                 }
-                else if (roleId == "2")
+                else if (roleId == "6")
                 {
                     <li class="nav-item ms-2 mt-2">
                         <a class="nav-link" href="/FCM/Status">

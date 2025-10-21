@@ -533,6 +533,8 @@ public class DownloadSalesHeader
     public decimal TOT_NET_PRICE_INCVAT { get; set; }
     public decimal TOT_VAT { get; set; }
 
+    public string BOOK_NO { get; set; }
+
 
 }
 

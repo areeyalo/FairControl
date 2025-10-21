@@ -6,6 +6,7 @@
         public string SALES_NO { get; set; }
         public string PLANT { get; set; }
         public string STGE_LOC { get; set; }
+        public int SALES_ITEM { get; set; }
         public float? QTY { get; set; }
     }
 }

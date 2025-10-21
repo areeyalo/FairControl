@@ -11,7 +11,7 @@ namespace DevFairPrint
 {
     
     
-    [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.2.0-preview1.23462.5")]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "8.0.0")]
     [System.ServiceModel.ServiceContractAttribute(Namespace="urn:sap-com:document:sap:rfc:functions", ConfigurationName="DevFairPrint.Z_WS_TWC_SD_FAIR_PRINT")]
     public interface Z_WS_TWC_SD_FAIR_PRINT
     {
@@ -26,7 +26,7 @@ namespace DevFairPrint
     }
     
     /// <remarks/>
-    [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.2.0-preview1.23462.5")]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "8.0.0")]
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.Xml.Serialization.XmlTypeAttribute(Namespace="urn:sap-com:document:sap:rfc:functions")]
     public partial class ZBAPI_SALESDATE : object, System.ComponentModel.INotifyPropertyChanged
@@ -113,7 +113,7 @@ namespace DevFairPrint
     }
     
     /// <remarks/>
-    [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.2.0-preview1.23462.5")]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "8.0.0")]
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.Xml.Serialization.XmlTypeAttribute(Namespace="urn:sap-com:document:sap:rfc:functions")]
     public partial class ZBAPI_CUSTOMER : object, System.ComponentModel.INotifyPropertyChanged
@@ -200,7 +200,7 @@ namespace DevFairPrint
     }
     
     /// <remarks/>
-    [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.2.0-preview1.23462.5")]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "8.0.0")]
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.Xml.Serialization.XmlTypeAttribute(Namespace="urn:sap-com:document:sap:rfc:functions")]
     public partial class BAPIRET2 : object, System.ComponentModel.INotifyPropertyChanged
@@ -457,7 +457,7 @@ namespace DevFairPrint
     }
     
     /// <remarks/>
-    [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.2.0-preview1.23462.5")]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "8.0.0")]
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.Xml.Serialization.XmlTypeAttribute(Namespace="urn:sap-com:document:sap:rfc:functions")]
     public partial class ZBAPI_FAIR_ITEM02 : object, System.ComponentModel.INotifyPropertyChanged
@@ -503,7 +503,7 @@ namespace DevFairPrint
         
         private string cREATE_DATEField;
         
-        private string rEC_TIMEField;
+        private System.DateTime rEC_TIMEField;
         
         private string cREATED_BYField;
         
@@ -535,9 +535,9 @@ namespace DevFairPrint
         
         private string bARCODEField;
         
-        private decimal iSSUE_QTYField;
-        
         private decimal pICKUP_QTYField;
+        
+        private decimal iSSUE_QTYField;
         
         private decimal bAL_QTYField;
         
@@ -846,8 +846,8 @@ namespace DevFairPrint
         }
         
         /// <remarks/>
-        [System.Xml.Serialization.XmlElementAttribute(Form=System.Xml.Schema.XmlSchemaForm.Unqualified, Order=20)]
-        public string REC_TIME
+        [System.Xml.Serialization.XmlElementAttribute(Form=System.Xml.Schema.XmlSchemaForm.Unqualified, DataType="time", Order=20)]
+        public System.DateTime REC_TIME
         {
             get
             {
@@ -1087,21 +1087,6 @@ namespace DevFairPrint
         
         /// <remarks/>
         [System.Xml.Serialization.XmlElementAttribute(Form=System.Xml.Schema.XmlSchemaForm.Unqualified, Order=36)]
-        public decimal ISSUE_QTY
-        {
-            get
-            {
-                return this.iSSUE_QTYField;
-            }
-            set
-            {
-                this.iSSUE_QTYField = value;
-                this.RaisePropertyChanged("ISSUE_QTY");
-            }
-        }
-        
-        /// <remarks/>
-        [System.Xml.Serialization.XmlElementAttribute(Form=System.Xml.Schema.XmlSchemaForm.Unqualified, Order=37)]
         public decimal PICKUP_QTY
         {
             get
@@ -1112,6 +1097,21 @@ namespace DevFairPrint
             {
                 this.pICKUP_QTYField = value;
                 this.RaisePropertyChanged("PICKUP_QTY");
+            }
+        }
+        
+        /// <remarks/>
+        [System.Xml.Serialization.XmlElementAttribute(Form=System.Xml.Schema.XmlSchemaForm.Unqualified, Order=37)]
+        public decimal ISSUE_QTY
+        {
+            get
+            {
+                return this.iSSUE_QTYField;
+            }
+            set
+            {
+                this.iSSUE_QTYField = value;
+                this.RaisePropertyChanged("ISSUE_QTY");
             }
         }
         
@@ -1173,7 +1173,7 @@ namespace DevFairPrint
     }
     
     /// <remarks/>
-    [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.2.0-preview1.23462.5")]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "8.0.0")]
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.Xml.Serialization.XmlTypeAttribute(Namespace="urn:sap-com:document:sap:rfc:functions")]
     public partial class ZBAPI_FAIR_HEAD02 : object, System.ComponentModel.INotifyPropertyChanged
@@ -1549,7 +1549,7 @@ namespace DevFairPrint
     }
     
     /// <remarks/>
-    [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.2.0-preview1.23462.5")]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "8.0.0")]
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.Xml.Serialization.XmlTypeAttribute(Namespace="urn:sap-com:document:sap:rfc:functions")]
     public partial class ZBAPI_SALESNO : object, System.ComponentModel.INotifyPropertyChanged
@@ -1636,7 +1636,7 @@ namespace DevFairPrint
     }
     
     [System.Diagnostics.DebuggerStepThroughAttribute()]
-    [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.2.0-preview1.23462.5")]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "8.0.0")]
     [System.ServiceModel.MessageContractAttribute(WrapperName="Z_BAPI_TWC_SD_FAIR_PRINT", WrapperNamespace="urn:sap-com:document:sap:rfc:functions", IsWrapped=true)]
     public partial class Z_BAPI_TWC_SD_FAIR_PRINTRequest
     {
@@ -1712,7 +1712,7 @@ namespace DevFairPrint
     }
     
     [System.Diagnostics.DebuggerStepThroughAttribute()]
-    [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.2.0-preview1.23462.5")]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "8.0.0")]
     [System.ServiceModel.MessageContractAttribute(WrapperName="Z_BAPI_TWC_SD_FAIR_PRINTResponse", WrapperNamespace="urn:sap-com:document:sap:rfc:functions", IsWrapped=true)]
     public partial class Z_BAPI_TWC_SD_FAIR_PRINTResponse
     {
@@ -1767,13 +1767,13 @@ namespace DevFairPrint
         }
     }
     
-    [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.2.0-preview1.23462.5")]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "8.0.0")]
     public interface Z_WS_TWC_SD_FAIR_PRINTChannel : DevFairPrint.Z_WS_TWC_SD_FAIR_PRINT, System.ServiceModel.IClientChannel
     {
     }
     
     [System.Diagnostics.DebuggerStepThroughAttribute()]
-    [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.2.0-preview1.23462.5")]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "8.0.0")]
     public partial class Z_WS_TWC_SD_FAIR_PRINTClient : System.ServiceModel.ClientBase<DevFairPrint.Z_WS_TWC_SD_FAIR_PRINT>, DevFairPrint.Z_WS_TWC_SD_FAIR_PRINT
     {
         
@@ -1856,6 +1856,13 @@ namespace DevFairPrint
         {
             return System.Threading.Tasks.Task.Factory.FromAsync(((System.ServiceModel.ICommunicationObject)(this)).BeginOpen(null, null), new System.Action<System.IAsyncResult>(((System.ServiceModel.ICommunicationObject)(this)).EndOpen));
         }
+        
+        #if !NET6_0_OR_GREATER
+        public virtual System.Threading.Tasks.Task CloseAsync()
+        {
+            return System.Threading.Tasks.Task.Factory.FromAsync(((System.ServiceModel.ICommunicationObject)(this)).BeginClose(null, null), new System.Action<System.IAsyncResult>(((System.ServiceModel.ICommunicationObject)(this)).EndClose));
+        }
+        #endif
         
         private static System.ServiceModel.Channels.Binding GetBindingForEndpoint(EndpointConfiguration endpointConfiguration)
         {

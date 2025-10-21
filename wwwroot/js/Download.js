@@ -71,21 +71,7 @@
         });
     }
 
-    const grouped = {};
-    checkboxes.forEach(cb => {
-        const statement = cb.getAttribute("data-statement");
-        if (!grouped[statement]) {
-            grouped[statement] = [];
-        }
-        grouped[statement].push(cb);
-    });
-
- 
-    Object.values(grouped).forEach(group => {
-        if (group.some(cb => cb.disabled)) {
-            group.forEach(cb => cb.disabled = true);
-        }
-    });
+    
     document.querySelector('#selectAllCheckbox').addEventListener("change", function () {
         const checked = this.checked;
         var rowCheckboxes = document.querySelectorAll('.row-checkbox:not([disabled])'); 

@@ -39,7 +39,7 @@ namespace FairControlManagement.Controllers
                 return RedirectToAction("Index", "Login");
             }
             string selectedRole = HttpContext.Session.GetString("SelectedRole");
-            if (string.IsNullOrEmpty(selectedRole) || !(selectedRole == "1" || selectedRole == "2"))
+            if (string.IsNullOrEmpty(selectedRole) || !(selectedRole == "1" || selectedRole == "6"))
             {
                 HttpContext.Session.Remove("SelectedRole");
                 HttpContext.Session.Remove("SelectedRoleName");

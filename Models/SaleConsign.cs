@@ -14,5 +14,7 @@ namespace FairControlManagement.Models
         public string DISTR_CHAN { get; set; }
 
         public string DIVISION { get; set; }
+
+        public DateTime? FAIR_START_DATE { get; set; }
     }
 }

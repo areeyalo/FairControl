@@ -1,4 +1,4 @@
-﻿using DevFairPrint;
+﻿using DevFairPrintUpdate;
 
 namespace FairControlManagement.DTO
 {
