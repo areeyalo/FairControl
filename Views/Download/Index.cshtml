@@ -10,13 +10,11 @@
     <h2 class="fw-bold pt-2 ms-2" style="font-size: 24px;">Download Files</h2>
     <br />
     <div class="card shadow-lg p-3 mb-4 bg-white rounded">
-
         <h6 class="text-uppercase text-muted ls-1 mb-1">Download Files</h6>
         <h2 class="fw-bold pt-2" style="font-size: 24px;">ดาวน์โหลดไฟล์ </h2>
-     
-
+        <hr style="solid #000; width: 100%;">
         <form asp-action="Search" method="get"> 
-            <div class="row mt-4">
+            <div class="row mt-1">
                 <div class="col-md-5">
                     <label for="FAIR_START_DATE">Bill Start Date</label>
                     <input id="FAIR_START_DATE" name="startDate" type="date" class="form-control"
@@ -128,8 +126,6 @@
                                                        data-billdate="@group.Key.BILL_DATE?.ToString("dd/MM/yyyy")"
                                                        @(isUnapproved ? "disabled" : "") />
                                             </td>
-
-
                                             <td class="text-center" rowspan="@fairCount">@rowIndex</td>
                                             <td class="text-center" rowspan="@fairCount">@group.Key.BILL_DATE?.ToString("dd/MM/yyyy")</td>
                                             <td class="text-center" rowspan="@fairCount">@group.Key.FAIR_STATEMENT_CODE</td>
@@ -141,7 +137,14 @@
                                         <td class="text-center">
                                             @if (firstRow)
                                             {
-                                                <span style="color: #5E8CC0;">@fair.DOWNLOADCOUNT</span>
+                                                if(fair.DOWNLOADCOUNT > 0)
+                                                {
+                                                    <span style="color: #5c6bc0;">@fair.DOWNLOADCOUNT</span>
+                                                }
+                                                else
+                                                {
+                                                    @fair.DOWNLOADCOUNT
+                                                }
                                             }
                                         </td>
                                     </tr>

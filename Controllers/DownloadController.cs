@@ -1,24 +1,14 @@
 ﻿using System.Data;
 using System.Globalization;
-using System.IO.Compression;
 using System.Text;
-using System.Text.RegularExpressions;
-using System.Threading.Tasks;
-using System.Xml.Linq;
 using FairControlManagement.DTO;
 using FairControlManagement.Models;
 using FairControlManagement.Services;
-using Humanizer;
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
-using Microsoft.CodeAnalysis.Elfie.Serialization;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Net.Http.Headers;
 using Newtonsoft.Json;
-using NuGet.Packaging.Signing;
-using static System.Net.WebRequestMethods;
 
 namespace FairControlManagement.Controllers
 {
@@ -68,54 +58,35 @@ namespace FairControlManagement.Controllers
                 DateTime startDate = DateTime.Now.AddDays(-1);
                 DateTime endDate = DateTime.Now;
 
+                var fairUploads = (
+                      from f in _context.ImportTotalFile
+                      join u in _context.UploadsFile on f.FILE_ID equals u.FILE_ID
+                      where f.BILL_DATE >= startDate && f.BILL_DATE <= endDate
+                            && u.FLAG_DEL == "0"
+                      select new { f.BILL_DATE, u.FAIR_STATEMENT_CODE }
+                  ).ToList(); 
 
-                var fairDataList = _context.ImportTotalFile
-                    .Where(f => f.BILL_DATE >= startDate && f.BILL_DATE <= endDate)
+                var masFairs = _dbcontext.MasFair
+                    .Where(m => m.FLAG_STATUS == "A")
                     .ToList();
 
 
-                var statementDict = _dbcontext.MasFair
-                    .Where(c => c.FLAG_STATUS == "A")
-                    .ToDictionary(
-                        c => c.FAIR_CODE.Trim().ToLower(),
-                        c => c.FAIR_NAME
-                    );
-
-
-                var approvedUploads = _context.UploadsFile
-                     .Where(u => u.FLAG_DEL == "0")
-                     .Select(u => new { u.FILE_ID, u.FAIR_STATEMENT_CODE })
-                     .ToList();
-
-
-                var fairs = fairDataList
-                      .Select(f =>
-                      {
-
-                          var upload = approvedUploads.FirstOrDefault(u => u.FILE_ID == f.FILE_ID);
-                          string fairStatementCode = upload != null ? upload.FAIR_STATEMENT_CODE : "-";
-
-
-                          string fairName = "-";
-                          if (!string.IsNullOrEmpty(fairStatementCode))
-                          {
-                              var statement = _dbcontext.MasFair
-                                  .FirstOrDefault(c => c.FAIR_CODE.Trim().ToLower() == fairStatementCode.Trim().ToLower()
-                                                       && c.FLAG_STATUS == "A");
-                              fairName = statement != null ? statement.FAIR_NAME : "-";
-                          }
-
-                          return new SelectListItem
-                          {
-                              Value = fairStatementCode,
-                              Text = $"{fairStatementCode} - {fairName}"
-                          };
-                      })
-                      .Where(f => f.Value != "-")
-                      .OrderByDescending(f => f.Text)
-                      .ToList();
-
-
+                var fairs = (from fu in fairUploads
+                             join m in masFairs on fu.FAIR_STATEMENT_CODE.ToLower().Trim() equals m.FAIR_CODE.ToLower().Trim()
+                             orderby fu.BILL_DATE, fu.FAIR_STATEMENT_CODE
+                             select new
+                             {
+                                 fu.FAIR_STATEMENT_CODE,
+                                 m.FAIR_NAME
+                             })
+             .GroupBy(x => x.FAIR_STATEMENT_CODE)
+             .Select(g => g.First())
+             .Select(x => new SelectListItem
+             {
+                 Value = x.FAIR_STATEMENT_CODE,
+                 Text = x.FAIR_STATEMENT_CODE + " - " + x.FAIR_NAME
+             })
+             .ToList();
 
                 UploadFairData response = new UploadFairData
                 {
@@ -136,12 +107,7 @@ namespace FairControlManagement.Controllers
 
         public IActionResult Search(DateTime? startDate = null, DateTime? endDate = null, string fairStatementCode = "")
         {
-
-            var approvedUploads = _context.UploadsFile
-        .Where(u => u.FLAG_DEL == "0")
-        .Select(u => new { u.FILE_ID, u.FAIR_STATEMENT_CODE, u.FAIR_ID })
-        .ToList();
-
+            
             var fairDataWithDates = (from import in _context.ImportTotalFile
                                      join upload in _context.UploadsFile
                                      on import.FILE_ID equals upload.FILE_ID
@@ -149,10 +115,9 @@ namespace FairControlManagement.Controllers
                                      select new
                                      {
                                          upload.FAIR_STATEMENT_CODE,
-                                         import.BILL_DATE
+                                         upload.BILL_DATE
                                      })
-                         .ToList();
-
+                                     .ToList();
 
 
             if (startDate.HasValue)
@@ -161,6 +126,7 @@ namespace FairControlManagement.Controllers
                     .Where(f => f.BILL_DATE >= startDate.Value)
                     .ToList();
             }
+
             if (endDate.HasValue)
             {
                 fairDataWithDates = fairDataWithDates
@@ -168,31 +134,30 @@ namespace FairControlManagement.Controllers
                     .ToList();
             }
 
-            var statementDict = _dbcontext.MasFair
-                .Where(c => c.FLAG_STATUS == "A")
-                .ToDictionary(
-                    c => c.FAIR_CODE.Trim().ToLower(),
-                    c => c.FAIR_NAME
-                );
+            var masFairs = _dbcontext.MasFair
+         .Where(m => m.FLAG_STATUS == "A")
+         .ToList();
 
-
-            var fairs = fairDataWithDates
-                .GroupBy(f => f.FAIR_STATEMENT_CODE)
-                .Select(g => g.First())
-                .OrderByDescending(f => f.BILL_DATE)
-                .Select(f =>
-                {
-                    var key = (f.FAIR_STATEMENT_CODE ?? "").Trim().ToLower();
-                    string fairName = statementDict.ContainsKey(key) ? statementDict[key] ?? "-" : "-";
-
-                    return new SelectListItem
-                    {
-                        Value = f.FAIR_STATEMENT_CODE ?? "-",
-                        Text = $"{f.FAIR_STATEMENT_CODE} - {fairName}"
-                    };
-                })
-                .ToList();
-
+            var fairs = (from f in fairDataWithDates
+                         join m in masFairs
+                         on (f.FAIR_STATEMENT_CODE ?? "").Trim().ToLower()
+                            equals (m.FAIR_CODE ?? "").Trim().ToLower()
+                         select new
+                         {
+                             f.FAIR_STATEMENT_CODE,
+                             m.FAIR_NAME,
+                             f.BILL_DATE
+                         })
+              .GroupBy(x => x.FAIR_STATEMENT_CODE)  
+              .Select(g => g.OrderBy(x => x.BILL_DATE).First()) 
+              .OrderBy(x => x.BILL_DATE)
+              .ThenBy(x => x.FAIR_STATEMENT_CODE)
+              .Select(x => new SelectListItem
+              {
+                  Value = x.FAIR_STATEMENT_CODE ?? "-",
+                  Text = $"{x.FAIR_STATEMENT_CODE} - {x.FAIR_NAME ?? "-"}"
+              })
+              .ToList();
 
             UploadFairData response = new UploadFairData
             {
@@ -211,63 +176,51 @@ namespace FairControlManagement.Controllers
         {
             try
             {
-                DateTime? start = null;
-                DateTime? end = null;
+                DateTime start = DateTime.TryParseExact(startDate, "dd/MM/yyyy", CultureInfo.InvariantCulture, DateTimeStyles.None, out var startParsed)
+                          ? startParsed
+                          : DateTime.Now.AddDays(-1);
 
-                if (!DateTime.TryParseExact(startDate, "dd/MM/yyyy", CultureInfo.InvariantCulture, DateTimeStyles.None, out DateTime startParsed))
-                    startParsed = DateTime.Now.AddDays(-1);
-                start = startParsed;
-
-                if (!DateTime.TryParseExact(endDate, "dd/MM/yyyy", CultureInfo.InvariantCulture, DateTimeStyles.None, out DateTime endParsed))
-                    endParsed = DateTime.Now;
-                end = endParsed;
+                DateTime end = DateTime.TryParseExact(endDate, "dd/MM/yyyy", CultureInfo.InvariantCulture, DateTimeStyles.None, out var endParsed)
+                               ? endParsed
+                               : DateTime.Now;
 
 
-                var fairDataWithDates = (from uploadFile in _context.UploadsFile
+                var fairDataWithDates = (from upload in _context.UploadsFile
                                          join fair in _context.FairData
-                                         on uploadFile.FAIR_ID equals fair.FAIR_ID
-                                         where uploadFile.FLAG_DEL == "0"
+                                         on upload.FAIR_ID equals fair.FAIR_ID
+                                         where upload.FLAG_DEL == "0"
+                                               && upload.BILL_DATE.HasValue
+                                               && upload.BILL_DATE.Value.Date >= start.Date
+                                               && upload.BILL_DATE.Value.Date <= end.Date
                                          select new
                                          {
                                              fair.FAIR_STATEMENT_CODE,
-                                             fair.FAIR_START_DATE,
-                                             fair.FAIR_END_DATE
+                                             upload.BILL_DATE
                                          })
-                                         .ToList();
+                                .ToList();
 
-                if (start.HasValue && end.HasValue)
-                    fairDataWithDates = fairDataWithDates.Where(f => f.FAIR_START_DATE >= start && f.FAIR_END_DATE <= end).ToList();
-                else if (start.HasValue)
-                    fairDataWithDates = fairDataWithDates.Where(f => f.FAIR_START_DATE >= start).ToList();
-                else if (end.HasValue)
-                    fairDataWithDates = fairDataWithDates.Where(f => f.FAIR_END_DATE <= end).ToList();
-
-
-                var statementDict = _dbcontext.MasFair
+              
+                var masFairs = _dbcontext.MasFair
                     .Where(c => c.FLAG_STATUS == "A")
                     .ToDictionary(c => c.FAIR_CODE.Trim().ToLower(), c => c.FAIR_NAME);
 
 
                 var fairs = fairDataWithDates
-                    .GroupBy(f => f.FAIR_STATEMENT_CODE)
-                    .Select(g => g.First())
-                    .OrderByDescending(f => f.FAIR_END_DATE)
-                    .Select(f =>
-                    {
-                        var key = (f.FAIR_STATEMENT_CODE ?? "").Trim().ToLower();
-                        string fairName = statementDict.ContainsKey(key)
-                            ? (!string.IsNullOrEmpty(statementDict[key]) ? statementDict[key] : "-")
-                            : "-";
+                .GroupBy(f => f.FAIR_STATEMENT_CODE)
+                .Select(g => g.OrderBy(f => f.BILL_DATE).First()) 
+                .OrderBy(f => f.BILL_DATE)
+                .Select(f =>
+                {
+                    var key = (f.FAIR_STATEMENT_CODE ?? "").Trim().ToLower();
+                    string fairName = masFairs.ContainsKey(key) ? masFairs[key] ?? "-" : "-";
 
-                        return new SelectListItem
-                        {
-                            Value = f.FAIR_STATEMENT_CODE ?? "-",
-                            Text = statementDict.ContainsKey(key)
-                                ? $"{f.FAIR_STATEMENT_CODE} - {fairName}"
-                                : (f.FAIR_STATEMENT_CODE ?? "-")
-                        };
-                    })
-                    .ToList();
+                    return new SelectListItem
+                    {
+                        Value = f.FAIR_STATEMENT_CODE ?? "-",
+                        Text = $"{f.FAIR_STATEMENT_CODE} - {fairName}"
+                    };
+                })
+                .ToList();
 
                 var fairDescDict = _context.FairData
                     .Where(f => f.FAIR_STATEMENT_CODE == fairStatementCode)
@@ -279,117 +232,101 @@ namespace FairControlManagement.Controllers
                     .ToList();
 
 
-                var fairDataTable = (from uploadFile in _context.UploadsFile
-                                     join importFile in _context.ImportTotalFile
-                                     on uploadFile.FILE_ID equals importFile.FILE_ID
-                                     where uploadFile.FLAG_DEL == "0"
-                                           && uploadFile.FAIR_STATEMENT_CODE == fairStatementCode
+                var fairDataTable = (from upload in _context.UploadsFile
+                                     join import in _context.ImportTotalFile
+                                     on upload.FILE_ID equals import.FILE_ID
+                                     where upload.FLAG_DEL == "0"
+                                           && upload.FAIR_STATEMENT_CODE == fairStatementCode
                                      select new
                                      {
-                                         uploadFile,
-                                         importFile.BILL_DATE
+                                         upload,
+                                         import.BILL_DATE
                                      })
-                                     .ToList()
-                                     .GroupBy(x => new { x.uploadFile.FAIR_ID, x.BILL_DATE })
-                                     .Select(group =>
-                                     {
-                                         var firstFile = group.First().uploadFile;
-                                         if (firstFile == null) return null;
+                              .ToList()
+                              .GroupBy(x => new { x.upload.FAIR_ID, x.BILL_DATE })
+                              .Select(group =>
+                              {
+                                  var firstFile = group.First().upload;
+                                  if (firstFile == null) return null;
 
-                                         var codeKey = (firstFile.FAIR_STATEMENT_CODE ?? "").Trim().ToLower();
-                                         var fairName = statementDict.ContainsKey(codeKey) ? statementDict[codeKey] : string.Empty;
+                                  var codeKey = (firstFile.FAIR_STATEMENT_CODE ?? "").Trim().ToLower();
+                                  var fairName = masFairs.ContainsKey(codeKey) ? masFairs[codeKey] : string.Empty;
 
-                                         var cust = customers.FirstOrDefault(c => c.CUST_ID == firstFile.CUSTID);
+                                  var cust = customers.FirstOrDefault(c => c.CUST_ID == firstFile.CUSTID);
 
-                                         var fairDesc = fairDescDict.ContainsKey(firstFile.FAIR_ID ?? 0)
-                                                       ? fairDescDict[firstFile.FAIR_ID ?? 0]
-                                                       : "-";
+                                  var fairDesc = fairDescDict.ContainsKey(firstFile.FAIR_ID ?? 0)
+                                                 ? fairDescDict[firstFile.FAIR_ID ?? 0]
+                                                 : "-";
 
-                                         var bookNoStep10List = group.Where(f => f.uploadFile.STEP_ID == 10).Select(f => f.uploadFile.BOOK_NO).Distinct().ToList();
-                                         var bookNoStep20List = group.Where(f => f.uploadFile.STEP_ID == 20).Select(f => f.uploadFile.BOOK_NO).Distinct().ToList();
-
-                                         string bookNoStep10 = string.Join(",", bookNoStep10List);
-                                         string bookNoStep20 = string.Join(",", bookNoStep20List);
-
-                                         int fairIdValue = firstFile.FAIR_ID ?? 0;
-
-                                         int downloadCount = 0;
-
-                                         if (firstFile.FAIR_ID.HasValue)
-                                         {
-                                             var logs = _context.Logs
-                                                 .Where(l => l.LOG_ACTION == "DOWNLOAD" && l.LOG_DETAIL.Contains("DOWNLOAD FAIR ID :"))
-                                                 .Select(l => l.LOG_DETAIL)
-                                                 .ToList();
-
-                                             foreach (var log in logs)
-                                             {
-                                               
-                                                 int fairIdInLog = 0;
-                                                 var fairIdPart = log.Split("DETAIL:")[0]; 
-                                                 var match = System.Text.RegularExpressions.Regex.Match(fairIdPart, @"DOWNLOAD FAIR ID\s*:\s*(\d+)");
-                                                 if (match.Success)
-                                                     fairIdInLog = int.Parse(match.Groups[1].Value);
-
-                                                
-                                                 if (fairIdInLog != firstFile.FAIR_ID) continue;
-
-                                                
-                                                 int detailIndex = log.IndexOf("DETAIL:");
-                                                 if (detailIndex < 0) continue;
-
-                                                 string jsonPart = log.Substring(detailIndex + "DETAIL:".Length).Trim();
-
-                                                 try
-                                                 {
-                                                     var details = System.Text.Json.JsonSerializer.Deserialize<List<DownloadDetail>>(jsonPart);
-                                                     if (details == null) continue;
-
-                                                
-                                                     downloadCount += details.Count(d =>
-                                                         DateTime.TryParse(d.BILL_DATE, out var billDate)
-                                                         && group.Key.BILL_DATE.HasValue
-                                                         && billDate.Date == group.Key.BILL_DATE.Value.Date
-                                                     );
-                                                 }
-                                                 catch
-                                                 {
-                                                     continue;
-                                                 }
-                                             }
-                                         }
-
-                                         return new FairDataDTO
-                                         {
-                                             FAIR_ID = fairIdValue,
-                                             FAIR_STATEMENT_CODE = string.IsNullOrEmpty(firstFile.FAIR_STATEMENT_CODE)
-                                                 ? fairName
-                                                 : string.IsNullOrEmpty(fairName)
-                                                 ? firstFile.FAIR_STATEMENT_CODE
-                                                 : $"{firstFile.FAIR_STATEMENT_CODE} - {fairName}",
-
-                                             CUSTID = cust != null
-                                                 ? $"{firstFile.CUSTID} - {cust.CUST_NAME}"
-                                                 : (firstFile.CUSTID ?? string.Empty),
-
-                                             CUSTNO = cust != null
-                                                 ? $"{firstFile.CUSTID}"
-                                                 : (firstFile.CUSTID ?? string.Empty),
-
-                                             FAIR_DESC = $"{firstFile.FAIR_ID} - {fairDesc}",
-
-                                             BOOK_NO_STEP10 = string.IsNullOrEmpty(bookNoStep10) ? "-" : bookNoStep10,
-                                             BOOK_NO_STEP20 = string.IsNullOrEmpty(bookNoStep20) ? "-" : bookNoStep20,
-
-                                             BILL_DATE = group.Key.BILL_DATE,
-                                             DOWNLOADCOUNT = downloadCount,
+                                  var bookNoStep10 = string.Join(",", group.Where(f => f.upload.STEP_ID == 10)
+                                                                           .Select(f => f.upload.BOOK_NO)
+                                                                           .Distinct());
+                                  var bookNoStep20 = string.Join(",", group.Where(f => f.upload.STEP_ID == 20)
+                                                                           .Select(f => f.upload.BOOK_NO)
+                                                                           .Distinct());
 
 
-                                         };
-                                     })
-                                     .Where(f => f != null)
-                                     .OrderBy(f => f.BILL_DATE)
-                                     .ToList();
+                                  int downloadCount = 0;
+                                  if (firstFile.FAIR_ID.HasValue)
+                                  {
+                                      var logs = _context.Logs
+                                          .Where(l => l.LOG_ACTION == "DOWNLOAD" && l.LOG_DETAIL.Contains("DOWNLOAD FAIR ID :"))
+                                          .Select(l => l.LOG_DETAIL)
+                                          .ToList();
+
+                                      foreach (var log in logs)
+                                      {
+                                          var match = System.Text.RegularExpressions.Regex.Match(log, @"DOWNLOAD FAIR ID\s*:\s*(\d+)");
+                                          if (!match.Success) continue;
+
+                                          int fairIdInLog = int.Parse(match.Groups[1].Value);
+                                          if (fairIdInLog != firstFile.FAIR_ID) continue;
+
+                                          int detailIndex = log.IndexOf("DETAIL:");
+                                          if (detailIndex < 0) continue;
+
+                                          string jsonPart = log.Substring(detailIndex + "DETAIL:".Length).Trim();
+                                          try
+                                          {
+                                              var details = System.Text.Json.JsonSerializer.Deserialize<List<DownloadDetail>>(jsonPart);
+                                              if (details == null) continue;
+
+                                              downloadCount += details.Count(d =>
+                                                  DateTime.TryParse(d.BILL_DATE, out var billDate)
+                                                  && group.Key.BILL_DATE.HasValue
+                                                  && billDate.Date == group.Key.BILL_DATE.Value.Date
+                                              );
+                                          }
+                                          catch { continue; }
+                                      }
+                                  }
+
+                                  return new FairDataDTO
+                                  {
+                                      FAIR_ID = firstFile.FAIR_ID ?? 0,
+                                      FAIR_STATEMENT_CODE = string.IsNullOrEmpty(firstFile.FAIR_STATEMENT_CODE)
+                                          ? fairName
+                                          : string.IsNullOrEmpty(fairName)
+                                          ? firstFile.FAIR_STATEMENT_CODE
+                                          : $"{firstFile.FAIR_STATEMENT_CODE} - {fairName}",
+                                      CUSTID = cust != null
+                                          ? $"{firstFile.CUSTID} - {cust.CUST_NAME}"
+                                          : (firstFile.CUSTID ?? string.Empty),
+                                      CUSTNO = cust != null
+                                          ? $"{firstFile.CUSTID}"
+                                          : (firstFile.CUSTID ?? string.Empty),
+                                      FAIR_DESC = $"{firstFile.FAIR_ID} - {fairDesc}",
+                                      BOOK_NO_STEP10 = string.IsNullOrEmpty(bookNoStep10) ? "-" : bookNoStep10,
+                                      BOOK_NO_STEP20 = string.IsNullOrEmpty(bookNoStep20) ? "-" : bookNoStep20,
+                                      BILL_DATE = group.Key.BILL_DATE,
+                                      DOWNLOADCOUNT = downloadCount,
+                                  };
+                              })
+                              .Where(f => f != null)
+                              .OrderBy(f => f.BILL_DATE)
+                              .ToList();
+
+
 
                 UploadFairData response = new UploadFairData
                 {
@@ -429,7 +366,6 @@ namespace FairControlManagement.Controllers
 
             try
             {
-
                 var selectedList = new List<(int FairId, string BookNo)>();
 
                 foreach (var item in selectedFairId)
@@ -466,11 +402,11 @@ namespace FairControlManagement.Controllers
                     using (var cmd = conn.CreateCommand())
                     {
 
-                        var parameters = new List<string>();
+                        var listFairids = new List<string>();
                         for (int i = 0; i < fairsIds.Count; i++)
                         {
                             string paramName = "@FairId" + i;
-                            parameters.Add(paramName);
+                            listFairids.Add(paramName);
 
                             var p = cmd.CreateParameter();
                             p.ParameterName = paramName;
@@ -486,7 +422,7 @@ namespace FairControlManagement.Controllers
                         INNER JOIN FAIR_POINT as p ON sh.POINT_ID = p.POINT_ID AND sh.FAIR_ID = p.FAIR_ID
                         INNER JOIN SALES_CONSIGN_HEADER as sc ON sh.HEAD_ID = sc.HEAD_ID
                         LEFT JOIN SALES_CONSIGN_PRINT_HEADER as sch ON sc.SALES_CONSIGN_NO = sch.SALES_NO
-                        WHERE sh.FAIR_ID IN ({string.Join(",", parameters)})
+                        WHERE sh.FAIR_ID IN ({string.Join(",", listFairids)})
                           AND p.POINT_STATUS != 'D'
                           AND sh.SHEET_STATUS != 'D'
                         GROUP BY sc.SALES_CONSIGN_NO,sc.CREATE_ON,sc.SOLD_TO,sch.SALES_ORG,sch.DISTR_CHAN,sch.DIVISION,f.FAIR_START_DATE
@@ -513,7 +449,7 @@ namespace FairControlManagement.Controllers
                     return RedirectToAction("Index");
                 }
 
-                //Call SAP 
+               // Call Webservices
                 var fairPrintData = _loadDataServices.GetDataFairPrint(
     sap_url, username, password, salesConsignNos, listSaleConsign, ref errorMsg);
 
@@ -824,8 +760,8 @@ namespace FairControlManagement.Controllers
                             STGE_LOC = alloc.STGE_LOC
                         });
 
-                        requireQty -= qtyToAssign;  // ลดจำนวน orderdetail
-                        alloc.QTY -= qtyToAssign;   // ลดจำนวน remain 
+                        requireQty -= qtyToAssign;  // ลดจำนวน orderdetail(ขายจริง)
+                        alloc.QTY -= qtyToAssign;   // ลดจำนวน remain (คงเหลือ)
                     } 
 
                     if (requireQty > 0)
@@ -841,16 +777,16 @@ namespace FairControlManagement.Controllers
                     }
                 }
 
-                var errors = new List<string>();
 
-                // SKU มี SALE_ORDER แต่ QTY ไม่พอ
+                // SKU Shortage
+                var errors = new List<string>();
                 var groupedWithSale = errorDict
                  .Select(kv =>
                  {
                      var parts = kv.Key.Split('|');
-                     float requireQty = kv.Value.Sum(); // จำนวน Qty ที่ขาด
+                     float requireQty = kv.Value.Sum(); // จำนวน Qty shortage
                      float soldQty = orderDetails.Where(o => o.ITEM_SKU == parts[0]).Sum(o => (float)(o.QTY ?? 0)); //จำนวน Qty ขาย
-                     var pickQty = soldQty - requireQty; //จำนวน Qty เปิด sales
+                     var pickQty = soldQty - requireQty; //จำนวน Qty คงเหลือ
 
                      return new
                      {
@@ -874,7 +810,6 @@ namespace FairControlManagement.Controllers
                     errors.Add($"<b>ITEM_SKU</b> : {g.Item}, <b>SOLD_QTY</b> : {g.SoldQty}, <b>PICK_QTY</b> : {g.PickQty},  <b>REMAIN</b> : {g.RequireQty}, " +
                         $" <b>SALE_ORDER</b> : {g.SalesNo},<b>SALE_ITEM</b> : {g.SalesItem},  <b>PLANT</b> : {g.Plant},  <b>STGE_LOC</b> : {g.StgeLoc}");
                 }
-
 
                 // SKU ไม่มี SALE_ORDER
                 var groupedNoSale = errorNoSaleOrder
@@ -936,9 +871,8 @@ namespace FairControlManagement.Controllers
                             }
                         }
 
+                        // groupedWithSale
                         var tb = new System.Text.StringBuilder();
-
-                        // ตาราง groupedWithSale
                         if (groupedWithSale.Any())
                         {
                             tb.Append("<h5>Material Shortage</h5>");
@@ -963,7 +897,7 @@ namespace FairControlManagement.Controllers
                             tb.Append("</tbody></table>");
                         }
 
-                        // ตาราง groupedNoSale
+                        // groupedNoSale
                         if (groupedNoSale.Any())
                         {
                             tb.Append("<h5>ไม่พบ Material ที่เปิด Sales Order </h5>");
@@ -1005,7 +939,7 @@ namespace FairControlManagement.Controllers
                     string fileName = $"{custId}_{billDate:yyyyMMdd}_{lastBillDate:yyyyMMdd}.txt";
 
                     var memoryStream = new MemoryStream();
-                    using (var writer = new StreamWriter(memoryStream, Encoding.UTF8, 1024, true))
+                    using (var writer = new StreamWriter(memoryStream, new UTF8Encoding(false), 1024, true))
                     {
                         
                         writer.WriteLine("BOOK|BILL|LN|BILL_DATE|PLANT|STLG|MAT-ID|QTY|PRICE|SALES_ORDER|FTAX_ID|SALES_ITEMNO");
@@ -1054,7 +988,7 @@ namespace FairControlManagement.Controllers
                     generatedFilePathsTemp.Add(new GeneratedFile { FileName = fileName, Stream = memoryStream });
                 }
 
-               // Query tax
+               // รายการ tax
                 var orders = new List<FairDataDTO>();
 
                 using (var conn = new SqlConnection(_context.Database.GetConnectionString()))
@@ -1122,7 +1056,6 @@ namespace FairControlManagement.Controllers
 
               
                     var custIds = new List<string>();
-
                     using (var conn = new SqlConnection(_context.Database.GetConnectionString()))
                     {
                         await conn.OpenAsync();
@@ -1153,19 +1086,18 @@ namespace FairControlManagement.Controllers
                    
                     var ordersByCustBookDate = orders
                         .Where(o => o.BILL_DATE.HasValue)
-                        .GroupBy(o => new { o.CUSTID, o.BOOK_NO, BillDate = o.BILL_DATE.Value.Date });
+                        .GroupBy(o => new { o.CUSTID,BillDate = o.BILL_DATE.Value.Date });
 
                 
                     foreach (var group in ordersByCustBookDate)
                     {
                         string custId = string.IsNullOrEmpty(group.Key.CUSTID) ? "Unknown" : group.Key.CUSTID;
-                        string bookNo = group.Key.BOOK_NO;
                         DateTime billDate = group.Key.BillDate;
 
                         string fileName = $"{custId}_TAX_{billDate:yyyyMMdd}_{billDate:yyyyMMdd}.txt";
                         var memoryStream = new MemoryStream();
 
-                        using (var writer = new StreamWriter(memoryStream, Encoding.UTF8, 1024, true))
+                        using (var writer = new StreamWriter(memoryStream, new UTF8Encoding(false), 1024, true))
                         {
                             writer.WriteLine("BOOK|BILL|BILL_DATE|TAX_NO|IDENT-ID|EMP_ID|AMOUNT|VAT|PRICE|QTY|TEL|NAME|ADDRESS|POST");
 
@@ -1206,7 +1138,7 @@ namespace FairControlManagement.Controllers
                         {
                            
                             var billDateList = orderDetails
-                                .Where(o => o.BILL_DATE.HasValue && o.BOOK_NO == bookNo)
+                                .Where(o => o.BILL_DATE.HasValue)
                                 .Select(o => o.BILL_DATE.Value.Date)
                                 .Distinct()
                                 .DefaultIfEmpty(DateTime.Now)
@@ -1218,7 +1150,7 @@ namespace FairControlManagement.Controllers
                                 var memoryStream = new MemoryStream();
 
                                
-                                using (var writer = new StreamWriter(memoryStream, Encoding.UTF8, 1024, true))
+                                using (var writer = new StreamWriter(memoryStream, new UTF8Encoding(false), 1024, true))
                                 {
                                     // สร้างไฟล์เปล่า
                                 }
@@ -1380,15 +1312,16 @@ namespace FairControlManagement.Controllers
                                     {
                                         string bookNo = kvp.Key;
                                         decimal totalQtyTempFile = kvp.Value.Qty;
-                                        decimal totalNetPriceIncvatTempFile = Math.Round(kvp.Value.NetExcvat * 1.07m, 0);
+                                        decimal totalVatTempFile = Math.Round(kvp.Value.NetExcvat * 0.07m, 2);
+                                        decimal totalNetPriceIncvatTempFile = Math.Round(kvp.Value.NetExcvat + totalVatTempFile, 0);
 
                                         if (!fairBookSumsOrder.TryGetValue((fairId, bookNo), out var foSum))
                                             continue;
 
-                                        decimal roundedQtyTxt = Math.Round(totalQtyTempFile, 2);
-                                        decimal roundedQtyFo = Math.Round(foSum.SumQty, 2);
-                                        decimal roundedNetTxt = Math.Round(totalNetPriceIncvatTempFile, 0);
-                                        decimal roundedNetFo = Math.Round(foSum.SumNetPriceIncvat, 0);
+                                        decimal roundedQtyTxt = totalQtyTempFile;
+                                        decimal roundedQtyFo = foSum.SumQty;
+                                        decimal roundedNetTxt = totalNetPriceIncvatTempFile;    
+                                        decimal roundedNetFo = foSum.SumNetPriceIncvat;
 
                                         bool qtyMismatch = roundedQtyTxt != roundedQtyFo;
                                         bool netMismatch = roundedNetTxt != roundedNetFo;
@@ -1399,7 +1332,7 @@ namespace FairControlManagement.Controllers
                                             sb.Append("<tr>");
                                             if (!headerAdded)
                                             {
-                                                sb.Append("<tr><td colspan='8' style='background-color:#e2f0cb; font-weight:bold;'>TEMP.TXT</td></tr>");
+                                                sb.Append("<tr><td colspan='8' style='background-color:#ffcccc; font-weight:bold;'>TEMP.TXT</td></tr>");
                                                 headerAdded = true;
                                             }
                                             sb.AppendFormat("<td>{0} </td>", file.FileName);
@@ -1415,8 +1348,8 @@ namespace FairControlManagement.Controllers
                                     }
                                     decimal totalQtyTempFileSum = fileBookSummary.Sum(x => x.Value.Qty);
                                     decimal totalNetExcvatTempFileSum = fileBookSummary.Sum(x => x.Value.NetExcvat);
-                                    decimal totalNetIncvatTempFileSum = Math.Round(totalNetExcvatTempFileSum * 1.07m, 0);
-                                    decimal totalVatTempFileSum = Math.Round(totalNetIncvatTempFileSum - totalNetExcvatTempFileSum, 0);
+                                    decimal totalVatTempFileSum = Math.Round(totalNetExcvatTempFileSum * 0.07m, 2);
+                                    decimal totalNetIncvatTempFileSum = Math.Round(totalNetExcvatTempFileSum + totalVatTempFileSum, 0);
 
                                     totalQtyTempAll += totalQtyTempFileSum;
                                     totalNetPriceExcvatTempAll += totalNetExcvatTempFileSum;
@@ -1501,11 +1434,11 @@ namespace FairControlManagement.Controllers
 
                                         if (!fairBookSumsTax.TryGetValue((fairId, bookNo), out var dbSum))
                                             continue;
-
-                                        int roundedQtyTxt = (int)Math.Round(fileSum.SumQty);
-                                        int roundedQtyFo = (int)Math.Round(dbSum.SumQty);
-                                        decimal roundedNetTxt = Math.Round(fileSum.SumNetPriceIncvat, 0);
-                                        decimal roundedNetFo = Math.Round(dbSum.SumNetPriceIncvat, 0);
+                                       
+                                        int roundedQtyTxt = (int)fileSum.SumQty;
+                                        int roundedQtyFo = (int)dbSum.SumQty;
+                                        decimal roundedNetTxt = fileSum.SumNetPriceIncvat;
+                                        decimal roundedNetFo = dbSum.SumNetPriceIncvat;
 
                                         bool qtyMismatch = roundedQtyTxt != roundedQtyFo;
                                         bool netMismatch = roundedNetTxt != roundedNetFo;
@@ -1515,7 +1448,7 @@ namespace FairControlManagement.Controllers
                                             hasError = true;
                                             if (!headerAdded)
                                             {
-                                                sb.Append("<tr><td colspan='8' style='background-color:#cce5ff; font-weight:bold;'>TAX.TXT</td></tr>");
+                                                sb.Append("<tr><td colspan='8' style='background-color:#ffcccc; font-weight:bold;'>TAX.TXT</td></tr>");
                                                 headerAdded = true;
                                             }
                                             sb.Append("<tr>");
@@ -1533,7 +1466,6 @@ namespace FairControlManagement.Controllers
                                 }
                             }
                             sb.Append("</table>");
-
 
                             if (hasError)
                             {
@@ -1557,61 +1489,69 @@ namespace FairControlManagement.Controllers
                                 return RedirectToAction("Index");
                             }
 
+                            try
+                            {
+                                // Save to table downloadtext
+                                string bookNosCombined = string.Join(",", selectedBooks);
+                                string salesNos = string.Join(",", updatedOrderDetails.Select(o => o.SALES_NO).Distinct());
+                                string custId = updatedOrderDetails.Select(o => o.CUSTID).FirstOrDefault() ?? "Unknown";
+                                string fairCode = updatedOrderDetails.Select(o => o.FAIR_STATEMENT_CODE).FirstOrDefault() ?? "Unknown";
+                                string fairIdsCombined = string.Join(",", fairsIds);
+                                int headId;
 
-                            // Save to table downloadtext
-
-                            string bookNosCombined = string.Join(",", selectedBooks);
-                            string salesNos = string.Join(",", updatedOrderDetails.Select(o => o.SALES_NO).Distinct());
-                            string custId = updatedOrderDetails.Select(o => o.CUSTID).FirstOrDefault() ?? "Unknown";
-                            string fairCode = updatedOrderDetails.Select(o => o.FAIR_STATEMENT_CODE).FirstOrDefault() ?? "Unknown";
-                            string fairIdsCombined = string.Join(",", fairsIds);
-                            int headId;
-
-                            using (var cmd = new SqlCommand(@"
+                                using (var cmd = new SqlCommand(@"
                                 INSERT INTO FCM_DOWNLOADTEXT_HEADER
                                 (FAIR_ID, SALES_NO, BOOK_NO, TOT_QTY, TOT_NET_PRICE_EXCVAT, TOT_NET_PRICE_INCVAT, TOT_VAT, CREATED_BY, CREATE_ON, FAIR_STATEMENT_CODE, CUST_ID)
                                 OUTPUT INSERTED.HEAD_ID
                                 VALUES (@FAIR_ID, @SALES_NO, @BOOK_NO, @TOT_QTY, @TOT_NET_PRICE_EXCVAT, @TOT_NET_PRICE_INCVAT, @TOT_VAT, @CREATED_BY, @CREATE_ON, @FAIR_STATEMENT_CODE, @CUST_ID)",
-                                conn, transaction))
-                            {
-                                cmd.Parameters.AddWithValue("@FAIR_ID", fairIdsCombined);
-                                cmd.Parameters.AddWithValue("@SALES_NO", salesNos);
-                                cmd.Parameters.AddWithValue("@BOOK_NO", bookNosCombined);
-                                cmd.Parameters.AddWithValue("@TOT_QTY", totalQtyTempAll);
-                                cmd.Parameters.AddWithValue("@TOT_NET_PRICE_EXCVAT", totalNetPriceExcvatTempAll);
-                                cmd.Parameters.AddWithValue("@TOT_NET_PRICE_INCVAT", totalNetPriceIncvatTempAll);
-                                cmd.Parameters.AddWithValue("@TOT_VAT", totalVatTempAll);
-                                cmd.Parameters.AddWithValue("@CREATED_BY", empId);
-                                cmd.Parameters.AddWithValue("@CREATE_ON", DateTime.Now);
-                                cmd.Parameters.AddWithValue("@FAIR_STATEMENT_CODE", fairCode);
-                                cmd.Parameters.AddWithValue("@CUST_ID", custId);
+                                    conn, transaction))
+                                {
+                                    cmd.Parameters.AddWithValue("@FAIR_ID", fairIdsCombined);
+                                    cmd.Parameters.AddWithValue("@SALES_NO", salesNos);
+                                    cmd.Parameters.AddWithValue("@BOOK_NO", bookNosCombined);
+                                    cmd.Parameters.AddWithValue("@TOT_QTY", totalQtyTempAll);
+                                    cmd.Parameters.AddWithValue("@TOT_NET_PRICE_EXCVAT", totalNetPriceExcvatTempAll);
+                                    cmd.Parameters.AddWithValue("@TOT_NET_PRICE_INCVAT", totalNetPriceIncvatTempAll);
+                                    cmd.Parameters.AddWithValue("@TOT_VAT", totalVatTempAll);
+                                    cmd.Parameters.AddWithValue("@CREATED_BY", empId);
+                                    cmd.Parameters.AddWithValue("@CREATE_ON", DateTime.Now);
+                                    cmd.Parameters.AddWithValue("@FAIR_STATEMENT_CODE", fairCode);
+                                    cmd.Parameters.AddWithValue("@CUST_ID", custId);
 
-                                headId = (int)await cmd.ExecuteScalarAsync();
-                            }
+                                    headId = (int)await cmd.ExecuteScalarAsync();
+                                }
 
 
-                            foreach (var detail in updatedOrderDetails)
-                            {
-                                using (var cmd = new SqlCommand(@"
+                                foreach (var detail in updatedOrderDetails)
+                                {
+                                    using (var cmd = new SqlCommand(@"
                                 INSERT INTO FCM_DOWNLOADTEXT_ITEM
                                 (BOOK_NO, BILL_NO, LINE_ITEM, BILL_DATE, PLANT, STGE_LOC, ITEM_SKU, QTY, NET_PRICE_EXCVAT, SALES_NO, HEAD_ID)
                                 VALUES (@BOOK_NO, @BILL_NO, @LINE_ITEM, @BILL_DATE, @PLANT, @STGE_LOC, @ITEM_SKU, @QTY, @NET_PRICE_EXCVAT, @SALES_NO, @HEAD_ID)",
-                                    conn, transaction))
-                                {
-                                    cmd.Parameters.AddWithValue("@BOOK_NO", detail.BOOK_NO ?? (object)DBNull.Value);
-                                    cmd.Parameters.AddWithValue("@BILL_NO", detail.BILL_NO ?? (object)DBNull.Value);
-                                    cmd.Parameters.AddWithValue("@LINE_ITEM", detail.LINE_ITEM ?? (object)DBNull.Value);
-                                    cmd.Parameters.AddWithValue("@BILL_DATE", detail.BILL_DATE ?? (object)DBNull.Value);
-                                    cmd.Parameters.AddWithValue("@PLANT", detail.PLANT ?? (object)DBNull.Value);
-                                    cmd.Parameters.AddWithValue("@STGE_LOC", detail.STGE_LOC ?? (object)DBNull.Value);
-                                    cmd.Parameters.AddWithValue("@ITEM_SKU", detail.ITEM_SKU ?? (object)DBNull.Value);
-                                    cmd.Parameters.AddWithValue("@QTY", detail.QTY ?? 0);
-                                    cmd.Parameters.AddWithValue("@NET_PRICE_EXCVAT", detail.NEW_NET_PRICE_EXCVAT ?? 0);
-                                    cmd.Parameters.AddWithValue("@SALES_NO", detail.SALES_NO ?? (object)DBNull.Value);
-                                    cmd.Parameters.AddWithValue("@HEAD_ID", headId);
+                                        conn, transaction))
+                                    {
+                                        cmd.Parameters.AddWithValue("@BOOK_NO", detail.BOOK_NO ?? (object)DBNull.Value);
+                                        cmd.Parameters.AddWithValue("@BILL_NO", detail.BILL_NO ?? (object)DBNull.Value);
+                                        cmd.Parameters.AddWithValue("@LINE_ITEM", detail.LINE_ITEM ?? (object)DBNull.Value);
+                                        cmd.Parameters.AddWithValue("@BILL_DATE", detail.BILL_DATE ?? (object)DBNull.Value);
+                                        cmd.Parameters.AddWithValue("@PLANT", detail.PLANT ?? (object)DBNull.Value);
+                                        cmd.Parameters.AddWithValue("@STGE_LOC", detail.STGE_LOC ?? (object)DBNull.Value);
+                                        cmd.Parameters.AddWithValue("@ITEM_SKU", detail.ITEM_SKU ?? (object)DBNull.Value);
+                                        cmd.Parameters.AddWithValue("@QTY", detail.QTY ?? 0);
+                                        cmd.Parameters.AddWithValue("@NET_PRICE_EXCVAT", detail.NEW_NET_PRICE_EXCVAT ?? 0);
+                                        cmd.Parameters.AddWithValue("@SALES_NO", detail.SALES_NO ?? (object)DBNull.Value);
+                                        cmd.Parameters.AddWithValue("@HEAD_ID", headId);
 
-                                    await cmd.ExecuteNonQueryAsync();
+                                        await cmd.ExecuteNonQueryAsync();
+                                    }
                                 }
+                            }
+
+                            catch (Exception ex)
+                            {
+                                await transaction.RollbackAsync();
+                                TempData["ErrorMessage"] = "ไม่สามารถบันทึกข้อมูลได้: " + ex.Message;
+                                return RedirectToAction("Index");
                             }
 
                             //ดาวน์โหลดไฟล์
@@ -1641,20 +1581,17 @@ namespace FairControlManagement.Controllers
                                 });
                             }
 
-
                             await transaction.CommitAsync();
 
                             var fairsLog = string.Join(",", selectedList.Select(x => x.FairId).Distinct());
-                            var groupedByFairAndBill = updatedOrderDetails.GroupBy(o => new { BillDate = o.BILL_DATE?.Date });
+                            var groupedByBill = updatedOrderDetails.GroupBy(o => new { BillDate = o.BILL_DATE?.Date });
                             var logDetails = new List<object>();
 
-                            foreach (var group in groupedByFairAndBill)
+                            foreach (var group in groupedByBill)
                             {
                                 
                                 var billDate = group.Key.BillDate?.ToString("yyyy-MM-dd");
-                                var bookNos = group
-                                    .Select(o => o.BOOK_NO)
-                                    .Distinct()
+                                var bookNos = group.Select(o => o.BOOK_NO).Distinct()
                                     .Where(b => !string.IsNullOrWhiteSpace(b))
                                     .ToList();
 
