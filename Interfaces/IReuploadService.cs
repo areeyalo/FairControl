@@ -1,0 +1,11 @@
+﻿using FairControlManagement.Models;
+using Microsoft.AspNetCore.Mvc.Rendering;
+
+namespace FairControlManagement.Interfaces
+{
+    public interface IReuploadService
+    {
+        Task<List<SelectListItem>> GetListReserveBookByFairId(int fairId);
+        Task<List<SelectListItem>> GetFairNamebyLastNYear(int lastnYear);
+    }
+}

@@ -13,7 +13,7 @@
 
         <h6 class="text-uppercase text-muted ls-1 mb-1">Approved Files</h6>
         <h2 class="fw-bold pt-2" style="font-size: 24px;">อนุมัติข้อมูลการขาย</h2>
-        <br />
+        <hr style="solid #000; width: 100%;">
 
         <div class="row justify-content-center">
             <div class="col-md-3">
@@ -93,9 +93,12 @@
         </form>
 
         </<div>
+            <div class="d-flex justify-content-between align-items-center mt-5">
+                <h4 class="fw-bold">ข้อมูลการขายทั้งหมด</h4>
 
 
-            <h4 class="fw-bold mt-5">ข้อมูลการขายทั้งหมด</h4>
+            </div>
+
             <br />
             <div class="table-responsive " style="font-size : 14px;">
                 <table class="table">
@@ -118,7 +121,8 @@
                             <th colspan="3" style="white-space: nowrap; background-color: #BEA9DF" ;>ใบกำกับภาษีอย่างย่อ</th>
                             <th colspan="4" style="white-space: nowrap; background-color: #9DCAEB" ;>ใบกำกับภาษีเต็มรูปแบบ</th>
                             <th colspan="4" style="white-space: nowrap; background-color: #AEDCAE" ;>รวมใบกำกับภาษี</th>
-
+                            <th colspan="3" style="white-space: nowrap; background-color: #9DCAEB" ;>ใบกำกับภาษีเต็มรูปแบบ (PDF)</th>
+                            <th colspan="3" style="white-space: nowrap; background-color: #AEDCAE" ;>รวมใบกำกับภาษี (PDF)</th>
                             <th rowspan="3">Files Total</th>
                             <th rowspan="3">Files Order</th>
                             <th rowspan="3">Files Tax</th>
@@ -137,12 +141,16 @@
 
                             <th style=" background-color: #CDEBC5" ;>Bill No</th>
                             <th style=" background-color: #CDEBC5" ;>Qty</th>
-
-
-
-
                             <th style=" background-color: #DDF2D1" ;>SumAmt ExcVat</th>
                             <th style=" background-color: #DDF2D1" ;>SumAmt IncVat</th>
+
+                            <th rowspan="2" style=" background-color: #C3EEFA" ;>Bill No</th>
+                            <th rowspan="2" style=" background-color: #C3EEFA" ;>Qty</th>
+                            <th rowspan="2" style=" background-color: #C3EEFA" ;>Amt Incvat</th>
+
+                            <th rowspan="2" style=" background-color: #CDEBC5" ;>Bill No</th>
+                            <th rowspan="2" style=" background-color: #CDEBC5" ;>Qty</th>
+                            <th rowspan="2" style=" background-color: #CDEBC5" ;>Amt Incvat</th>
                         </tr>
 
 
@@ -184,7 +192,11 @@
                                             @if (firstBookRow)
                                             {
                                                 <td class="text-center">
-                                                    <input type="checkbox" class="row-checkbox" name="selectedBookId" value="@item.BOOK_ID">
+                                                    <input type="checkbox" class="row-checkbox"
+                                                           name="selectedBookId"
+                                                           value="@item.BOOK_ID"
+                                                           data-bookno="@item.BOOK_NO"
+                                                           data-incorrect="@item.IS_INCORRECT.ToString().ToLower()">
                                                 </td>
                                                 <td rowspan="@fileList.Count" class="text-end">@rowIndex</td>
                                                 <td rowspan="@fileList.Count" class="text-end">@item.FAIR_ID</td>
@@ -224,46 +236,144 @@
 
 
 
-                                            <td class="text-end" style="background-color: #C3EEFA">
-                                                @(string.IsNullOrEmpty(item.BILL_TAX_ID) || item.BILL_TAX_ID == "0" ? "-" : item.BILL_TAX_ID)
-                                            </td>
-
-                                            <td class="text-end" style=" background-color: #C3EEFA" ;>
-                                                @(item.TOTAL_QTY_BILLTAX.HasValue && item.TOTAL_QTY_BILLTAX != 0 ? item.TOTAL_QTY_BILLTAX.Value.ToString("N0") : "-")
-                                            </td>
-                                            <td class="text-end" style=" background-color: #C3EEFA" ;>
-                                                @(item.SUM_EXCAMT_BILLTAX.HasValue && item.SUM_EXCAMT_BILLTAX.HasValue && item.SUM_EXCAMT_BILLTAX.Value != 0
-                                                    ? item.SUM_EXCAMT_BILLTAX.Value.ToString("N2")
-                                                    : "-")
-                                            </td>
-                                            <td class="text-end" style=" background-color: #C3EEFA" ;>
-                                                @(item.SUM_AMT_BILLTAX.HasValue && item.SUM_AMT_BILLTAX.HasValue && item.SUM_AMT_BILLTAX.Value != 0
-                                                    ? item.SUM_AMT_BILLTAX.Value.ToString("N2")
-                                                    : "-")
-                                            </td>
+                                            <td class="text-end" style="background-color:#C3EEFA;">
+                                                <span style="@(item.DIFF_BILL_TAX_ID
+                                                                                    ? "color:red; font-weight:bold; text-decoration:none;"
+                                                                                    : "color:inherit; text-decoration:none;")">
+                                    @(string.IsNullOrEmpty(item.BILL_TAX_ID) || item.BILL_TAX_ID == "0"
+                                                                        ? "-"
+                                                                        : item.BILL_TAX_ID)
+                                </span>
+                            </td>
 
 
+                            <td class="text-end" style="background-color:#C3EEFA;">
+                                <span style="@(item.DIFF_TOTAL_QTY_BILLTAX
+                                                                                    ? "color:red; font-weight:bold; text-decoration:none;"
+                                                                                    : "color:inherit; text-decoration:none;")">
+                                    @(item.TOTAL_QTY_BILLTAX.HasValue && item.TOTAL_QTY_BILLTAX != 0
+                                                                        ? item.TOTAL_QTY_BILLTAX.Value.ToString("N0")
+                                                                        : "-")
+                                                                          </span>
+                                                                      </td>
+                                                                      <td class="text-end" style=" background-color: #C3EEFA" ;>
+                                @(item.SUM_EXCAMT_BILLTAX.HasValue && item.SUM_EXCAMT_BILLTAX.HasValue && item.SUM_EXCAMT_BILLTAX.Value != 0
+                                                                ? item.SUM_EXCAMT_BILLTAX.Value.ToString("N2")
+                                                                : "-")
+                            </td>
+                            <td class="text-end" style="background-color:#C3EEFA;">
+                                <span style="@(item.DIFF_SUM_AMT_BILLTAX
+                                                                                    ? "color:red; font-weight:bold; text-decoration:none;"
+                                                                                    : "color:inherit; text-decoration:none;")">
+                                    @(item.SUM_AMT_BILLTAX.HasValue && item.SUM_AMT_BILLTAX.Value != 0
+                                                                        ? item.SUM_AMT_BILLTAX.Value.ToString("N2")
+                                                                        : "-")
+                                </span>
+                            </td>
 
 
-                                            <td class="text-end" style="background-color: #CDEBC5">
-                                                @(item.TOTAL_BILL == 0 ? "-" : item.TOTAL_BILL.ToString())
-                                            </td>
-                                            <td class="text-end" style=" background-color: #CDEBC5" ;>
-                                                @(item.TOTAL_QTY.HasValue && item.TOTAL_QTY != 0 ? item.TOTAL_QTY.Value.ToString("N0") : "-")
-                                            </td>
+
+                            <td class="text-end" style="background-color:#CDEBC5;">
+                                <span style="@(item.DIFF_TOTAL_BILL
+                                                                                                                          ? "color:red; font-weight:bold; text-decoration:none;"
+                                                                                                                          : "color:inherit; text-decoration:none;")">
+                                    @(item.TOTAL_BILL.HasValue && item.TOTAL_BILL.Value != 0
+                                                                        ? item.TOTAL_BILL.Value.ToString("N0")
+                                                                        : "-")
+                                </span>
+                            </td>
 
 
 
-                                            <td class="text-end" style="background-color: #DDF2D1" ;>
-                                                @(item.TOTAL_AMOUNT_BEFORE_VAT.HasValue && item.TOTAL_AMOUNT_BEFORE_VAT.HasValue && item.TOTAL_AMOUNT_BEFORE_VAT.Value != 0
-                                                    ? item.TOTAL_AMOUNT_BEFORE_VAT.Value.ToString("N2")
-                                                    : "-")
-                                            </td>
-                                            <td class="text-end" style="background-color: #DDF2D1" ;>
-                                                @(item.TOTAL_AMOUNT.HasValue && item.TOTAL_AMOUNT.HasValue && item.TOTAL_AMOUNT.Value != 0
-                                                    ? item.TOTAL_AMOUNT.Value.ToString("N2")
-                                                    : "-")
-                                            </td>
+
+                            <td class="text-end" style="background-color:#CDEBC5;">
+                                <span style="@(item.DIFF_TOTAL_QTY
+                                                                                    ? "color:red; font-weight:bold; text-decoration:none;"
+                                                                                    : "color:inherit; text-decoration:none;")">
+                                    @(item.TOTAL_QTY.HasValue && item.TOTAL_QTY.Value != 0
+                                                                        ? item.TOTAL_QTY.Value.ToString("N0")
+                                                                        : "-")
+                                                                          </span>
+                                                                      </td>
+
+                            <td class="text-end" style="background-color: #DDF2D1" ;>
+                                @(item.TOTAL_AMOUNT_BEFORE_VAT.HasValue && item.TOTAL_AMOUNT_BEFORE_VAT.HasValue && item.TOTAL_AMOUNT_BEFORE_VAT.Value != 0
+                                                                ? item.TOTAL_AMOUNT_BEFORE_VAT.Value.ToString("N2")
+                                                                : "-")
+                            </td>
+
+                            <td class="text-end" style="background-color:#CDEBC5;">
+                                <span style="@(item.DIFF_TOTAL_AMOUNT
+                                                                                    ? "color:red; font-weight:bold; text-decoration:none;"
+                                                                                    : "color:inherit; text-decoration:none;")">
+                                    @(item.TOTAL_AMOUNT.HasValue && item.TOTAL_AMOUNT.Value != 0
+                                                                        ? item.TOTAL_AMOUNT.Value.ToString("N2")
+                                                                        : "-")
+                                </span>
+                            </td>
+
+
+
+                            <td class="text-end" style="background-color:#C3EEFA;">
+                                <span style="@(item.DIFF_BILL_TAX_ID
+                                                                                    ? "color:red; font-weight:bold; text-decoration:none;"
+                                                                                    : "color:inherit; text-decoration:none;")">
+                                    @(item.TAX_TOTAL_BILL_REPORT.HasValue && item.TAX_TOTAL_BILL_REPORT.Value != 0
+                                                                        ? item.TAX_TOTAL_BILL_REPORT.Value.ToString("N0")
+                                                                        : "-")
+                                </span>
+                            </td>
+
+                            <td class="text-end" style="background-color:#C3EEFA;">
+                                <span style="@(item.DIFF_TOTAL_QTY_BILLTAX
+                                                                                    ? "color:red; font-weight:bold; text-decoration:none;"
+                                                                                    : "color:inherit; text-decoration:none;")">
+                                    @(item.TAX_TOTAL_QTY_REPORT.HasValue && item.TAX_TOTAL_QTY_REPORT.Value != 0
+                                                                        ? item.TAX_TOTAL_QTY_REPORT.Value.ToString("N0")
+                                                                        : "-")
+                                </span>
+                            </td>
+
+                            <td class="text-end" style="background-color:#C3EEFA;">
+                                <span style="@(item.DIFF_SUM_AMT_BILLTAX
+                                                                                    ? "color:red; font-weight:bold; text-decoration:none;"
+                                                                                    : "color:inherit; text-decoration:none;")">
+                                    @(item.TAX_TOTAL_AMOUNT_REPORT.HasValue && item.TAX_TOTAL_AMOUNT_REPORT.Value != 0
+                                                                        ? item.TAX_TOTAL_AMOUNT_REPORT.Value.ToString("N2")
+                                                                        : "-")
+                                </span>
+                            </td>
+
+
+                            <td class="text-end" style="background-color:#CDEBC5;">
+                                <span style="@(item.DIFF_TOTAL_BILL
+                                                                                    ? "color:red; font-weight:bold; text-decoration:none;"
+                                                                                    : "color:inherit; text-decoration:none;")">
+                                    @(item.TOTAL_BILLNO_REPORT.HasValue && item.TOTAL_BILLNO_REPORT.Value != 0
+                                                                        ? item.TOTAL_BILLNO_REPORT.Value.ToString("N0")
+                                                                        : "-")
+                                </span>
+                            </td>
+
+                            <td class="text-end" style="background-color:#CDEBC5;">
+                                <span style="@(item.DIFF_TOTAL_QTY
+                                                                                                                          ? "color:red; font-weight:bold; text-decoration:none;"
+                                                                                                                          : "color:inherit; text-decoration:none;")">
+                                    @(item.TOTAL_QTY_REPORT.HasValue && item.TOTAL_QTY_REPORT.Value != 0
+                                                                        ? item.TOTAL_QTY_REPORT.Value.ToString("N0")
+                                                                        : "-")
+                                </span>
+                            </td>
+
+                            <td class="text-end" style="background-color:#CDEBC5;">
+                                <span style="@(item.DIFF_TOTAL_AMOUNT
+                                                                                    ? "color:red; font-weight:bold; text-decoration:none;"
+                                                                                    : "color:inherit; text-decoration:none;")">
+                                    @(item.TOTAL_AMOUNT_REPORT.HasValue && item.TOTAL_AMOUNT_REPORT.Value != 0
+                                                                        ? item.TOTAL_AMOUNT_REPORT.Value.ToString("N2")
+                                                                        : "-")
+                                </span>
+                            </td>
 
 
                                             <td class="text-end">
@@ -327,6 +437,14 @@
                             var totalBill = Model.FairData.Sum(f => f.TOTAL_BILL ?? 0);
                             var totalQty = Model.FairData.Sum(f => f.TOTAL_QTY ?? 0);
                             var totalAmount = Model.FairData.Sum(f => f.TOTAL_AMOUNT ?? 0);
+                            var totalQtyPdf = Model.FairData.Sum(f => f.NET_QUANTITY ?? 0);
+                            var totalAmountPdf= Model.FairData.Sum(f => f.NET_AMOUNT ?? 0);
+                            var taxTotalBillReport = Model.FairData.Sum(f => f.TAX_TOTAL_BILL_REPORT ?? 0);
+                            var taxTotalQtyReport = Model.FairData.Sum(f => f.TAX_TOTAL_QTY_REPORT ?? 0);
+                            var taxTotalAmtReport = Model.FairData.Sum(f => f.TAX_TOTAL_AMOUNT_REPORT ?? 0);
+                            var totalBillNoReport = Model.FairData.Sum(f => f.TOTAL_BILLNO_REPORT ?? 0);
+                            var totalQtyReport = Model.FairData.Sum(f => f.TOTAL_QTY_REPORT ?? 0);
+                            var totalAmtReport = Model.FairData.Sum(f => f.TOTAL_AMOUNT_REPORT ?? 0);
 
                             <tr style="font-weight: bold; background-color: #f8f9fa;">
                                 <td class="text-center" colspan="10">รวม</td>
@@ -345,6 +463,14 @@
                                 <td class="text-end" style="background-color: #DDF2D1">@totalAmtExVat.ToString("N2")</td>
                                 <td class="text-end" style="background-color: #DDF2D1">@totalAmount.ToString("N2")</td>
 
+                                <td class="text-end" style="background-color: #C3EEFA">@taxTotalBillReport.ToString("N0")</td>
+                                <td class="text-end" style="background-color: #C3EEFA">@taxTotalQtyReport.ToString("N0")</td>
+                                <td class="text-end" style="background-color: #C3EEFA">@taxTotalAmtReport.ToString("N2")</td>
+
+                                <td class="text-end" style="background-color: #CDEBC5">@totalBillNoReport.ToString("N0")</td>
+                                <td class="text-end" style="background-color: #CDEBC5">@totalQtyReport.ToString("N0")</td>
+                                <td class="text-end" style="background-color: #CDEBC5">@totalAmtReport.ToString("N2")</td>
+
                                 <td colspan="3"></td>
                             </tr>
                         }
@@ -353,15 +479,37 @@
 
                 </table>
             </div>
+            @{
+                bool hasIncorrectFile = Model.FairData != null && Model.FairData.Any(f => f.IS_INCORRECT);
+            }
 
             @if (Model.FairData != null && Model.FairData.Any())
             {
-                <div class="d-flex justify-content-end w-100 mt-3">
-                    <button type="button" class="btn fw-bold text-white px-4" id="approveButton" data-bs-toggle="modal" data-bs-target="#saveModal" style="background-color: #2dce89;">
-                        Approved
+                <div class="d-flex justify-content-end w-100 mt-3 gap-2">
+
+                
+                    @if (hasIncorrectFile)
+                    {
+                        <button type="button"
+                                id="btnReject"
+                                class="btn btn-reject fw-bold text-white px-4"
+                                data-bs-toggle="modal"
+                                data-bs-target="#rejectModal">
+                            <i class="bi bi-x-circle-fill me-1"></i> Reject
+                        </button>
+                    }
+
+                    <button type="button"
+                            id="approveButton"
+                            class="btn btn-approve fw-bold text-white px-4"
+                            data-bs-toggle="modal"
+                            data-bs-target="#saveModal">
+                        <i class="bi bi-check-circle-fill me-1"></i> Approved
                     </button>
                 </div>
             }
+
+
         </div>
     </div>
 
@@ -415,23 +563,76 @@
                 <h5 class="modal-title" id="saveModalLabel">ยืนยันการอนุมัติ</h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
-            <div class="modal-body">
+
+            <div class="modal-body text-center">
                 <form id="saveForm" asp-action="Save" asp-controller="Approved" method="post">
                     <input type="hidden" name="SaveForm" value="Save" />
                     <input type="hidden" name="selectedBookIds" id="selectedBookIds" />
-                    <p>คุณต้องการจะอนุมัติไฟล์ใช่ไหม?</p>
+                    <input type="hidden" id="incorrectBookIds" name="incorrectBookIds" />
+
+
+
+                    <div id="incorrectWarning" class="alert alert-warning text-start mx-auto d-none" style="max-width: 400px;">
+                        <strong>พบข้อมูล PDF ไม่ตรงกันใน BOOK ที่เลือก:</strong>
+                        <div id="incorrectBookList" class="mt-2 text-danger fw-bold"></div>
+                        <div class="mt-2">ต้องการยืนยันการอนุมัติ แม้ข้อมูลไม่ตรงหรือไม่?</div>
+                    </div>
+
+
+
+                    <div id="noteSection" class="mb-3 d-none">
+                        <input type="text"
+                               class="form-control text-center mx-auto"
+                               style="max-width: 300px;"
+                               name="ApprovedNote"
+                               id="ApprovedNote"
+                               placeholder="กรอกหมายเหตุ">
+                    </div>
+
+
+                    <p id="normalApproveText">คุณต้องการจะอนุมัติไฟล์ใช่ไหม?</p>
                 </form>
             </div>
+
             <div class="modal-footer">
                 <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-
-
-
-                <button type="submit" id="ConfirmSave" form="saveForm" data-bs-dismiss="modal" class="btn fw-bold text-white " style="background-color: #00802b;">Save</button>
+                <button type="submit" id="ConfirmSave" form="saveForm"
+                        class="btn fw-bold text-white"
+                        style="background-color: #00802b;">
+                    Approved
+                </button>
             </div>
         </div>
     </div>
 </div>
+
+<div class="modal fade" id="rejectModal" tabindex="-1" aria-labelledby="rejectModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header bg-danger text-white">
+                <h5 class="modal-title fw-bold" id="rejectModalLabel">
+                    <i class="bi bi-exclamation-triangle-fill me-2"></i> ยืนยันการ Reject
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+
+            <form asp-action="RejectData" method="post">
+                <div class="modal-body">
+                    <input type="hidden" name="selectedBookIds" id="selectedBookIdsReject" />
+                    <p>คุณต้องการ Reject ข้อมูลนี้ใช่หรือไม่?</p>
+
+                    
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-danger">Reject</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
 <div class="modal fade" id="saveSuccessModal" tabindex="-1" aria-labelledby="saveSuccessLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered modal-m">
         <div class="modal-content">
@@ -465,3 +666,14 @@
         });
     </script>
 }
+@if (TempData["ErrorMessage"] != null)
+{
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            var modal = new bootstrap.Modal(document.getElementById("warningModal"));
+            modal.show();
+            document.getElementById("warningModal").textContent = '@TempData["ErrorMessage"]';
+        });
+    </script>
+}
+

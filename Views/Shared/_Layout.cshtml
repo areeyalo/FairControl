@@ -28,12 +28,12 @@
         var userProfileJson = Context.Session.GetString("UserProfile");
         string fullName = "Guest";
 
-        if (!string.IsNullOrEmpty(userProfileJson))
-        {
-                var user = JsonConvert.DeserializeObject<UserName>(userProfileJson);
-                fullName = $"{user.EMP_NAME} {user.EMP_SURNAME}";
-        }
-        bool isAllowedRole = roleId == "1" || roleId == "2" || roleId == "4";
+    if (!string.IsNullOrEmpty(userProfileJson))
+    {
+        var user = JsonConvert.DeserializeObject<UserName>(userProfileJson);
+        fullName = $"{user.EMP_NAME} {user.EMP_SURNAME}";
+    }
+    bool isAllowedRole = roleId == "1" || roleId == "4" || roleId == "9";
 
         bool hideNavbar =
         string.IsNullOrEmpty(userProfileJson) ||
@@ -63,7 +63,7 @@
                         {
                             targetUrl = "/FCM/Approved";
                         }
-                        else if (roleId == "1" || roleId == "2")
+                        else if (roleId == "1" || roleId == "9")
                         {
                             targetUrl = "/FCM/Import";
                         }
@@ -91,7 +91,7 @@
 
     <div class="d-flex">
         <nav id="sidebar" class="sidebar">
-            @if (roleId == "1" || roleId == "2")
+            @if (roleId == "1" || roleId == "9")
             {
                 <a href="/FCM/Import" class="text-decoration-none text-dark">
                     <h5 class="mb-0 ms-4">Fair Control Management</h5>
@@ -125,9 +125,14 @@
                             <i class="fas fa-check-square me-1"></i> Approved Files
                         </a>
                     </li>
-
+                    <li class="nav-item ms-2 mt-2">
+                        <a class="nav-link" href="/FCM/Download">
+                            <i class="fa fa-download"></i> Download Files
+                        </a>
+                    </li>
+                  
                 }
-                else if (roleId == "2")
+                else if (roleId == "9")
                 {
                     <li class="nav-item ms-2 mt-2">
                         <a class="nav-link" href="/FCM/Status">
@@ -139,7 +144,12 @@
                             <i class="fas fa-file-import me-1"></i> Import files
                         </a>
                     </li>
-
+                    <li class="nav-item ms-2 mt-2">
+                        <a class="nav-link" href="/FCM/Download">
+                            <i class="fa fa-download"></i> Download files
+                        </a>
+                    </li>
+                 
                 }
 
                 else if (roleId == "4")

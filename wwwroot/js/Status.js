@@ -1,13 +1,42 @@
 ﻿document.addEventListener("DOMContentLoaded", function () {
     let startDate = document.querySelector("#FAIR_START_DATE");
     let endDate = document.querySelector("#FAIR_END_DATE");
+    let billStart = document.querySelector("#BILL_START_DATE");
+    let billEnd = document.querySelector("#BILL_END_DATE");
     let previousStartDate = startDate ? startDate.value : "";
     let previousEndDate = endDate ? endDate.value : "";
+    let previousbillStart = billStart ? billStart.value : "";
+    let previousbillEnd = billEnd ? billEnd.value : "";
     var modalMessage = document.getElementById("modalMessage");
     var warningModalEl = document.getElementById("warningModal");
     var warningModal = new bootstrap.Modal(warningModalEl);
     let searchButton = document.getElementById("searchButton");
     let modalLoading = new bootstrap.Modal(document.getElementById("modal-loading"));
+    const toggles = document.querySelectorAll(".toggle-form");
+
+    disableForm("#formFair", true);
+    disableForm("#formBill", true);
+
+    toggles.forEach(chk => {
+        chk.addEventListener("change", function () {
+            toggles.forEach(other => {
+                if (other !== this) {
+                    other.checked = false;
+                    disableForm(other.dataset.target, true);
+                }
+            });
+            disableForm(this.dataset.target, !this.checked);
+        });
+    });
+
+    function disableForm(formSelector, isDisabled) {
+        const form = document.querySelector(formSelector);
+        form.querySelectorAll("input, button").forEach(el => {
+            if (el.type !== "checkbox") {
+                el.disabled = isDisabled;
+            }
+        });
+    }
 
     document.querySelectorAll('[data-bs-toggle="tooltip"]').forEach(function (tooltipTriggerEl) {
         new bootstrap.Tooltip(tooltipTriggerEl);
@@ -42,7 +71,6 @@
         }
     }
 
-
     function checkStartDate() {
         if (startDate.value && endDate.value) {
             if (new Date(startDate.value) > new Date(endDate.value)) {
@@ -54,7 +82,30 @@
         }
     }
 
+    function checkBillEnd() {
+        if (billStart.value && billEnd.value) {
+            if (new Date(billEnd.value) < new Date(billStart.value)) {
+                showWarningModal("End Date cannot be less than Start Date.");
+                billEnd.value = previousbillEnd;
+            } else {
+                previousbillEnd = billEnd.value;
+            }
+        }
+    }
 
+    function checkBillStart() {
+        if (billStart.value && billEnd.value) {
+             if (new Date(billStart.value) > new Date(billEnd.value)) {
+                 showWarningModal("Start Date cannot be greater than End Date.");
+                 billStart.value = previousbillStart;
+             } else {
+                 previousbillStart = billStart.value;
+             }
+        }
+    }
+
+    billStart.addEventListener("change", checkBillStart);
+    billEnd.addEventListener("change", checkBillEnd);
     startDate.addEventListener("change", checkStartDate);
     endDate.addEventListener("change", checkEndDate);
 

@@ -40,6 +40,7 @@ builder.Services.AddScoped<LogServices, LogServices>();
 builder.Services.AddScoped<IDocumentService, DocumentService>();
 builder.Services.AddScoped<IDocumentRepository, DocumentRepository>();
 
+builder.Services.AddScoped<LoadDataServices, LoadDataServices>();
 var app = builder.Build();
 
 if (!app.Environment.IsDevelopment())

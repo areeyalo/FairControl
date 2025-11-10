@@ -39,7 +39,7 @@ namespace FairControlManagement.Controllers
                 return RedirectToAction("Index", "Login");
             }
             string selectedRole = HttpContext.Session.GetString("SelectedRole");
-            if (string.IsNullOrEmpty(selectedRole) || !(selectedRole == "1" || selectedRole == "2"))
+            if (string.IsNullOrEmpty(selectedRole) || !(selectedRole == "1" || selectedRole == "9"))
             {
                 HttpContext.Session.Remove("SelectedRole");
                 HttpContext.Session.Remove("SelectedRoleName");
@@ -55,14 +55,17 @@ namespace FairControlManagement.Controllers
                 DateTime endDate = DateTime.Now;
 
                 var fairs = _context.FairData
-                    .Where(f => f.FAIR_START_DATE >= startDate && f.FAIR_END_DATE <= endDate)
-                    .OrderByDescending(f => f.FAIR_END_DATE)
-                    .Select(f => new SelectListItem
-                    {
-                        Value = f.FAIR_ID.ToString(),
-                        Text = $"{f.FAIR_ID} - {f.FAIR_DESC} - ({f.FAIR_START_DATE:dd/MM/yyyy} - {f.FAIR_END_DATE:dd/MM/yyyy})"
-                    })
-                    .ToList();
+                     .Where(f => f.FAIR_STATUS != "D" &&
+                                 f.FAIR_START_DATE <= endDate && 
+                                 f.FAIR_END_DATE >= startDate)  
+                     .OrderByDescending(f => f.FAIR_END_DATE)
+                     .Select(f => new SelectListItem
+                     {
+                         Value = f.FAIR_ID.ToString(),
+                         Text = $"{f.FAIR_ID} - {f.FAIR_DESC} - ({f.FAIR_START_DATE:dd/MM/yyyy} - {f.FAIR_END_DATE:dd/MM/yyyy})"
+                     })
+                     .ToList();
+
 
                 List<FairDataDTO> fairData = GetFairData();
 
@@ -88,8 +91,10 @@ namespace FairControlManagement.Controllers
 
             var fairs = _context.FairData
                 .AsNoTracking()
-                .Where(f => (startDate == null || f.FAIR_START_DATE >= startDate) &&
-                            (endDate == null || f.FAIR_END_DATE <= endDate))
+                .Where(f => f.FAIR_STATUS != "D" &&
+                            (startDate == null || f.FAIR_END_DATE >= startDate) &&  
+                            (endDate == null || f.FAIR_START_DATE <= endDate)       
+                      )
                 .OrderByDescending(f => f.FAIR_END_DATE)
                 .Select(f => new SelectListItem
                 {
@@ -99,7 +104,7 @@ namespace FairControlManagement.Controllers
                 .ToList();
 
 
-           
+
             List<SelectListItem> list = new List<SelectListItem>();
             List<FairDataDTO> fairData = GetFairData();
             UploadFairData response = new UploadFairData
@@ -116,6 +121,7 @@ namespace FairControlManagement.Controllers
 
             return View("Index", response);
         }
+
         [HttpGet]
         public IActionResult GetFairHeadType(int fairId)
         {
@@ -179,7 +185,7 @@ namespace FairControlManagement.Controllers
 
 
                 var fairs = _context.FairData
-                    .Where(f => f.FAIR_START_DATE >= startDate && f.FAIR_END_DATE <= endDate)
+                    .Where(f => f.FAIR_START_DATE >= startDate && f.FAIR_END_DATE <= endDate && f.FAIR_STATUS != "D")
                     .OrderByDescending(f => f.FAIR_END_DATE)
                     .Select(f => new SelectListItem
                     {
@@ -313,7 +319,7 @@ namespace FairControlManagement.Controllers
                     if (duplicateBookFiles.Any())
                     {
                         var warningMessages = duplicateBookFiles
-                            .Select(kvp => $"BOOKID {kvp.Key} ไม่สามารถอัปโหลดซ้ำได้ เนื่องจากมีข้อมูลในระบบแล้ว ถูกอัปโหลดโดยรหัสพนักงาน = {createdBy}")
+                            .Select(kvp => $"BOOKID {kvp.Key} ไม่สามารถอัปโหลดซ้ำได้ เนื่องจากมีข้อมูลในระบบแล้ว ถูกอัปโหลดโดยรหัสพนักงาน {createdBy}")
                             .ToList();
 
                         ViewBag.WarningMessage = string.Join(Environment.NewLine, warningMessages);
@@ -760,7 +766,7 @@ namespace FairControlManagement.Controllers
                     string errorMesg = ex.Message;
                     transaction.Rollback();
                     _logger.LogError(ex, "Error while uploading file.");
-                    return Json(new { success = false, message = "❌ เกิดข้อผิดพลาดในการอัปโหลดไฟล์! กรุณาลองใหม่" });
+                    return BadRequest("❌ เกิดข้อผิดพลาดในการอัปโหลดไฟล์!");
                 }
                 
             }
@@ -1435,11 +1441,14 @@ namespace FairControlManagement.Controllers
                         TempData["warningModal"] = true; 
                         return RedirectToAction("Index");
                     }
-                 
+
 
                     var bookBillKeys = tempOrderFiles
-                        .Select(t => $"{t.BOOK_NO}::{t.BILL_NO}")
-                        .ToHashSet();
+                          .Select(t => $"{t.BOOK_NO}::{t.BILL_NO}")
+                          .OrderBy(x => x.Split("::")[0]) 
+                          .ThenBy(x => x.Split("::")[1])  
+                          .ToList();
+
 
                     var orderDetails = _context.ImportOrderFile
                         .Where(o => o.FLAG_DEL != "1" && o.BILL_STATUS != "cancelled")
@@ -1465,8 +1474,10 @@ namespace FairControlManagement.Controllers
                                 decimal priceBefDisIncVat = item.PRICE_BEF_DIS_INCVAT;
                                 decimal priceBefDisExcVat = Math.Round((priceBefDisIncVat * 100) / 107, 2);
                                 decimal netPriceIncVat = item.NETPRICE_INCVAT;
-                                decimal netPriceExcVat = Math.Round((netPriceIncVat * 100) / 107, 2);
-                                decimal vatPerItem = netPriceIncVat - netPriceExcVat;
+                                //decimal netPriceExcVat = Math.Round((netPriceIncVat * 100) / 107, 2);
+                                //decimal vatPerItem = netPriceIncVat - netPriceExcVat;
+                                decimal vatPerItem = Math.Round((item.NETPRICE_INCVAT * 7) / 107, 2);
+                                decimal netPriceExcVat = netPriceIncVat - vatPerItem;
 
                                 var tempItem = new ImportTempOrderItem
                                 {
@@ -1499,19 +1510,20 @@ namespace FairControlManagement.Controllers
 
                     var orderItems = allTempItems;
                     var groupedItems = orderItems
-                        .GroupBy(o => new { o.BOOK_NO, o.BILL_NO })
-                        .ToList();
+    .GroupBy(o => new { o.BOOK_NO, o.BILL_NO })
+    .ToList();
 
                     List<string> errorMessages = new List<string>();
-                    
                     List<ImportTempOrderItem> validTempItems = new List<ImportTempOrderItem>();
 
                     foreach (var group in groupedItems)
                     {
                         var sumVatLineItems = group.Sum(a => a.VAT_AMT);
                         decimal totalNetPriceIncVat = group.Sum(o => o.NET_PRICE_INCVAT);
-                        decimal totalNetPriceExcVat = Math.Round(totalNetPriceIncVat * 100 / 107, 2);
-                        decimal sumVatBill = totalNetPriceIncVat - totalNetPriceExcVat;
+                        //decimal totalNetPriceExcVat = Math.Round(totalNetPriceIncVat * 100 / 107, 2);
+                        //decimal sumVatBill = totalNetPriceIncVat - totalNetPriceExcVat;
+                        decimal sumVatBill = Math.Round(totalNetPriceIncVat * 7 / 107, 2);
+                        decimal totalNetPriceExcVat = totalNetPriceIncVat - sumVatBill;
                         decimal diff = sumVatBill - sumVatLineItems;
 
                         var firstNonFreeItem = group.FirstOrDefault(a => a.NET_PRICE_EXCVAT > 0);
@@ -1519,21 +1531,13 @@ namespace FairControlManagement.Controllers
                         if (firstNonFreeItem != null)
                         {
                             if (diff != 0)
-
                             {
                                 if (diff > 0.1m)
                                 {
                                     errorMessages.Add(
                                         $"BOOK_NO: {firstNonFreeItem.BOOK_NO}, BILL_NO: {firstNonFreeItem.BILL_NO}<br>" +
-                                         $"<span style='color: orange;'>มีค่า ADJUST_VAT = {diff:F2}</span><br>" +
-                                            $"<span style='color: orange;'>ค่า ADJUST_VAT ไม่ควรมากกว่า  0.10 กรุณาตรวจสอบใหม่</span>");
-
-
-                                    firstNonFreeItem.ADJUST_VAT = diff;
-                                    firstNonFreeItem.NEW_ADJUST_VAT = -diff;
-                                    firstNonFreeItem.NEW_VAT_AMT = firstNonFreeItem.VAT_AMT + diff;
-                                    firstNonFreeItem.NEW_NET_PRICE_EXCVAT = firstNonFreeItem.NET_PRICE_EXCVAT - diff;
-                                    
+                                        $"<span style='color: orange;'>มีค่า ADJUST_VAT = {diff:F2}</span><br>" +
+                                        $"<span style='color: orange;'>ค่า ADJUST_VAT ไม่ควรมากกว่า 0.10 กรุณาตรวจสอบใหม่</span>");
                                 }
 
                                 firstNonFreeItem.ADJUST_VAT = diff;
@@ -1546,10 +1550,21 @@ namespace FairControlManagement.Controllers
                                 firstNonFreeItem.NEW_VAT_AMT = firstNonFreeItem.VAT_AMT;
                                 firstNonFreeItem.NEW_NET_PRICE_EXCVAT = firstNonFreeItem.NET_PRICE_EXCVAT;
                             }
+
+                           
+                            foreach (var item in group)
+                            {
+                                if (item != firstNonFreeItem)
+                                {
+                                    item.NEW_NET_PRICE_EXCVAT = item.NET_PRICE_EXCVAT;
+                                    item.NEW_VAT_AMT = item.VAT_AMT;
+                                }
+                            }
                         }
 
                         validTempItems.AddRange(group);
                     }
+
 
                     _context.SaveChanges();
 

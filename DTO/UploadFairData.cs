@@ -44,8 +44,16 @@ namespace FairControlManagement.DTO
         public List<SelectListItem> selectFairItems { get; set; }
      
         public List<SelectListItem> fairDataList { get; set; }
+        public List<SelectListItem> SelectBillDateItems { get; set; }
+
+        public string BILL_DATE { get; set; }
 
         public int? SelectFairId { get; set; }
+
+        public string? SelectFairStatementCode { get; set; }
+        public bool IS_INCORRECT { get; set; }
+
+        public string? selectedCustId { get; set; }
         public int SelectCompanyId { get; set; }
     }
 
