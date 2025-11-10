@@ -74,6 +74,7 @@
                                 Book ที่ยังไม่อนุมัติ
                             </th>
                             <th class="text-center">Download Count</th>
+                            <th class="text-center">Download Time</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -94,6 +95,7 @@
                         BOOK_NO_STEP10 = f.BOOK_NO_STEP10,
                         BOOK_NO_STEP20 = f.BOOK_NO_STEP20,
                         DOWNLOADCOUNT = f.DOWNLOADCOUNT,
+                        DOWNLOADTIME = f.DOWNLOADTIME,
                         BILL_DATE = f.BILL_DATE
                         })
                                 .Distinct()
@@ -147,6 +149,10 @@
                                                 }
                                             }
                                         </td>
+                                        <td class="text-center">
+                                            <span style="color: #5c6bc0;">@fair.DOWNLOADTIME</span>
+                                        </td>
+
                                     </tr>
 
                                     firstRow = false;
@@ -233,10 +239,12 @@
         </div>
     </div>
 </div>
-
+    @{
+  
+        TempData.Keep("ErrorTable");
+    }
     <div class="modal fade" id="errorModal" tabindex="-1" aria-labelledby="errorModalLabel" aria-hidden="true">
-        <div class="modal-dialog @(TempData["ErrorTable"] != null ? "modal-l" : "")">
-           
+        <div class="modal-dialog @(TempData["ErrorTable"] != null ? "modal-xl" : "")">
             <div class="modal-content">
                 <div class="modal-header bg-danger text-white">
                     <h5 class="modal-title" id="errorModalLabel">เกิดข้อผิดพลาด</h5>
@@ -246,7 +254,7 @@
                 <div class="modal-body">
                     @if (TempData["ErrorTable"] != null)
                     {
-                        <div class="table-responsive" style="max-height:600px; overflow:auto;">
+                        <div class="table-responsive" style="max-height:80vh; overflow:auto;">
                             @Html.Raw(TempData["ErrorTable"])
                         </div>
                     }
@@ -257,13 +265,20 @@
                 </div>
 
                 <div class="modal-footer">
+                    @if (TempData["ErrorTable"] != null)
+                    {
+                        <form method="post" asp-action="ExportErrorTableToExcel">
+                            <button type="submit" class="btn btn-success">
+                                <i class="bi bi-file-earmark-excel"></i> Export Excel
+                            </button>
+                        </form>
+                    }
+
                     <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">ปิด</button>
                 </div>
             </div>
         </div>
     </div>
-
-
 
 <div class="modal fade" id="saveModal" tabindex="-1" aria-labelledby="saveModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">

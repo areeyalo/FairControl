@@ -111,6 +111,7 @@
             showModalLoading(text);
         }, 500);
     }
+
     document.querySelector('#ConfirmSave').addEventListener('click', function (e) {
         const selected = document.querySelectorAll('.row-checkbox:checked');
         if (selected.length === 0) {

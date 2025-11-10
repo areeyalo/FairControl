@@ -44,6 +44,7 @@ public partial class fairdatabaseContext : DbContext
     public DbSet<DownloadSalesHeader> DownloadSalesHeader { get; set; }
 
     public DbSet<DownloadSalesItem> DownloadSalesItem { get; set; }
+    public DbSet<ReportBookHeader> ReportBookHeader { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -280,11 +281,24 @@ public partial class fairdatabaseContext : DbContext
 
             entity.Property(e => e.CREATED_BY)
                 .HasMaxLength(10);
+
             entity.Property(e => e.APPROVED_BY)
               .HasMaxLength(10);
+
             entity.Property(e => e.APPROVED_ON).HasColumnType("datetime");
-            entity.Property(e => e.TOTAL_AMT_EXCVAT).HasColumnType("decimal(9,2)");
+
+            entity.Property(e => e.REJECTED_BY)
+           .HasMaxLength(10);
+
+            entity.Property(e => e.REJECTED_ON).HasColumnType("datetime");
+
+            entity.Property(e => e.APPROVED_RESULT)
+        .HasColumnType("nvarchar(MAX)");
+
+            entity.Property(e => e.TOTAL_AMT_EXCVAT).HasColumnType("decimal(9,2)")
+            ;
             entity.Property(e => e.SUM_EXCAMT_BILLTAX).HasColumnType("decimal(9,2)");
+
             entity.Property(e => e.STEP_ID)
              .HasColumnType("int");
 
@@ -299,6 +313,7 @@ public partial class fairdatabaseContext : DbContext
                .HasMaxLength(20);
             entity.Property(e => e.FAIR_HEAD_TYPE)
             .HasMaxLength(20);
+
 
             entity.HasOne(e => e.MasStep)
               .WithMany()
@@ -474,7 +489,7 @@ public partial class fairdatabaseContext : DbContext
 
 
             entity.Property(e => e.LOG_ACTION).HasMaxLength(100);
-            entity.Property(e => e.CREATE_ON).HasColumnType("datetime");
+            entity.Property(e => e.CREATED_ON).HasColumnType("datetime");
             entity.Property(e => e.CREATED_BY)
              .HasMaxLength(50);
 
@@ -739,6 +754,107 @@ public partial class fairdatabaseContext : DbContext
         .WithMany()
         .HasForeignKey(e => e.HEAD_ID)
         .HasConstraintName("FK_FCM_DOWNLOADTEXT_HEADER_ID");
+
+        });
+
+
+        modelBuilder.Entity<ReportBookHeader>(entity =>
+        {
+            entity.ToTable("FCM_REPORT_BOOK_HEADER");
+
+            entity.HasKey(e => e.REPORT_ID).HasName("PK_FCM_REPORT_BOOK_HEADER");
+
+            entity.Property(e => e.BOOK_ID)
+                 .HasMaxLength(50);
+
+            entity.Property(e => e.FAIR_ID)
+                .HasColumnType("int");
+
+            entity.Property(e => e.BILL_START).HasColumnType("int");
+
+            entity.Property(e => e.BILL_END).HasColumnType("int");
+
+            entity.Property(e => e.BOOK_DATE)
+            .HasColumnType("datetime");
+
+            entity.Property(e => e.FREE_QUANTITY)
+                 .HasColumnType("decimal(18,0)");
+
+            entity.Property(e => e.SALE_QUANTITY)
+                 .HasColumnType("decimal(18,0)");
+
+            entity.Property(e => e.SALE_AMOUNT)
+           .HasColumnType("decimal(18,2)");
+
+            entity.Property(e => e.NET_QUANTITY)
+          .HasColumnType("decimal(18,0)");
+
+            entity.Property(e => e.NET_AMOUNT)
+           .HasColumnType("decimal(18,2)");
+
+            entity.Property(e => e.TOTAL_CASH)
+            .HasColumnType("decimal(18,2)");
+
+            entity.Property(e => e.TOTAL_CREDIT_CARD)
+            .HasColumnType("decimal(18,2)");
+
+            entity.Property(e => e.TOTAL_QRCODE)
+          .HasColumnType("decimal(18,2)");
+
+            entity.Property(e => e.TOTAL_COUPON)
+            .HasColumnType("decimal(18,2)");
+
+
+            entity.Property(e => e.CASHIER_NAME)
+          .HasMaxLength(200);
+
+            entity.Property(e => e.TOTAL_QTY)
+            .HasColumnType("decimal(18,0)");
+
+            entity.Property(e => e.TOTAL_AMOUNT)
+            .HasColumnType("decimal(18,2)");
+
+            entity.Property(e => e.TAX_TOTAL_BILL).HasColumnType("int");
+
+
+            entity.Property(e => e.TAX_TOTAL_QTY)
+            .HasColumnType("decimal(18,0)");
+
+            entity.Property(e => e.TAX_TOTAL_AMOUNT)
+            .HasColumnType("decimal(18,0)");
+
+            entity.Property(e => e.TAX_TOTAL_VAT)
+            .HasColumnType("decimal(18,2)");
+
+            entity.Property(e => e.CREATED_BY)
+            .HasMaxLength(50);
+
+            entity.Property(e => e.CREATED_ON)
+            .HasColumnType("datetime");
+
+
+            entity.Property(e => e.CREATED_ON)
+            .HasColumnType("datetime");
+
+            entity.Property(e => e.FLAG_DEL)
+         .HasColumnType("bit")
+         .HasDefaultValue(false);
+
+            entity.Property(e => e.PATH_FILE)
+           .HasMaxLength(1000);
+
+            entity.Property(e => e.CANCEL_BILL_COUNT)
+             .HasColumnType("int");
+
+            entity.Property(e => e.CANCEL_BILL_NO)
+          .HasMaxLength(1000);
+
+            entity.Property(e => e.CANCEL_TOTAL_QTY)
+           .HasColumnType("decimal(18,0)");
+
+            entity.Property(e => e.CANCEL_TOTAL_AMOUNT)
+           .HasColumnType("decimal(18,2)");
+
 
         });
 

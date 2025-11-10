@@ -1,4 +1,6 @@
-﻿using FairControlManagement.Models;
+﻿using DocumentFormat.OpenXml.Drawing;
+using DocumentFormat.OpenXml.Presentation;
+using FairControlManagement.Models;
 
 namespace FairControlManagement.DTO
 {
@@ -68,7 +70,41 @@ namespace FairControlManagement.DTO
         public string BOOK_NO_STEP10 { get; set; }  
         public string BOOK_NO_STEP20 { get; set; }
         public int DOWNLOADCOUNT { get; set; }
+        public string DOWNLOADTIME { get; set; }
         public string VALIDATION_MESSAGE { get; set; }
+        
+        public int? SUM_QTY { get; set; }
+
+        public decimal? SUM_NEW_VAT_AMT { get; set; }
+
+        public decimal? SUM_NEW_NET_PRICE_EXCVAT { get; set; }
+        public decimal? SUM_NETPRICE_INCVAT { get; set; }
+        public decimal? NET_QUANTITY { get; set; }
+
+        public decimal? NET_AMOUNT { get; set; }
+
+        public decimal? TOTAL_QTY_REPORT { get; set; }
+        public decimal?  TOTAL_AMOUNT_REPORT { get; set; }
+
+        public int? TAX_TOTAL_BILL_REPORT { get; set; }
+
+        public decimal? TAX_TOTAL_QTY_REPORT { get; set; }
+
+        public decimal? TAX_TOTAL_AMOUNT_REPORT { get; set; }
+
+        public decimal? TAX_TOTAL_VAT_REPORT { get; set; }
+
+        public int? TOTAL_BILLNO_REPORT { get; set; }
+
+        public bool IS_INCORRECT { get; set; }
+
+        public bool DIFF_BILL_TAX_ID { get; set; }
+        public bool DIFF_TOTAL_QTY_BILLTAX { get; set; }
+        public bool DIFF_SUM_AMT_BILLTAX { get; set; }
+        public bool DIFF_TOTAL_BILL { get; set; }
+        public bool DIFF_TOTAL_QTY { get; set; }
+        public bool DIFF_TOTAL_AMOUNT { get; set; }
+
         public List<ImportTempTotalFile> ImportTempTotalFile { get; set; }
         public List<ImportTempOrderFile> ImportTempOrderFile { get; set; }
         public List<ImportTempTaxFile> ImportTempTaxFile { get; set; }

@@ -9,6 +9,11 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using Newtonsoft.Json;
+using ClosedXML.Excel;
+using HtmlAgilityPack;
+using System.Text;
+using Microsoft.AspNetCore.Mvc;
+
 
 namespace FairControlManagement.Controllers
 {
@@ -42,7 +47,7 @@ namespace FairControlManagement.Controllers
             }
 
             string selectedRole = HttpContext.Session.GetString("SelectedRole");
-            if (string.IsNullOrEmpty(selectedRole) || !(selectedRole == "1" || selectedRole == "6"))
+            if (string.IsNullOrEmpty(selectedRole) || !(selectedRole == "1" || selectedRole == "9"))
             {
                 HttpContext.Session.Remove("SelectedRole");
                 HttpContext.Session.Remove("SelectedRoleName");
@@ -237,11 +242,15 @@ namespace FairControlManagement.Controllers
                                      on upload.FILE_ID equals import.FILE_ID
                                      where upload.FLAG_DEL == "0"
                                            && upload.FAIR_STATEMENT_CODE == fairStatementCode
+                                           && import.BILL_DATE.HasValue
+                                           && import.BILL_DATE.Value.Date >= start.Date
+                                           && import.BILL_DATE.Value.Date <= end.Date
                                      select new
                                      {
                                          upload,
                                          import.BILL_DATE
                                      })
+
                               .ToList()
                               .GroupBy(x => new { x.upload.FAIR_ID, x.BILL_DATE })
                               .Select(group =>
@@ -267,39 +276,50 @@ namespace FairControlManagement.Controllers
 
 
                                   int downloadCount = 0;
+                                  DateTime? lastDownloadTime = null;
                                   if (firstFile.FAIR_ID.HasValue)
                                   {
                                       var logs = _context.Logs
-                                          .Where(l => l.LOG_ACTION == "DOWNLOAD" && l.LOG_DETAIL.Contains("DOWNLOAD FAIR ID :"))
-                                          .Select(l => l.LOG_DETAIL)
-                                          .ToList();
+                                         .Where(l => l.LOG_ACTION == "DOWNLOAD" && l.LOG_DETAIL.Contains("DOWNLOAD FAIR ID :"))
+                                         .Select(l => new { l.LOG_DETAIL, l.CREATED_ON })
+                                         .ToList();
+
 
                                       foreach (var log in logs)
                                       {
-                                          var match = System.Text.RegularExpressions.Regex.Match(log, @"DOWNLOAD FAIR ID\s*:\s*(\d+)");
+                                          var match = System.Text.RegularExpressions.Regex.Match(log.LOG_DETAIL, @"DOWNLOAD FAIR ID\s*:\s*(\d+)");
                                           if (!match.Success) continue;
 
                                           int fairIdInLog = int.Parse(match.Groups[1].Value);
                                           if (fairIdInLog != firstFile.FAIR_ID) continue;
 
-                                          int detailIndex = log.IndexOf("DETAIL:");
+                                          int detailIndex = log.LOG_DETAIL.IndexOf("DETAIL:");
                                           if (detailIndex < 0) continue;
 
-                                          string jsonPart = log.Substring(detailIndex + "DETAIL:".Length).Trim();
+                                          string jsonPart = log.LOG_DETAIL.Substring(detailIndex + "DETAIL:".Length).Trim();
                                           try
                                           {
                                               var details = System.Text.Json.JsonSerializer.Deserialize<List<DownloadDetail>>(jsonPart);
                                               if (details == null) continue;
 
-                                              downloadCount += details.Count(d =>
+                                              var count = details.Count(d =>
                                                   DateTime.TryParse(d.BILL_DATE, out var billDate)
                                                   && group.Key.BILL_DATE.HasValue
                                                   && billDate.Date == group.Key.BILL_DATE.Value.Date
                                               );
+
+                                              if (count > 0)
+                                              {
+                                                  downloadCount += count;
+                                                  
+                                                  if (!lastDownloadTime.HasValue || log.CREATED_ON > lastDownloadTime)
+                                                      lastDownloadTime = log.CREATED_ON;
+                                              }
                                           }
                                           catch { continue; }
                                       }
                                   }
+
 
                                   return new FairDataDTO
                                   {
@@ -320,6 +340,10 @@ namespace FairControlManagement.Controllers
                                       BOOK_NO_STEP20 = string.IsNullOrEmpty(bookNoStep20) ? "-" : bookNoStep20,
                                       BILL_DATE = group.Key.BILL_DATE,
                                       DOWNLOADCOUNT = downloadCount,
+                                      DOWNLOADTIME = lastDownloadTime.HasValue
+                                            ? lastDownloadTime.Value.ToString("dd/MM/yyyy HH:mm")
+                                            : "-"
+
                                   };
                               })
                               .Where(f => f != null)
@@ -361,7 +385,7 @@ namespace FairControlManagement.Controllers
             string ip = HttpContext.Connection.RemoteIpAddress?.ToString();
             string sap_url = "http://twcdev.wacoal.co.th:8000/sap/bc/srt/rfc/sap/Z_WS_TWC_SD_FAIR_PRINT?sap-client=500";
             string username = "twcpgm";
-            string password = "Pgm@052025";
+            string password = "Pgm@102025";
             string errorMsg = string.Empty;
 
             try
@@ -804,7 +828,6 @@ namespace FairControlManagement.Controllers
                  })
                  .ToList();
 
-
                 foreach (var g in groupedWithSale)
                 {
                     errors.Add($"<b>ITEM_SKU</b> : {g.Item}, <b>SOLD_QTY</b> : {g.SoldQty}, <b>PICK_QTY</b> : {g.PickQty},  <b>REMAIN</b> : {g.RequireQty}, " +
@@ -1099,11 +1122,11 @@ namespace FairControlManagement.Controllers
 
                         using (var writer = new StreamWriter(memoryStream, new UTF8Encoding(false), 1024, true))
                         {
-                            writer.WriteLine("BOOK|BILL|BILL_DATE|TAX_NO|IDENT-ID|EMP_ID|AMOUNT|VAT|PRICE|QTY|TEL|NAME|ADDRESS|POST");
+                            writer.WriteLine("BOOK|BILL|BILL_DATE|TAXINV|IDENT_ID|BRANCH_NO|TOTAMT_INCVAT|VAT|TOTAMT_EXCVAT|QTY|TEL|NAME|ADDRESS|POSTCODE");
 
                             foreach (var order in group)
                             {
-                                string line = string.Join(",",
+                                string line = string.Join("|",
                                     order.BOOK_NO,
                                     order.BILL_NO,
                                     order.BILL_DATE?.ToString("yyyyMMdd") ?? "",
@@ -1169,7 +1192,7 @@ namespace FairControlManagement.Controllers
                     }
                 }
 
-
+               
                 using (var conn = new SqlConnection(_context.Database.GetConnectionString()))
                 {
                     await conn.OpenAsync();
@@ -1366,6 +1389,8 @@ namespace FairControlManagement.Controllers
                                         SELECT 
                                             f.FAIR_ID,
                                             ot.BOOK_NO,
+
+
                                             SUM(ot.TOTAL_QTY) AS SUM_QTY,
                                             SUM(ot.TOTAL_NETAMT_INCVAT) AS SUM_NETPRICE_INCVAT
                                         FROM FCM_ORDER_TAX AS ot
@@ -1394,6 +1419,8 @@ namespace FairControlManagement.Controllers
                                     }
                                 }
                             }
+
+                            //SUM TAX.TXT
                             foreach (var fairId in fairsIds)
                             {
                                 foreach (var file in generatedFilePathsTax)
@@ -1627,5 +1654,111 @@ namespace FairControlManagement.Controllers
             }
 
         }
+        [HttpPost]
+        public IActionResult ExportErrorTableToExcel()
+        {
+            if (TempData["ErrorTable"] == null)
+                return BadRequest("ไม่มีข้อมูล ErrorTable");
+
+            string htmlTable = TempData["ErrorTable"].ToString();
+            var doc = new HtmlAgilityPack.HtmlDocument();
+            doc.LoadHtml(htmlTable);
+
+            using (var workbook = new XLWorkbook())
+            {
+                var worksheet = workbook.AddWorksheet("Sheet1");
+                int row = 1;
+
+              
+                var sections = doc.DocumentNode.SelectNodes("//h5");
+
+                if (sections != null)
+                {
+                    foreach (var section in sections)
+                    {
+                      
+                        worksheet.Cell(row, 1).Value = section.InnerText.Trim();
+                        worksheet.Cell(row, 1).Style.Font.Bold = true;
+                        worksheet.Cell(row, 1).Style.Font.FontSize = 16;
+                        worksheet.Cell(row, 1).Style.Font.FontColor = XLColor.White;
+                        worksheet.Cell(row, 1).Style.Fill.BackgroundColor = XLColor.FromHtml("#e51c23");
+                        worksheet.Range(row, 1, row, 5).Merge(); 
+                        row += 2;
+
+                 
+                        var table = section.NextSibling;
+                        while (table != null && table.Name != "table")
+                            table = table.NextSibling;
+
+                        if (table != null)
+                        {
+                            var headers = table.SelectNodes(".//thead/tr/th");
+                            var rows = table.SelectNodes(".//tbody/tr");
+                            if (headers != null)
+                            {
+                                for (int i = 0; i < headers.Count; i++)
+                                {
+                                    var cell = worksheet.Cell(row, i + 1);
+                                    cell.Value = headers[i].InnerText.Trim();
+                                    cell.Style.Font.Bold = true;
+                                    cell.Style.Font.FontSize = 13;
+                                    cell.Style.Fill.BackgroundColor = XLColor.FromHtml("#e0e0e0");
+                                    cell.Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
+                                    cell.Style.Alignment.Vertical = XLAlignmentVerticalValues.Center;
+                                    cell.Style.Border.OutsideBorder = XLBorderStyleValues.Thin;
+                                    cell.WorksheetColumn().Width = 20;
+
+                         
+                                    if (i == 3) 
+                                    {
+                                        cell.Style.Font.FontColor = XLColor.FromHtml("#e51c23");
+                                    }
+                                }
+                                worksheet.Row(row).Height = 22;
+                                row++;
+                            }
+
+                            if (rows != null)
+                            {
+                                foreach (var r in rows)
+                                {
+                                    var cells = r.SelectNodes("./td");
+                                    for (int i = 0; i < cells.Count; i++)
+                                    {
+                                        var cell = worksheet.Cell(row, i + 1);
+                                        cell.Value = cells[i].InnerText.Trim();
+                                        cell.Style.Font.FontSize = 12;
+                                        cell.Style.Alignment.Vertical = XLAlignmentVerticalValues.Center;
+                                        cell.Style.Border.OutsideBorder = XLBorderStyleValues.Thin;
+
+                                       
+                                        if (i == 3)
+                                        {
+                                            cell.Style.Font.FontColor = XLColor.FromHtml("#e51c23");
+                                        }
+                                    }
+                                    worksheet.Row(row).Height = 20;
+                                    row++;
+                                }
+                            }
+
+                            row += 2; 
+                        }
+                    }
+                }
+
+                worksheet.Columns().AdjustToContents();
+
+                using (var stream = new MemoryStream())
+                {
+                    workbook.SaveAs(stream);
+                    string fileName = $"ErrorReport_{DateTime.Now:ddMMyyyy}.xlsx";
+                    return File(stream.ToArray(),
+                        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                        fileName);
+                }
+            }
+        }
+
     }
 }

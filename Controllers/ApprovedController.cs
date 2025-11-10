@@ -56,7 +56,7 @@ namespace FairControlManagement.Controllers
                     DateTime endDate = DateTime.Now;
 
                 var fairs = _context.FairData
-                     .Where(f => f.FAIR_START_DATE >= startDate && f.FAIR_END_DATE <= endDate)
+                     .Where(f => f.FAIR_START_DATE <= endDate && f.FAIR_END_DATE >= startDate)
                      .Join(
                          _context.UploadsFile.Where(u => u.FLAG_DEL == "0" && u.STEP_ID != 20),
                          fair => fair.FAIR_ID,
@@ -100,11 +100,11 @@ namespace FairControlManagement.Controllers
         public IActionResult Search(DateTime? startDate = null, DateTime? endDate = null, string fairDesc = "")
         {
 
-
             var fairDataWithDates = (from uploadFile in _context.UploadsFile
                                      join fair in _context.FairData
-                                     on uploadFile.FAIR_ID equals fair.FAIR_ID
-                                     where uploadFile.FLAG_DEL == "0"  && uploadFile.STEP_ID != 20
+                                         on uploadFile.FAIR_ID equals fair.FAIR_ID
+                                     where uploadFile.FLAG_DEL == "0" && uploadFile.STEP_ID != 20
+                                           && fair.FAIR_START_DATE <= endDate && fair.FAIR_END_DATE >= startDate
                                      select new
                                      {
                                          fair.FAIR_ID,
@@ -112,22 +112,27 @@ namespace FairControlManagement.Controllers
                                          fair.FAIR_START_DATE,
                                          fair.FAIR_END_DATE
                                      })
-                                     .ToList();
-
+                          .Distinct()
+                          .ToList();
 
             if (startDate.HasValue && endDate.HasValue)
             {
                 fairDataWithDates = fairDataWithDates
-                    .Where(f => f.FAIR_START_DATE >= startDate.Value && f.FAIR_END_DATE <= endDate.Value)
+                    .Where(f => f.FAIR_START_DATE <= endDate.Value && f.FAIR_END_DATE >= startDate.Value)
                     .ToList();
             }
             else if (startDate.HasValue)
             {
-                fairDataWithDates = fairDataWithDates.Where(f => f.FAIR_START_DATE >= startDate.Value).ToList();
+
+                fairDataWithDates = fairDataWithDates
+                    .Where(f => f.FAIR_END_DATE >= startDate.Value)
+                    .ToList();
             }
             else if (endDate.HasValue)
             {
-                fairDataWithDates = fairDataWithDates.Where(f => f.FAIR_END_DATE <= endDate.Value).ToList();
+                fairDataWithDates = fairDataWithDates
+            .Where(f => f.FAIR_START_DATE <= endDate.Value)
+            .ToList();
             }
 
 
@@ -179,16 +184,13 @@ namespace FairControlManagement.Controllers
                 DateTime? end = null;
 
                 if (!DateTime.TryParseExact(startDate, "dd/MM/yyyy", CultureInfo.InvariantCulture, DateTimeStyles.None, out DateTime startParsed))
-                {
                     startParsed = DateTime.Now.AddMonths(-1);
-                }
                 start = startParsed;
 
                 if (!DateTime.TryParseExact(endDate, "dd/MM/yyyy", CultureInfo.InvariantCulture, DateTimeStyles.None, out DateTime endParsed))
-                {
                     endParsed = DateTime.Now;
-                }
                 end = endParsed;
+
 
 
 
@@ -203,20 +205,28 @@ namespace FairControlManagement.Controllers
                                              fair.FAIR_START_DATE,
                                              fair.FAIR_END_DATE
                                          }).ToList();
-                
+
                 if (start.HasValue && end.HasValue)
                 {
+
                     fairDataWithDates = fairDataWithDates
-                        .Where(f => f.FAIR_START_DATE >= start.Value && f.FAIR_END_DATE <= end.Value)
+                        .Where(f =>
+                            f.FAIR_START_DATE <= end.Value &&
+                            f.FAIR_END_DATE >= start.Value
+                        )
                         .ToList();
                 }
                 else if (start.HasValue)
                 {
-                    fairDataWithDates = fairDataWithDates.Where(f => f.FAIR_START_DATE >= start.Value).ToList();
+                    fairDataWithDates = fairDataWithDates
+                        .Where(f => f.FAIR_END_DATE >= start.Value)
+                        .ToList();
                 }
                 else if (end.HasValue)
                 {
-                    fairDataWithDates = fairDataWithDates.Where(f => f.FAIR_END_DATE <= end.Value).ToList();
+                    fairDataWithDates = fairDataWithDates
+                        .Where(f => f.FAIR_START_DATE <= end.Value)
+                        .ToList();
                 }
 
                 if (!string.IsNullOrEmpty(fairDesc))
@@ -237,8 +247,9 @@ namespace FairControlManagement.Controllers
                     })
                     .ToList();
 
+
                 var groupedData = _context.UploadsFile
-             .Where(f => f.FLAG_DEL == "0" && f.FAIR_ID == fairId )
+             .Where(f => f.FLAG_DEL == "0" && f.FAIR_ID == fairId && f.STEP_ID != 20)
              .GroupBy(f => f.BOOK_NO)
              .Select(g => new
              {
@@ -273,7 +284,7 @@ namespace FairControlManagement.Controllers
              .ToList();
 
                 var fairDataTable = _context.UploadsFile
-                    .Where(f => f.FLAG_DEL == "0" && f.FAIR_ID == fairId && f.STEP_ID == 10)
+                    .Where(f => f.FLAG_DEL == "0" && f.FAIR_ID == fairId && f.STEP_ID != 20)
                     .ToList()
                     .GroupBy(f => f.BOOK_NO)
                     .SelectMany(group =>
@@ -284,37 +295,51 @@ namespace FairControlManagement.Controllers
                         var totalFile = group.FirstOrDefault(f => f.FILE_NAME.Contains("TOTAL") || f.FILE_NAME.Contains("STOT"));
                         var taxFile = group.FirstOrDefault(f => f.FILE_NAME.Contains("TAX") || f.FILE_NAME.Contains("STAX"));
 
+                        var reportHeaders = _context.ReportBookHeader
+                         .Select(r => new
+                         {
+                             r.BOOK_ID,
+                             r.TOTAL_QTY,
+                             r.TOTAL_AMOUNT,
+                             r.TAX_TOTAL_BILL,
+                             r.TAX_TOTAL_QTY,
+                             r.TAX_TOTAL_AMOUNT,
+                             r.BILL_END,
+                             r.CANCEL_BILL_COUNT
+                         })
+                         .AsEnumerable()
+                         .GroupBy(r => r.BOOK_ID)
+                         .ToDictionary(g => g.Key, g => g.First());
+
                         var filesTotalList = _context.ImportTotalFile
                             .Where(t => t.FLAG_DEL == "0" && t.BILL_STATUS != "cancelled")
                             .ToList();
 
                         var bookTotalList = filesTotalList.Where(t => t.BOOK_NO == bookId).ToList();
-
+                        reportHeaders.TryGetValue(bookId, out var reportHeader);
 
                         if (totalFile != null)
                         {
                             var emp = employees.FirstOrDefault(e => e.EMP_ID == totalFile.CREATED_BY);
-                           
 
                             string createdByName = emp != null
                                 ? $"{totalFile.CREATED_BY} - {emp.EMP_NAME} {emp.EMP_SURNAME}"
                                 : totalFile.CREATED_BY;
 
-
-                            fileList.Add(new FairDataDTO
+                            var dto = new FairDataDTO
                             {
                                 FILE_ID = totalFile.FILE_ID,
                                 FAIR_ID = totalFile.FAIR_ID ?? 0,
                                 FILE_NAME = totalFile.FILE_NAME ?? "-",
                                 FAIR_STATEMENT_CODE = statementcode
-        .FirstOrDefault(c => c.FAIR_CODE.Trim().ToLower() == (totalFile.FAIR_STATEMENT_CODE ?? "").Trim().ToLower()) is var sc && sc != null
-        ? $"{sc.FAIR_CODE} - {sc.FAIR_NAME}"
-        : totalFile.FAIR_STATEMENT_CODE ?? "-",
+                                    .FirstOrDefault(c => c.FAIR_CODE.Trim().ToLower() == (totalFile.FAIR_STATEMENT_CODE ?? "").Trim().ToLower()) is var sc && sc != null
+                                    ? $"{sc.FAIR_CODE} - {sc.FAIR_NAME}"
+                                    : totalFile.FAIR_STATEMENT_CODE ?? "-",
 
                                 CUSTID = customers
-        .FirstOrDefault(c => c.CUST_ID == totalFile.CUSTID) is var cust && cust != null
-        ? $"{totalFile.CUSTID} - {cust.CUST_NAME}"
-        : totalFile.CUSTID ?? "-",
+                                    .FirstOrDefault(c => c.CUST_ID == totalFile.CUSTID) is var cust && cust != null
+                                    ? $"{totalFile.CUSTID} - {cust.CUST_NAME}"
+                                    : totalFile.CUSTID ?? "-",
 
                                 BOOK_ID = bookId,
                                 CREATED_BY = createdByName,
@@ -331,12 +356,56 @@ namespace FairControlManagement.Controllers
                                 TOTAL_QTY_BILLTAX = totalFile.TOTAL_QTY_BILLTAX ?? 0,
                                 SUM_AMT_BILLTAX = totalFile.SUM_AMT_BILLTAX ?? 0,
                                 SUM_EXCAMT_BILLTAX = taxFile?.SUM_EXCAMT_BILLTAX ?? 0,
-                                FAIR_DESC = fairInfo != null ? fairInfo.FAIR_DESC : "-"
-                            });
+                                FAIR_DESC = fairInfo != null ? fairInfo.FAIR_DESC : "-",
+                                TOTAL_BILLNO_REPORT = (reportHeader != null) ? (reportHeader.BILL_END - (reportHeader.CANCEL_BILL_COUNT ?? 0)) : 0,
+                                TOTAL_QTY_REPORT = reportHeader?.TOTAL_QTY ?? 0,
+                                TOTAL_AMOUNT_REPORT = reportHeader?.TOTAL_AMOUNT ?? 0,
+                                TAX_TOTAL_BILL_REPORT = reportHeader?.TAX_TOTAL_BILL ?? 0,
+                                TAX_TOTAL_QTY_REPORT = reportHeader?.TAX_TOTAL_QTY ?? 0,
+                                TAX_TOTAL_AMOUNT_REPORT = reportHeader?.TAX_TOTAL_AMOUNT ?? 0
+                            };
 
+
+                            dto.DIFF_BILL_TAX_ID = false;
+                            dto.DIFF_TOTAL_QTY_BILLTAX = false;
+                            dto.DIFF_SUM_AMT_BILLTAX = false;
+                            dto.DIFF_TOTAL_BILL = false;
+                            dto.DIFF_TOTAL_QTY = false;
+                            dto.DIFF_TOTAL_AMOUNT = false;
+
+
+                            bool hasPdfData =
+                                (dto.TAX_TOTAL_BILL_REPORT.HasValue && dto.TAX_TOTAL_BILL_REPORT.Value != 0) ||
+                                (dto.TAX_TOTAL_QTY_REPORT.HasValue && dto.TAX_TOTAL_QTY_REPORT.Value != 0) ||
+                                (dto.TAX_TOTAL_AMOUNT_REPORT.HasValue && dto.TAX_TOTAL_AMOUNT_REPORT.Value != 0) ||
+                                (dto.TOTAL_BILLNO_REPORT.HasValue && dto.TOTAL_BILLNO_REPORT.Value != 0) ||
+                                (dto.TOTAL_QTY_REPORT.HasValue && dto.TOTAL_QTY_REPORT.Value != 0) ||
+                                (dto.TOTAL_AMOUNT_REPORT.HasValue && dto.TOTAL_AMOUNT_REPORT.Value != 0);
+
+                            if (hasPdfData)
+                            {
+                                dto.DIFF_BILL_TAX_ID = (dto.BILL_TAX_ID ?? "") != (dto.TAX_TOTAL_BILL_REPORT?.ToString() ?? "");
+                                dto.DIFF_TOTAL_QTY_BILLTAX = (dto.TOTAL_QTY_BILLTAX ?? 0) != (dto.TAX_TOTAL_QTY_REPORT ?? 0);
+                                dto.DIFF_SUM_AMT_BILLTAX = (dto.SUM_AMT_BILLTAX ?? 0) != (dto.TAX_TOTAL_AMOUNT_REPORT ?? 0);
+                                dto.DIFF_TOTAL_BILL = (dto.TOTAL_BILL ?? 0) != (dto.TOTAL_BILLNO_REPORT ?? 0);
+                                dto.DIFF_TOTAL_QTY = (dto.TOTAL_QTY ?? 0) != (dto.TOTAL_QTY_REPORT ?? 0);
+                                dto.DIFF_TOTAL_AMOUNT = (dto.TOTAL_AMOUNT ?? 0) != (dto.TOTAL_AMOUNT_REPORT ?? 0);
+                            }
+
+
+                            dto.IS_INCORRECT =
+                                dto.DIFF_BILL_TAX_ID ||
+                                dto.DIFF_TOTAL_QTY_BILLTAX ||
+                                dto.DIFF_SUM_AMT_BILLTAX ||
+                                dto.DIFF_TOTAL_BILL ||
+                                dto.DIFF_TOTAL_QTY ||
+                                dto.DIFF_TOTAL_AMOUNT;
+
+
+                            fileList.Add(dto);
 
                         }
-                      
+
                         return fileList;
                     }).ToList();
 
@@ -436,17 +505,20 @@ namespace FairControlManagement.Controllers
 
 
         [HttpPost]
-        public async Task<IActionResult> Save(string SaveForm, string selectedBookIds)
-
+        public async Task<IActionResult> Save(string SaveForm, string selectedBookIds, string ApprovedNote, string incorrectBookIds)
         {
             string empId = HttpContext.Session.GetString("EMP_ID") ?? "Unknown";
             string url = HttpContext.Request.Path;
             string ip = HttpContext.Connection.RemoteIpAddress?.ToString();
+
             try
             {
                 if (!string.IsNullOrEmpty(selectedBookIds))
                 {
-                    var bookIds = selectedBookIds.Split(',');
+                    var bookIds = selectedBookIds.Split(',', StringSplitOptions.RemoveEmptyEntries);
+                    var incorrectIds = (incorrectBookIds ?? "")
+                        .Split(',', StringSplitOptions.RemoveEmptyEntries)
+                        .ToHashSet();
 
                     foreach (var bookId in bookIds)
                     {
@@ -457,15 +529,20 @@ namespace FairControlManagement.Controllers
                         foreach (var file in filesToUpdate)
                         {
                             file.STEP_ID = 20;
-                            file.APPROVED_BY = empId; 
-                            file.APPROVED_ON = DateTime.Now; 
+                            file.APPROVED_BY = empId;
+                            file.APPROVED_ON = DateTime.Now;
+
+
+                            if (incorrectIds.Contains(file.BOOK_NO) && !string.IsNullOrEmpty(ApprovedNote))
+                            {
+                                file.APPROVED_RESULT = ApprovedNote.Trim();
+                            }
                         }
                     }
 
                     _context.SaveChanges();
                     await _logService.SaveLog("APPROVED", $"APPROVED BOOKNO: {selectedBookIds}", "อนุมัติข้อมูลสำเร็จ", empId, url, ip);
                     TempData["SaveSuccess"] = "Approved Success!";
-                   
                 }
                 else
                 {
@@ -480,6 +557,55 @@ namespace FairControlManagement.Controllers
 
             return RedirectToAction("Index");
         }
+
+        [HttpPost]
+        public async Task<IActionResult> RejectData(string selectedBookIds)
+        {
+            string empId = HttpContext.Session.GetString("EMP_ID") ?? "Unknown";
+            string url = HttpContext.Request.Path;
+            string ip = HttpContext.Connection.RemoteIpAddress?.ToString();
+
+            try
+            {
+                if (!string.IsNullOrEmpty(selectedBookIds))
+                {
+                    var bookIds = selectedBookIds.Split(',');
+
+                    foreach (var bookId in bookIds)
+                    {
+                        var filesToUpdate = _context.UploadsFile
+                            .Where(f => f.BOOK_NO == bookId)
+                            .ToList();
+
+                        foreach (var file in filesToUpdate)
+                        {
+                            file.STEP_ID = 30;      
+                            file.FLAG_DEL = "1";
+                            file.REJECTED_BY = empId;
+                            file.REJECTED_ON = DateTime.Now;
+
+
+                        }
+                    }
+
+                    _context.SaveChanges();
+                    await _logService.SaveLog("REJECTED", $"REJECTED BOOKNO: {selectedBookIds}", "ปฏิเสธข้อมูลสำเร็จ", empId, url, ip);
+                    TempData["SaveSuccess"] = "Rejected Success!";
+                }
+                else
+                {
+                    TempData["ErrorMessage"] = "กรุณาเลือกไฟล์ก่อน!";
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine("เกิดข้อผิดพลาด: " + ex.Message);
+                TempData["ErrorMessage"] = "เกิดข้อผิดพลาดระหว่างบันทึกข้อมูล!";
+            }
+
+            return RedirectToAction("Index");
+        }
+
 
     }
 }

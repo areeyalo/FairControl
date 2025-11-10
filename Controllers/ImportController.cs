@@ -39,7 +39,7 @@ namespace FairControlManagement.Controllers
                 return RedirectToAction("Index", "Login");
             }
             string selectedRole = HttpContext.Session.GetString("SelectedRole");
-            if (string.IsNullOrEmpty(selectedRole) || !(selectedRole == "1" || selectedRole == "6"))
+            if (string.IsNullOrEmpty(selectedRole) || !(selectedRole == "1" || selectedRole == "9"))
             {
                 HttpContext.Session.Remove("SelectedRole");
                 HttpContext.Session.Remove("SelectedRoleName");
@@ -55,14 +55,17 @@ namespace FairControlManagement.Controllers
                 DateTime endDate = DateTime.Now;
 
                 var fairs = _context.FairData
-                    .Where(f => f.FAIR_START_DATE >= startDate && f.FAIR_END_DATE <= endDate && f.FAIR_STATUS != "D")
-                    .OrderByDescending(f => f.FAIR_END_DATE)
-                    .Select(f => new SelectListItem
-                    {
-                        Value = f.FAIR_ID.ToString(),
-                        Text = $"{f.FAIR_ID} - {f.FAIR_DESC} - ({f.FAIR_START_DATE:dd/MM/yyyy} - {f.FAIR_END_DATE:dd/MM/yyyy})"
-                    })
-                    .ToList();
+                     .Where(f => f.FAIR_STATUS != "D" &&
+                                 f.FAIR_START_DATE <= endDate && 
+                                 f.FAIR_END_DATE >= startDate)  
+                     .OrderByDescending(f => f.FAIR_END_DATE)
+                     .Select(f => new SelectListItem
+                     {
+                         Value = f.FAIR_ID.ToString(),
+                         Text = $"{f.FAIR_ID} - {f.FAIR_DESC} - ({f.FAIR_START_DATE:dd/MM/yyyy} - {f.FAIR_END_DATE:dd/MM/yyyy})"
+                     })
+                     .ToList();
+
 
                 List<FairDataDTO> fairData = GetFairData();
 
@@ -88,9 +91,10 @@ namespace FairControlManagement.Controllers
 
             var fairs = _context.FairData
                 .AsNoTracking()
-                .Where(f => (startDate == null || f.FAIR_START_DATE >= startDate) &&
-                            (endDate == null || f.FAIR_END_DATE <= endDate) &&
-                            f.FAIR_STATUS != "D")
+                .Where(f => f.FAIR_STATUS != "D" &&
+                            (startDate == null || f.FAIR_END_DATE >= startDate) &&  
+                            (endDate == null || f.FAIR_START_DATE <= endDate)       
+                      )
                 .OrderByDescending(f => f.FAIR_END_DATE)
                 .Select(f => new SelectListItem
                 {
@@ -100,7 +104,7 @@ namespace FairControlManagement.Controllers
                 .ToList();
 
 
-           
+
             List<SelectListItem> list = new List<SelectListItem>();
             List<FairDataDTO> fairData = GetFairData();
             UploadFairData response = new UploadFairData
@@ -117,6 +121,7 @@ namespace FairControlManagement.Controllers
 
             return View("Index", response);
         }
+
         [HttpGet]
         public IActionResult GetFairHeadType(int fairId)
         {
@@ -314,7 +319,7 @@ namespace FairControlManagement.Controllers
                     if (duplicateBookFiles.Any())
                     {
                         var warningMessages = duplicateBookFiles
-                            .Select(kvp => $"BOOKID {kvp.Key} ไม่สามารถอัปโหลดซ้ำได้ เนื่องจากมีข้อมูลในระบบแล้ว ถูกอัปโหลดโดยรหัสพนักงาน = {createdBy}")
+                            .Select(kvp => $"BOOKID {kvp.Key} ไม่สามารถอัปโหลดซ้ำได้ เนื่องจากมีข้อมูลในระบบแล้ว ถูกอัปโหลดโดยรหัสพนักงาน {createdBy}")
                             .ToList();
 
                         ViewBag.WarningMessage = string.Join(Environment.NewLine, warningMessages);
@@ -1469,8 +1474,10 @@ namespace FairControlManagement.Controllers
                                 decimal priceBefDisIncVat = item.PRICE_BEF_DIS_INCVAT;
                                 decimal priceBefDisExcVat = Math.Round((priceBefDisIncVat * 100) / 107, 2);
                                 decimal netPriceIncVat = item.NETPRICE_INCVAT;
-                                decimal netPriceExcVat = Math.Round((netPriceIncVat * 100) / 107, 2);
-                                decimal vatPerItem = netPriceIncVat - netPriceExcVat;
+                                //decimal netPriceExcVat = Math.Round((netPriceIncVat * 100) / 107, 2);
+                                //decimal vatPerItem = netPriceIncVat - netPriceExcVat;
+                                decimal vatPerItem = Math.Round((item.NETPRICE_INCVAT * 7) / 107, 2);
+                                decimal netPriceExcVat = netPriceIncVat - vatPerItem;
 
                                 var tempItem = new ImportTempOrderItem
                                 {
@@ -1513,8 +1520,10 @@ namespace FairControlManagement.Controllers
                     {
                         var sumVatLineItems = group.Sum(a => a.VAT_AMT);
                         decimal totalNetPriceIncVat = group.Sum(o => o.NET_PRICE_INCVAT);
-                        decimal totalNetPriceExcVat = Math.Round(totalNetPriceIncVat * 100 / 107, 2);
-                        decimal sumVatBill = totalNetPriceIncVat - totalNetPriceExcVat;
+                        //decimal totalNetPriceExcVat = Math.Round(totalNetPriceIncVat * 100 / 107, 2);
+                        //decimal sumVatBill = totalNetPriceIncVat - totalNetPriceExcVat;
+                        decimal sumVatBill = Math.Round(totalNetPriceIncVat * 7 / 107, 2);
+                        decimal totalNetPriceExcVat = totalNetPriceIncVat - sumVatBill;
                         decimal diff = sumVatBill - sumVatLineItems;
 
                         var firstNonFreeItem = group.FirstOrDefault(a => a.NET_PRICE_EXCVAT > 0);
@@ -1547,7 +1556,8 @@ namespace FairControlManagement.Controllers
                             {
                                 if (item != firstNonFreeItem)
                                 {
-                                    item.NEW_NET_PRICE_EXCVAT = item.NET_PRICE_EXCVAT; 
+                                    item.NEW_NET_PRICE_EXCVAT = item.NET_PRICE_EXCVAT;
+                                    item.NEW_VAT_AMT = item.VAT_AMT;
                                 }
                             }
                         }

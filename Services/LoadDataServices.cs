@@ -103,45 +103,21 @@ namespace FairControlManagement.Services
 
                 #region SOLD_TO
                 ZBAPI_CUSTOMER[] ZBAPI_CUSTOMER = new ZBAPI_CUSTOMER[listSaleConsign.Count];
-                int j = 0;
-                foreach (SaleConsign consign in listSaleConsign)
+                for (int s = 0; s < listSaleConsign.Count; s++)
                 {
-                    ZBAPI_CUSTOMER customer = new ZBAPI_CUSTOMER();
-                    customer.SIGN = "I";
-                    customer.OPTION = "EQ";
-                    customer.KUNNR_LOW = consign.SOLD_TO;
-
-                    ZBAPI_CUSTOMER[j] = customer;
-                    j++;
-
+                    ZBAPI_CUSTOMER[s] = new ZBAPI_CUSTOMER
+                    {
+                        SIGN = "I",
+                        OPTION = "EQ",
+                        KUNNR_LOW = listSaleConsign[s].SOLD_TO
+                    };
                 }
-                //ZBAPI_CUSTOMER[] ZBAPI_CUSTOMER = new ZBAPI_CUSTOMER[1];
-
-                //var consign = listSaleConsign.FirstOrDefault();
-                //if (consign != null)
-                //{
-                //    ZBAPI_CUSTOMER[0] = new ZBAPI_CUSTOMER
-                //    {
-                //        SIGN = "I",
-                //        OPTION = "EQ",
-                //        KUNNR_LOW = consign.SOLD_TO
-                //    };
-                //}
 
                 request.SOLD_TO = ZBAPI_CUSTOMER;
                 #endregion
 
                 #region SALES_DATE
                 var saleDates = new ZBAPI_SALESDATE[1];
-
-                //var saledate = new ZBAPI_SALESDATE();
-                //saledate.DATE_LOW = listSaleConsign[0].FAIR_START_DATE?.ToString("yyyy-MM-dd");
-                //saledate.DATE_HIGH = DateTime.Now.ToString("yyyy-MM-dd");
-                //saledate.SIGN = "I";
-                //saledate.OPTION = "BT";
-                //saleDates[0] = saledate;
-                //request.ISALESDATESELECTION = saleDates;
-
                 ZBAPI_SALESDATE[] ZBAPI_SALESDATE = new ZBAPI_SALESDATE[1];
                 ZBAPI_SALESDATE saledate = new ZBAPI_SALESDATE();
                 saledate.DATE_LOW = listSaleConsign[0].SALES_DATE;

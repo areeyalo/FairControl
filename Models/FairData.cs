@@ -70,7 +70,6 @@ public class ImportFile
     public decimal? SUM_AMT_BILLTAX { get; set; }
     public decimal? SUM_EXCAMT_BILLTAX { get; set; }
     public int? NUM_SHEET { get; set; }
-    public string? SHEET_LIST { get; set; }
     public string FILE_PATH { get; set; }
     
     public string? FAIR_HEAD_TYPE { get; set; }
@@ -183,11 +182,16 @@ public class UploadsFile
     public string CREATED_BY { get; set; }
     public string APPROVED_BY { get; set; }
     public int? NUM_SHEET { get; set; }
-    public string? SHEET_LIST { get; set; }
     public string FILE_PATH { get; set; }
     public decimal? TOTAL_AMT_EXCVAT { get; set; }
     public DateTime? BILL_DATE { get; set; }
     public DateTime? APPROVED_ON { get; set; }
+
+    public string? APPROVED_RESULT { get; set; }
+
+    public string REJECTED_BY { get; set; }
+
+    public DateTime? REJECTED_ON { get; set; }
     public int? TOTAL_QTY_BILLTAX { get; set; }
     public string? CUSTID { get; set; }
     public int? TOTAL_BILL { get; set; }
@@ -362,7 +366,7 @@ public class Logs
     public int LOG_ID { get; set; }
     public string? LOG_ACTION { get; set; }
     public string? LOG_DETAIL { get; set; }
-    public DateTime? CREATE_ON { get; set; }
+    public DateTime? CREATED_ON { get; set; }
     public string? CREATED_BY { get; set; }
 
 
@@ -563,4 +567,53 @@ public class DownloadSalesItem
     [ForeignKey("HAED_ID")]
     public DownloadSalesHeader DownloadSalesHeader { get; set; }
 
+}
+
+[Table("FCM_REPORT_BOOK_HEADER")]
+public class ReportBookHeader
+{
+    [Key]
+    public int REPORT_ID { get; set; }
+
+    public string BOOK_NO { get; set; }
+    public string BOOK_ID { get; set; }
+    public int FAIR_ID { get; set; }
+    public int BILL_START { get; set; }
+    public int BILL_END { get; set; }
+    public DateTime BOOK_DATE { get; set; }
+    public decimal FREE_QUANTITY { get; set; }
+    public decimal SALE_QUANTITY { get; set; }
+    public decimal SALE_AMOUNT { get; set; }
+    public decimal NET_QUANTITY { get; set; }
+    public decimal NET_AMOUNT { get; set; }
+    public decimal TOTAL_CASH { get; set; }
+
+    public decimal TOTAL_CREDIT_CARD { get; set; }
+    public decimal TOTAL_QRCODE { get; set; }
+    public decimal TOTAL_COUPON { get; set; }
+
+    public string CASHIER_NAME { get; set; }
+
+    public decimal TOTAL_QTY { get; set; }
+    public decimal TOTAL_AMOUNT { get; set; }
+
+    public int TAX_TOTAL_BILL { get; set; }
+    public decimal TAX_TOTAL_QTY { get; set; }
+    public decimal TAX_TOTAL_AMOUNT { get; set; }
+
+    public decimal TAX_TOTAL_VAT { get; set; }
+
+    public string CREATED_BY { get; set; }
+    public DateTime CREATED_ON { get; set; }
+    public bool? FLAG_DEL { get; set; }
+
+    public string PATH_FILE { get; set; }
+
+    public int? CANCEL_BILL_COUNT { get; set; }
+
+    public string? CANCEL_BILL_NO { get; set; }
+
+    public decimal? CANCEL_TOTAL_QTY { get; set; }
+
+    public decimal? CANCEL_TOTAL_AMOUNT { get; set; }
 }
