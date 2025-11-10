@@ -23,6 +23,8 @@ builder.Services.AddDbContext<fairdatabaseContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 builder.Services.AddDbContext<fairexpensedatabaseContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("SecondConnection")));
+builder.Services.AddDbContext<WacoalMonitoringDatabaseContext>(options =>
+    options.UseSqlServer(builder.Configuration.GetConnectionString("WacoalMonitoringConnection")));
 
 //Web API
 var environment = builder.Configuration["Environment"];
@@ -39,6 +41,8 @@ builder.Services.AddScoped<RoleEntitiesServices, RoleEntitiesServices>();
 builder.Services.AddScoped<LogServices, LogServices>();
 builder.Services.AddScoped<IDocumentService, DocumentService>();
 builder.Services.AddScoped<IDocumentRepository, DocumentRepository>();
+builder.Services.AddScoped<IReuploadRepository, ReuploadRepository>();
+builder.Services.AddScoped<IReuploadService, ReuploadService>();
 
 builder.Services.AddScoped<LoadDataServices, LoadDataServices>();
 var app = builder.Build();
