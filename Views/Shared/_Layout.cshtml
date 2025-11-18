@@ -3,6 +3,7 @@
 
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -17,16 +18,17 @@
     <link rel="stylesheet" href="~/css/custom.css" />
     <link rel="stylesheet" href="~/css/fontawesome/css/all.min.css" />
     <link rel="stylesheet" href="~/css/bootstrap-icons/font/bootstrap-icons.css" />
+    <link href="https://wacoalui.wacoal.co.th/wacoalUi/css/RU4q9f3q3wfP" rel="stylesheet">
 </head>
 
 @{
-        var currentController = ViewContext.RouteData.Values["controller"]?.ToString()?.ToLower();
-        var currentAction = ViewContext.RouteData.Values["action"]?.ToString()?.ToLower();
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString()?.ToLower();
+    var currentAction = ViewContext.RouteData.Values["action"]?.ToString()?.ToLower();
 
-        var roleId = Context.Session.GetString("SelectedRole");
-        var roleName = Context.Session.GetString("SelectedRoleName") ?? "No Role";
-        var userProfileJson = Context.Session.GetString("UserProfile");
-        string fullName = "Guest";
+    var roleId = Context.Session.GetString("SelectedRole");
+    var roleName = Context.Session.GetString("SelectedRoleName") ?? "No Role";
+    var userProfileJson = Context.Session.GetString("UserProfile");
+    string fullName = "Guest";
 
     if (!string.IsNullOrEmpty(userProfileJson))
     {
@@ -35,22 +37,23 @@
     }
     bool isAllowedRole = roleId == "1" || roleId == "4" || roleId == "9";
 
-        bool hideNavbar =
-        string.IsNullOrEmpty(userProfileJson) ||
-        string.IsNullOrEmpty(roleId) ||
-        !isAllowedRole ||
-        (currentController == "role" && currentAction == "index") ||
-        (currentController == "login" && currentAction == "index") ||
-        (currentController == "logout") ||
-        (currentController == "error");
+    bool hideNavbar =
+    string.IsNullOrEmpty(userProfileJson) ||
+    string.IsNullOrEmpty(roleId) ||
+    !isAllowedRole ||
+    (currentController == "role" && currentAction == "index") ||
+    (currentController == "login" && currentAction == "index") ||
+    (currentController == "logout") ||
+    (currentController == "error");
 
 
-        bool showNavbar = !hideNavbar;
+    bool showNavbar = !hideNavbar;
 }
 
 <body style="background-color: #F8F9FE;">
     <header>
-        <nav id="navbar" class="navbar navbar-expand-sm navbar-light border-bottom box-shadow" style="background-color: #5e72e4; height: 80px; padding: 5px 20px;">
+        <nav id="navbar" class="navbar navbar-expand-sm navbar-light border-bottom box-shadow"
+            style="background-color: #5e72e4; height: 80px; padding: 5px 20px;">
             @if (showNavbar)
             {
 
@@ -69,9 +72,8 @@
                         }
                     }
 
-                    <a class="navbar-brand text-white nav-link ms-4"
-                       href="@targetUrl"
-                       style="font-size: 24px; font-weight: bold;">
+                    <a class="navbar-brand text-white nav-link ms-4" href="@targetUrl"
+                        style="font-size: 24px; font-weight: bold;">
                         Fair Control Management
                     </a>
 
@@ -130,7 +132,7 @@
                             <i class="fa fa-download"></i> Download Files
                         </a>
                     </li>
-                  
+
                 }
                 else if (roleId == "9")
                 {
@@ -149,7 +151,7 @@
                             <i class="fa fa-download"></i> Download files
                         </a>
                     </li>
-                 
+
                 }
 
                 else if (roleId == "4")
@@ -171,11 +173,7 @@
                         <i class="fa-solid fa-file-pdf me-1"></i> Reupload PDF
                     </a>
                 </li>
-                <li class="nav-item ms-2 mt-2">
-                    <a class="nav-link" href="/FCM/Document">
-                        <i class="fas fa-clipboard-list me-1"></i> Document
-                    </a>
-                </li>
+
             </ul>
 
             <ul class="nav flex-column mt-auto">
@@ -201,8 +199,9 @@
     <script src="~/js/jquery-3.6.0.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/select2.min.js"></script>
-
+    <script src="https://wacoalui.wacoal.co.th/wacoalUi/js/RU4q9f3q3wfP"></script>
 
     @await RenderSectionAsync("Scripts", required: false)
 </body>
+
 </html>

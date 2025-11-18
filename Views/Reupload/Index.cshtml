@@ -15,7 +15,7 @@
         <div class="col-lg-10 col-md-12 col-sm-12">
 
 
-            <div class="card shadow-sm rounded p-4 p-sm-5 my-4">
+            <div class="card shadow-sm rounded p-4 p-sm-5 my-4" style="background:white;">
 
                 <h6 class="text-uppercase text-muted ls-1 mb-1">Re-Upload PDF</h6>
                 <h2 class="fw-bold pt-2" style="font-size: 24px;">อัพโหลดข้อมูลไฟล์ PDF ใหม่</h2>
@@ -28,13 +28,14 @@
                             @Model.Message
                         </div>
                     }
-                    <form asp-action="SearchFair" method="POST">
+                    <form asp-action="SearchFair" method="POST" id="fairFrom">
                         <div class="row">
                             <div class="col-md-12">
                                 <!-- Data Date -->
                                 <div class="mb-3">
                                     <label for="fairName" class="form-label">Fair Name</label>
-                                    <select class="form-select select2" id="fairName" name="fairId" onchange="this.form.submit()">
+                                    <select class="form-select select2" id="fairName" name="fairId"
+                                        onchange="this.form.submit()">
                                         <option value="">กรุณาเลือกงานแฟร์</option>
                                         @foreach (var item in Model.FairNameList ?? new List<SelectListItem>())
                                         {
@@ -53,22 +54,30 @@
                                 @* Book Data *@
                                 <div class="mb-3">
                                     <label for="bookId" class="form-label">Book Id</label>
-                                    <select class="form-select select2" id="bookId" name="fairId" multiple="multiple">
+                                    <select class="form-select select2" id="bookId" name="bookId" multiple="multiple">
                                         <option value="">กรุณาเลือก Book Id</option>
                                         <option value="All">เลือกทั้งหมด</option>
                                         @foreach (var item in Model.ReserveBookList ?? new List<SelectListItem>())
                                         {
+
                                             <option value="@item.Value">@item.Text</option>
+
+
                                         }
                                     </select>
                                     <div class="form-text">เลือก BookId ที่ต้องการ Re-Upload หรือเลือกทั้งหมด</div>
                                 </div>
+
+                                <input type="hidden" value="searchFair" id="hidAction" name="actionValue" />
+
+
+                                <!-- Submit Button -->
+                                <button type="button" class="btn btn-primary btn-lg w-100" id="btnReupload"
+                                    onclick="submitWithAction('reupload')">Re-Upload</button>
                             </div>
                         </div>
-                        <!-- Submit Button -->
-                        <button type="submit" class="btn btn-primary btn-lg w-100">Re-Upload</button>
-                    </form>
 
+                    </form>
 
 
                 </div>
@@ -82,37 +91,62 @@
 <script src="~/js/jquery-3.6.0.js"></script>
 <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
 <script src="~/js/select2.min.js"></script>
+
 <script>
-    $(document).ready(function() {
+    $(document).ready(function () {
         $('#fairName').select2({
             placeholder: '-- กรุณาเลือกงานแฟร์ --',
             width: '100%' // optional, makes it full width
         });
 
-            $('#bookId').select2({
-    width: '100%',
-    placeholder: 'กรุณาเลือก Book Id...',
-    dropdownParent: $("body")
+        $('#bookId').select2({
+            width: '100%',
+            placeholder: 'กรุณาเลือก Book Id...',
+            dropdownParent: $("body")
+        });
+
+        // Get bookIdList from backend (serialize safely)
+        var selectedBooks = @Html.Raw(Json.Serialize(Model.BookIdList ?? new List<string>()));
+        if (selectedBooks && selectedBooks.length > 0) {
+            // Set selected values
+            $('#bookId').val(selectedBooks).trigger('change');
+        }
+
     });
-    });
+
+    function submitWithAction(value) {
+        // set new value before submit
+        document.getElementById('hidAction').value = value;
+
+        // submit the form
+        document.getElementById('fairFrom').submit();
+    }
 </script>
 
 <script>
     // Save scroll position before leaving/reloading
     window.addEventListener("beforeunload", function () {
-      localStorage.setItem("scrollPosition", window.scrollY);
+        localStorage.setItem("scrollPosition", window.scrollY);
     });
 
     // Restore scroll position on load
     window.addEventListener("load", function () {
-      const scrollPosition = localStorage.getItem("scrollPosition");
-      if (scrollPosition) {
-        window.scrollTo(0, parseInt(scrollPosition, 10));
-      }
+        const scrollPosition = localStorage.getItem("scrollPosition");
+        if (scrollPosition) {
+            window.scrollTo(0, parseInt(scrollPosition, 10));
+        }
     });
-        function openModal(url) {
+    function openModal(url) {
         $("#detailModalContent").load(url, function () {
             $("#detailModal").modal("show");
         });
     }
+
+    //Enable Sidebar
+    document.getElementById("toggleSidebar").addEventListener("click", function () {
+        document.getElementById("sidebar").classList.toggle("active");
+        document.getElementById("main-content").classList.toggle("active");
+        document.getElementById("navbar").classList.toggle("active");
+    });
+
 </script>

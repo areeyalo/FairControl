@@ -2,6 +2,7 @@
 #nullable disable
 using System;
 using System.Collections.Generic;
+using faircontrolmanagement.Models;
 using FairControlManagement.DTO;
 using Microsoft.EntityFrameworkCore;
 using static FairControlManagement.Models.ImportTempOrderFile;
@@ -48,6 +49,10 @@ public partial class fairdatabaseContext : DbContext
 
     public DbSet<DownloadSalesItem> DownloadSalesItem { get; set; }
     public DbSet<ReportBookHeader> ReportBookHeader { get; set; }
+
+    public DbSet<FairBookDTO> FairBookDTO { get; set; }
+
+    public DbSet<ReportProductHeader> ReportProductHeader { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -860,6 +865,8 @@ public partial class fairdatabaseContext : DbContext
 
 
         });
+
+        modelBuilder.Entity<FairBookDTO>().HasNoKey();
 
         OnModelCreatingPartial(modelBuilder);
         }

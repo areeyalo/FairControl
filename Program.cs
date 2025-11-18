@@ -1,4 +1,5 @@
 using System.Globalization;
+using faircontrolmanagement.Data;
 using FairControlManagement.Data;
 using FairControlManagement.Interfaces;
 using FairControlManagement.Models;
@@ -36,6 +37,12 @@ builder.Services.Configure<FTPSetting>(
     builder.Configuration.GetSection($"FTPConnection:{environment}")
 );
 
+// For FTP billing connection settings
+builder.Services.Configure<FTPBillSetting>(
+    builder.Configuration.GetSection($"FTPBillConnection:{environment}")
+);
+
+
 builder.Services.AddScoped<AuthenServices, AuthenServices>();
 builder.Services.AddScoped<RoleEntitiesServices, RoleEntitiesServices>();
 builder.Services.AddScoped<LogServices, LogServices>();
@@ -43,6 +50,7 @@ builder.Services.AddScoped<IDocumentService, DocumentService>();
 builder.Services.AddScoped<IDocumentRepository, DocumentRepository>();
 builder.Services.AddScoped<IReuploadRepository, ReuploadRepository>();
 builder.Services.AddScoped<IReuploadService, ReuploadService>();
+builder.Services.AddScoped<IFtpService, FtpService>();
 
 builder.Services.AddScoped<LoadDataServices, LoadDataServices>();
 var app = builder.Build();

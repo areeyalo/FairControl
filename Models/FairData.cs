@@ -10,7 +10,7 @@ namespace FairControlManagement.Models;
 [Table("FAIR")]
 public class FairData
 {
-    public int FAIR_ID { get; set; } 
+    public int FAIR_ID { get; set; }
 
     public string FAIR_DESC { get; set; }
 
@@ -49,11 +49,11 @@ public class MasStep
 [Table("FCM_TEMP_FILES")]
 public class ImportFile
 {
-    [Key]  
+    [Key]
     public int FILE_ID { get; set; }
     public string FILE_NAME { get; set; }
     public string? FILE_DESC { get; set; }
-    public string BOOK_NO { get; set; }  
+    public string BOOK_NO { get; set; }
     public string FILE_STATUS { get; set; }
     public DateTime? CREATED_ON { get; set; }
     public string CREATED_BY { get; set; }
@@ -71,12 +71,12 @@ public class ImportFile
     public decimal? SUM_EXCAMT_BILLTAX { get; set; }
     public int? NUM_SHEET { get; set; }
     public string FILE_PATH { get; set; }
-    
+
     public string? FAIR_HEAD_TYPE { get; set; }
     public string? FAIR_STATEMENT_CODE { get; set; }
     public string FLAG_DEL { get; set; }
 
- 
+
     public int? FAIR_ID { get; set; }
     public int? STEP_ID { get; set; }
 
@@ -84,27 +84,27 @@ public class ImportFile
     [ForeignKey("STEP_ID")]
     public MasStep MasStep { get; set; }
 
- 
+
     [ForeignKey("FAIR_ID")]
     public FairData Fair { get; set; }
 
-   
+
 }
 
 [Table("FCM_TEMP_TOTAL_FILES")]
 public class ImportTempTotalFile
 {
-   
+
     public string? BOOK_NO { get; set; }
     public string? BILL_NO { get; set; }
-    public DateTime? BILL_DATE { get; set; } 
+    public DateTime? BILL_DATE { get; set; }
     public int? TOTAL_QTY { get; set; }
-    public decimal? TOTAL_AMT_INCVAT { get; set; } 
-    public decimal? TOTAL_NETAMT_INCVAT { get; set; } 
-    public decimal? CUST_PAY_AMT { get; set; } 
+    public decimal? TOTAL_AMT_INCVAT { get; set; }
+    public decimal? TOTAL_NETAMT_INCVAT { get; set; }
+    public decimal? CUST_PAY_AMT { get; set; }
     public string? CASHSHIRE_NAME { get; set; }
     public string? PAYMENT_TYPE { get; set; }
-    public int? CREDITCARD_NO { get; set; } 
+    public int? CREDITCARD_NO { get; set; }
     public string? COMPANY { get; set; }
     public string? EMP_ID { get; set; }
     public string? BILL_TAX_ID { get; set; }
@@ -118,18 +118,18 @@ public class ImportTempTotalFile
 [Table("FCM_TEMP_ORDER_FILES")]
 public class ImportTempOrderFile
 {
-    
+
     public string? BOOK_NO { get; set; }
     public string? BILL_NO { get; set; }
-    public int? LINE_ITEM { get; set; } 
+    public int? LINE_ITEM { get; set; }
     public DateTime? BILL_DATE { get; set; }
     public int? TOTAL_QTY { get; set; }
     public string? ITEM_SKU { get; set; }
     public decimal? PRICE_BEF_DIS_INCVAT { get; set; }
-    public decimal? NETPRICE_INCVAT { get; set; } 
-    public decimal? AMOUNT_INVAT { get; set; } 
-    public decimal? DISCOUNT { get; set; } 
-    public decimal? NETAMOUNT_INCVAT { get; set; } 
+    public decimal? NETPRICE_INCVAT { get; set; }
+    public decimal? AMOUNT_INVAT { get; set; }
+    public decimal? DISCOUNT { get; set; }
+    public decimal? NETAMOUNT_INCVAT { get; set; }
     public string? EMP_ID { get; set; }
     public string? DOCUMENT { get; set; }
     public string? BILL_STATUS { get; set; }
@@ -138,36 +138,36 @@ public class ImportTempOrderFile
 
     public int FILE_ID { get; set; }
 
-    
+
 }
 
 
 
 
 [Table("FCM_TEMP_TAX_FILES")]
-    public class ImportTempTaxFile
-    {
-        
-        public string? BOOK_NO { get; set; }
-        public string? BILL_NO { get; set; }
-        public DateTime? BILL_DATE { get; set; }
-        public string? BILL_TAX_ID { get; set; }
-         public string? CUSTOMER_ID_CARD { get; set; }
-        public string? EMP_ID { get; set; }
-        public decimal? TOTAL_NETAMT_INCVAT { get; set; } 
-        public decimal? VAT_AMT { get; set; } 
-        public decimal? TOTAL_NETAMT_EXCVAT { get; set; } 
-        public int? TOTAL_QTY { get; set; } 
-        public string? CUST_TEL { get; set; }
-        public string FLAG_DEL { get; set; }
-         public string? CUST_NAME { get; set; }
-        public string? CUST_ADDR { get; set; }
-        public string? CUST_POST { get; set; }
-        public string FILE_NAME { get; set; }
+public class ImportTempTaxFile
+{
 
-        public int FILE_ID { get; set; }
+    public string? BOOK_NO { get; set; }
+    public string? BILL_NO { get; set; }
+    public DateTime? BILL_DATE { get; set; }
+    public string? BILL_TAX_ID { get; set; }
+    public string? CUSTOMER_ID_CARD { get; set; }
+    public string? EMP_ID { get; set; }
+    public decimal? TOTAL_NETAMT_INCVAT { get; set; }
+    public decimal? VAT_AMT { get; set; }
+    public decimal? TOTAL_NETAMT_EXCVAT { get; set; }
+    public int? TOTAL_QTY { get; set; }
+    public string? CUST_TEL { get; set; }
+    public string FLAG_DEL { get; set; }
+    public string? CUST_NAME { get; set; }
+    public string? CUST_ADDR { get; set; }
+    public string? CUST_POST { get; set; }
+    public string FILE_NAME { get; set; }
 
-       
+    public int FILE_ID { get; set; }
+
+
 }
 
 [Table("FCM_FILES")]
@@ -227,13 +227,13 @@ public class ImportTotalFile
     public string? BILL_NO { get; set; }
     public string FILE_NAME { get; set; }
     public DateTime? BILL_DATE { get; set; }
-    public int? TOTAL_QTY { get; set; } 
-    public decimal? TOTAL_AMT_INCVAT { get; set; } 
-    public decimal? TOTAL_NETAMT_INCVAT { get; set; } 
-    public decimal? CUST_PAY_AMT { get; set; } 
+    public int? TOTAL_QTY { get; set; }
+    public decimal? TOTAL_AMT_INCVAT { get; set; }
+    public decimal? TOTAL_NETAMT_INCVAT { get; set; }
+    public decimal? CUST_PAY_AMT { get; set; }
     public string? CASHSHIRE_NAME { get; set; }
     public string? PAYMENT_TYPE { get; set; }
-    public int? CREDITCARD_NO { get; set; } 
+    public int? CREDITCARD_NO { get; set; }
     public string? COMPANY { get; set; }
     public string? EMP_ID { get; set; }
     public string? BILL_TAX_ID { get; set; }
@@ -255,15 +255,15 @@ public class ImportOrderFile
     public string? BOOK_NO { get; set; }
     public string? BILL_NO { get; set; }
     public string FILE_NAME { get; set; }
-    public int LINE_ITEM { get; set; } 
-    public DateTime? BILL_DATE { get; set; } 
-    public int? TOTAL_QTY { get; set; } 
+    public int LINE_ITEM { get; set; }
+    public DateTime? BILL_DATE { get; set; }
+    public int? TOTAL_QTY { get; set; }
     public string? ITEM_SKU { get; set; }
-    public decimal PRICE_BEF_DIS_INCVAT { get; set; } 
+    public decimal PRICE_BEF_DIS_INCVAT { get; set; }
     public decimal NETPRICE_INCVAT { get; set; }
-    public decimal? AMOUNT_INVAT { get; set; } 
-    public decimal? DISCOUNT { get; set; } 
-    public decimal? NETAMOUNT_INCVAT { get; set; } 
+    public decimal? AMOUNT_INVAT { get; set; }
+    public decimal? DISCOUNT { get; set; }
+    public decimal? NETAMOUNT_INCVAT { get; set; }
     public string? EMP_ID { get; set; }
     public string? DOCUMENT { get; set; }
     public string? BILL_STATUS { get; set; }
@@ -285,15 +285,15 @@ public class ImportTaxFile
     public int ORD_TAX_ID { get; set; }
     public string? BOOK_NO { get; set; }
     public string? BILL_NO { get; set; }
-    public DateTime? BILL_DATE { get; set; } 
+    public DateTime? BILL_DATE { get; set; }
     public string? BILL_TAX_ID { get; set; }
     public string? CUSTOMER_ID_CARD { get; set; }
     public string FILE_NAME { get; set; }
     public string? EMP_ID { get; set; }
-    public decimal? TOTAL_NETAMT_INCVAT { get; set; } 
-    public decimal? VAT_AMT { get; set; } 
-    public decimal? TOTAL_NETAMT_EXCVAT { get; set; } 
-    public int? TOTAL_QTY { get; set; } 
+    public decimal? TOTAL_NETAMT_INCVAT { get; set; }
+    public decimal? VAT_AMT { get; set; }
+    public decimal? TOTAL_NETAMT_EXCVAT { get; set; }
+    public int? TOTAL_QTY { get; set; }
     public string? CUST_TEL { get; set; }
     public string? CUST_NAME { get; set; }
     public string? CUST_ADDR { get; set; }
@@ -318,7 +318,7 @@ public class UserRoles
 
 
 
- }
+}
 
 [Table("MASTER_ROLES")]
 public class MasterRoles
@@ -446,7 +446,7 @@ public class SalesConsignPrintHeader
     public int FAIR_ID { get; set; }
 
     public float TOT_DLV_QTY { get; set; }
- 
+
     public string FAIR_NAME { get; set; }
     public float TOT_ISSUE_QTY { get; set; }
     public float TOT_BAL_QTY { get; set; }
@@ -459,7 +459,7 @@ public class SalesConsignPrintItems
 {
     [Key]
     public string SALES_NO { get; set; }
-    
+
     [Key]
     public int SALES_ITEM { get; set; }
 
@@ -495,7 +495,7 @@ public class SalesConsignPrintItems
 
     public string? PRD_BUS { get; set; }
     public string? PRD_BUS_DESC { get; set; }
-         
+
 
 }
 
@@ -505,8 +505,8 @@ public class Sheetsalesheader
     [Key]
     public string HEAD_ID { get; set; }
     public int FAIR_ID { get; set; }
- 
-   
+
+
 
 }
 
@@ -551,7 +551,7 @@ public class DownloadSalesItem
     public string BOOK_NO { get; set; }
     public string BILL_NO { get; set; }
     public int LINE_ITEM { get; set; }
-    public  DateTime BILL_DATE { get; set; }
+    public DateTime BILL_DATE { get; set; }
     public string PLANT { get; set; }
 
     public string STGE_LOC { get; set; }
@@ -575,7 +575,7 @@ public class ReportBookHeader
     [Key]
     public int REPORT_ID { get; set; }
 
-    public string BOOK_NO { get; set; }
+    // public string BOOK_NO { get; set; }
     public string BOOK_ID { get; set; }
     public int FAIR_ID { get; set; }
     public int BILL_START { get; set; }
@@ -616,4 +616,8 @@ public class ReportBookHeader
     public decimal? CANCEL_TOTAL_QTY { get; set; }
 
     public decimal? CANCEL_TOTAL_AMOUNT { get; set; }
+
+    public DateTime? UPDATED_ON { get; set; }
+
+    public string? UPDATED_BY { get; set; }
 }

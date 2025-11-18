@@ -7,5 +7,8 @@ namespace FairControlManagement.Interfaces
     {
         Task<List<SelectListItem>> GetListReserveBookByFairId(int fairId);
         Task<List<SelectListItem>> GetFairNamebyLastNYear(int lastnYear);
+
+        Task<string> ReuploadReportData(int fairId, List<string> bookIdList, string updatedBy);
+        Task<List<string>> GetDataListReserveBookByFairId(int fairId);
     }
 }
