@@ -78,7 +78,7 @@ namespace FairControlManagement.Controllers
 
                 var fairs = (from fu in fairUploads
                              join m in masFairs on fu.FAIR_STATEMENT_CODE.ToLower().Trim() equals m.FAIR_CODE.ToLower().Trim()
-                             orderby fu.BILL_DATE, fu.FAIR_STATEMENT_CODE
+                             orderby fu.FAIR_STATEMENT_CODE descending
                              select new
                              {
                                  fu.FAIR_STATEMENT_CODE,
@@ -155,8 +155,7 @@ namespace FairControlManagement.Controllers
                          })
               .GroupBy(x => x.FAIR_STATEMENT_CODE)  
               .Select(g => g.OrderBy(x => x.BILL_DATE).First()) 
-              .OrderBy(x => x.BILL_DATE)
-              .ThenBy(x => x.FAIR_STATEMENT_CODE)
+              .OrderByDescending(x => x.FAIR_STATEMENT_CODE)
               .Select(x => new SelectListItem
               {
                   Value = x.FAIR_STATEMENT_CODE ?? "-",
@@ -213,7 +212,7 @@ namespace FairControlManagement.Controllers
                 var fairs = fairDataWithDates
                 .GroupBy(f => f.FAIR_STATEMENT_CODE)
                 .Select(g => g.OrderBy(f => f.BILL_DATE).First()) 
-                .OrderBy(f => f.BILL_DATE)
+                .OrderByDescending(f => f.FAIR_STATEMENT_CODE)
                 .Select(f =>
                 {
                     var key = (f.FAIR_STATEMENT_CODE ?? "").Trim().ToLower();
@@ -276,13 +275,18 @@ namespace FairControlManagement.Controllers
 
 
                                   int downloadCount = 0;
-                                  DateTime? lastDownloadTime = null;
+                                  var downloadLogsList = new List<DownloadLog>();
+
                                   if (firstFile.FAIR_ID.HasValue)
                                   {
                                       var logs = _context.Logs
-                                         .Where(l => l.LOG_ACTION == "DOWNLOAD" && l.LOG_DETAIL.Contains("DOWNLOAD FAIR ID :"))
-                                         .Select(l => new { l.LOG_DETAIL, l.CREATED_ON })
-                                         .ToList();
+                                          .Where(l => l.LOG_ACTION == "DOWNLOAD" && l.LOG_DETAIL.Contains("DOWNLOAD FAIR ID :"))
+                                          .Select(l => new { l.LOG_DETAIL, l.CREATED_BY, l.CREATED_ON })
+                                          .ToList();
+
+                                      var username = _context.UsersName
+                                     .Select(u => new { u.EMP_ID, u.EMP_NAME, u.EMP_SURNAME })
+                                     .ToDictionary(u => u.EMP_ID, u => new { u.EMP_NAME, u.EMP_SURNAME });
 
 
                                       foreach (var log in logs)
@@ -311,9 +315,19 @@ namespace FairControlManagement.Controllers
                                               if (count > 0)
                                               {
                                                   downloadCount += count;
+
+                                                  string empName = username.TryGetValue(log.CREATED_BY, out var user)? user.EMP_NAME: "";
+                                                  string empSurname = username.TryGetValue(log.CREATED_BY, out user)? user.EMP_SURNAME: "";
+
+                                                  downloadLogsList.Add(new DownloadLog
+                                                  {
+                                                      CREATED_BY = log.CREATED_BY,
+                                                      CREATED_ON = log.CREATED_ON,
+                                                      EMP_NAME = empName,
+                                                      EMP_SURNAME = empSurname
+                                                  });
                                                   
-                                                  if (!lastDownloadTime.HasValue || log.CREATED_ON > lastDownloadTime)
-                                                      lastDownloadTime = log.CREATED_ON;
+
                                               }
                                           }
                                           catch { continue; }
@@ -340,16 +354,14 @@ namespace FairControlManagement.Controllers
                                       BOOK_NO_STEP20 = string.IsNullOrEmpty(bookNoStep20) ? "-" : bookNoStep20,
                                       BILL_DATE = group.Key.BILL_DATE,
                                       DOWNLOADCOUNT = downloadCount,
-                                      DOWNLOADTIME = lastDownloadTime.HasValue
-                                            ? lastDownloadTime.Value.ToString("dd/MM/yyyy HH:mm")
-                                            : "-"
+                                      DOWNLOAD_LOGS = downloadLogsList
+                                    
 
                                   };
                               })
                               .Where(f => f != null)
                               .OrderBy(f => f.BILL_DATE)
                               .ToList();
-
 
 
                 UploadFairData response = new UploadFairData
@@ -362,6 +374,7 @@ namespace FairControlManagement.Controllers
                 ViewBag.StartDate = startDate;
                 ViewBag.EndDate = endDate;
                 ViewBag.SelectedFairCode = fairStatementCode;
+
 
                 return View("Index", response);
             }
@@ -609,37 +622,39 @@ namespace FairControlManagement.Controllers
                     var fairParams = string.Join(",", fairsIds.Select((f, i) => $"@Fair{i}"));
 
                     string sqlAllocation = $@"
-                        WITH SoldItems AS (
-                            SELECT 
-                                od.ITEM_SKU, 
-                                SUM(ot.QTY) AS SOLD_QTY
-                            FROM FCM_ORDER_DETAIL_ITEM AS ot
-                            INNER JOIN FCM_ORDER_DETAIL od ON ot.ORD_DETAIL_ID = od.ORD_DETAIL_ID
-                            INNER JOIN FCM_FILES f ON od.FILE_ID = f.FILE_ID
-                              WHERE ot.BOOK_NO IN ({bookParams})
-                            GROUP BY od.ITEM_SKU
-                        ),
-                        ValidConsigns AS (
-                            SELECT *, ROW_NUMBER() OVER (PARTITION BY MATERIAL ORDER BY 
-                                CASE WHEN PLANT = '1200' THEN 1  
-                                     WHEN PLANT = '1000' THEN 2 
-                                     ELSE 3 END, SALES_NO) AS rn
-                            FROM FCM_SALES_CONSIGN_PRINT_ITEM
-                            WHERE SALES_NO IN (
-                                SELECT SALES_NO 
-                                FROM FCM_SALES_CONSIGN_PRINT_HEADER 
-                                WHERE FAIR_ID IN ({fairParams})
-                            )
-                        )
+                    WITH SoldItems AS (
                         SELECT 
-                            v.MATERIAL AS ITEM_SKU,
-                            v.SALES_NO,
-                            v.PLANT,
-                            v.STGE_LOC,
-                            v.SALES_ITEM,
-                            v.BAL_QTY
-                        FROM ValidConsigns v
-                        INNER JOIN SoldItems s ON s.ITEM_SKU = v.MATERIAL";
+                            od.ITEM_SKU, 
+                            SUM(ot.QTY) AS SOLD_QTY
+                        FROM FCM_ORDER_DETAIL_ITEM AS ot
+                        INNER JOIN FCM_ORDER_DETAIL AS od ON ot.ORD_DETAIL_ID = od.ORD_DETAIL_ID
+                        INNER JOIN FCM_FILES AS f ON od.FILE_ID = f.FILE_ID
+                        WHERE ot.BOOK_NO IN ({bookParams})
+                          AND f.FLAG_DEL != '1' AND od.FLAG_DEL != '1'
+                        GROUP BY od.ITEM_SKU
+                    ),
+                    ValidConsigns AS (
+                        SELECT *, ROW_NUMBER() OVER (PARTITION BY MATERIAL ORDER BY 
+                            CASE WHEN PLANT = '1200' THEN 1  
+                                 WHEN PLANT = '1000' THEN 2 
+                                 ELSE 3 END, SALES_NO) AS rn
+                        FROM FCM_SALES_CONSIGN_PRINT_ITEM
+                        WHERE SALES_NO IN (
+                            SELECT SALES_NO 
+                            FROM FCM_SALES_CONSIGN_PRINT_HEADER 
+                            WHERE FAIR_ID IN ({fairParams})
+                        )
+                    )
+                    SELECT 
+                        v.MATERIAL AS ITEM_SKU,
+                        v.SALES_NO,
+                        v.PLANT,
+                        v.STGE_LOC,
+                        v.SALES_ITEM,
+                        v.BAL_QTY
+                    FROM ValidConsigns v
+                    INNER JOIN SoldItems s ON s.ITEM_SKU = v.MATERIAL";
+
 
                     using (var cmd = new SqlCommand(sqlAllocation, conn))
                     {
@@ -672,7 +687,7 @@ namespace FairControlManagement.Controllers
 
                     //order ที่ต้อง allocate
                     string sqlOrderDetails = $@"
-                        SELECT 
+                       SELECT 
                             ot.BOOK_NO,
                             ot.BILL_NO,
                             ot.LINE_ITEM,
@@ -686,12 +701,17 @@ namespace FairControlManagement.Controllers
                             f.FAIR_STATEMENT_CODE,
                             f.CUSTID
                         FROM FCM_ORDER_DETAIL_ITEM AS ot
-                        INNER JOIN FCM_ORDER_DETAIL od ON ot.ORD_DETAIL_ID = od.ORD_DETAIL_ID
-                        INNER JOIN FCM_FILES f ON od.FILE_ID = f.FILE_ID
-                        LEFT JOIN FCM_ORDER_TAX t ON ot.BOOK_NO = t.BOOK_NO AND ot.BILL_NO = t.BILL_NO
-                        WHERE f.FAIR_ID IN ({fairParams})
-                          AND ot.BOOK_NO IN ({bookParams})
-                        ORDER BY od.BILL_DATE ASC, TRY_CAST(ot.BOOK_NO AS INT), TRY_CAST(ot.BILL_NO AS INT)";
+                        INNER JOIN FCM_ORDER_DETAIL od ON ot.ORD_DETAIL_ID = od.ORD_DETAIL_ID AND od.FLAG_DEL != '1'
+                        INNER JOIN FCM_FILES f ON od.FILE_ID = f.FILE_ID AND f.FLAG_DEL != '1'
+                        LEFT JOIN FCM_ORDER_TAX t ON ot.BOOK_NO = t.BOOK_NO AND ot.BILL_NO = t.BILL_NO AND t.FLAG_DEL != '1'
+                         WHERE f.FAIR_ID IN ({fairParams})
+                           AND ot.BOOK_NO IN ({bookParams})
+                          AND ot.FLAG_DEL != '1'
+                        ORDER BY 
+                            od.BILL_DATE ASC, 
+                            TRY_CAST(ot.BOOK_NO AS INT), 
+                            TRY_CAST(ot.BILL_NO AS INT);
+                        ";
 
 
                     using (var cmd = new SqlCommand(sqlOrderDetails, conn))
@@ -940,6 +960,7 @@ namespace FairControlManagement.Controllers
                         }
 
                         TempData["ErrorTable"] = tb.ToString();
+                        TempData["FairStatementCode"] = orderDetails.FirstOrDefault()?.FAIR_STATEMENT_CODE ?? "FAIR";
 
                         return RedirectToAction("Index");
                     }
@@ -1032,6 +1053,7 @@ namespace FairControlManagement.Controllers
                         INNER JOIN FCM_FILES f ON t.FILE_ID = f.FILE_ID
                         WHERE f.FAIR_ID IN ({fairParams})
                           AND t.BOOK_NO IN ({bookParams})
+                          AND f.FLAG_DEL = '0' AND t.FLAG_DEL = '0'
                         ORDER BY TRY_CAST(t.BOOK_NO AS INT), TRY_CAST(t.BILL_NO AS INT)";
 
                         for (int i = 0; i < selectedBooks.Count; i++)
@@ -1266,6 +1288,7 @@ namespace FairControlManagement.Controllers
                                         INNER JOIN FCM_FILES f ON od.FILE_ID = f.FILE_ID
                                         WHERE f.FAIR_ID IN ({fairIdIn})
                                           AND od.BOOK_NO IN ({bookNoIn})
+                                          AND f.FLAG_DEL = '0' AND od.FLAG_DEL = '0'
                                           AND (od.BILL_STATUS IS NULL OR od.BILL_STATUS != 'cancelled')
                                         GROUP BY f.FAIR_ID, od.BOOK_NO
                                     ", conn, transaction))
@@ -1397,6 +1420,7 @@ namespace FairControlManagement.Controllers
                                         INNER JOIN FCM_FILES f ON ot.FILE_ID = f.FILE_ID
                                         WHERE f.FAIR_ID IN ({fairIdIn})
                                           AND ot.BOOK_NO IN ({bookNoIn})
+                                          AND F.FLAG_DEL = '0' AND ot.FLAG_DEL = '0'
                                         GROUP BY f.FAIR_ID, ot.BOOK_NO
                                     ", conn, transaction))
                             {
@@ -1752,7 +1776,9 @@ namespace FairControlManagement.Controllers
                 using (var stream = new MemoryStream())
                 {
                     workbook.SaveAs(stream);
-                    string fileName = $"ErrorReport_{DateTime.Now:ddMMyyyy}.xlsx";
+                    string fairCode = TempData["FairStatementCode"]?.ToString() ?? "FAIR";
+                    string fileName = $"{fairCode}_{DateTime.Now:ddMMyyyy}.xlsx";
+
                     return File(stream.ToArray(),
                         "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
                         fileName);

@@ -13,9 +13,12 @@
     let searchButton = document.getElementById("searchButton");
     let modalLoading = new bootstrap.Modal(document.getElementById("modal-loading"));
     const toggles = document.querySelectorAll(".toggle-form");
+    const billCheckbox = document.getElementById("selectBillDate");
+    const fairCheckbox = document.getElementById("selectFairDate");
 
-    disableForm("#formFair", true);
-    disableForm("#formBill", true);
+
+    disableForm("#formFair", !fairCheckbox.checked);
+    disableForm("#formBill", !billCheckbox.checked);
 
     toggles.forEach(chk => {
         chk.addEventListener("change", function () {
@@ -37,6 +40,7 @@
             }
         });
     }
+
 
     document.querySelectorAll('[data-bs-toggle="tooltip"]').forEach(function (tooltipTriggerEl) {
         new bootstrap.Tooltip(tooltipTriggerEl);
@@ -111,24 +115,32 @@
 
 
     $(document).ready(function () {
-    $(".open-modal").click(function () {
-        var fileId = $(this).data("fileid");
-        var fileType = $(this).data("filetype");
+        $(".open-modal").click(function () {
 
-        $("#fileDetailModal").modal("show");
+            var fileId = $(this).data("fileid");
+            var bookId = $(this).data("bookid");    
+            var fileType = $(this).data("filetype");
 
-        $.ajax({
-            url: "/FCM/Status/GetFileDetail",
-            type: "GET",
-            data: { fileId: fileId, fileType: fileType },
-            success: function (response) {
-                $("#fileDetailContent").html(response);
-            },
-            error: function () {
-                $("#fileDetailContent").html("<p class='text-danger'>Error loading data.</p>");
-            }
+            $("#fileDetailModal").modal("show");
+
+            $.ajax({
+                url: "/FCM/Status/GetFileDetail",
+                type: "GET",
+                data: {
+                    fileId: fileId,
+                    bookId: bookId,  
+                    fileType: fileType
+                },
+                success: function (response) {
+                    $("#fileDetailContent").html(response);
+                },
+                error: function () {
+                    $("#fileDetailContent").html("<p class='text-danger'>Error loading data.</p>");
+                }
+            });
         });
-    });
+
+
    
         document.getElementById("toggleSidebar").addEventListener("click", function () {
         document.getElementById("sidebar").classList.toggle("active");

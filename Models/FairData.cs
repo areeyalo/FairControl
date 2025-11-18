@@ -189,6 +189,8 @@ public class UploadsFile
 
     public string? APPROVED_RESULT { get; set; }
 
+    public string? REJECTED_RESULT { get; set; }
+
     public string REJECTED_BY { get; set; }
 
     public DateTime? REJECTED_ON { get; set; }
@@ -390,6 +392,7 @@ public class ImportTempOrderItem
     public decimal NEW_VAT_AMT { get; set; }
     public decimal NEW_NET_PRICE_EXCVAT { get; set; }
     public int? ORD_DETAIL_ID { get; set; }
+    public string FLAG_DEL { get; set; }
 
     [ForeignKey("ORD_DETAIL_ID")]
     public ImportOrderFile ImportOrderFile { get; set; }
@@ -414,6 +417,7 @@ public class ImportOrderItem
     public decimal NEW_VAT_AMT { get; set; }
     public decimal NEW_NET_PRICE_EXCVAT { get; set; }
     public int? ORD_DETAIL_ID { get; set; }
+    public string FLAG_DEL { get; set; }
 
     [ForeignKey("ORD_DETAIL_ID")]
     public ImportOrderFile ImportOrderFile { get; set; }

@@ -5,11 +5,13 @@ using FairControlManagement.Models;
 
 using FairControlManagement.Services;
 using Microsoft.EntityFrameworkCore;
+using NuGet.Configuration;
 
 var builder = WebApplication.CreateBuilder(args);
 
+builder.Services.AddControllersWithViews()
+    .AddSessionStateTempDataProvider();
 
-builder.Services.AddControllersWithViews();
 builder.Services.AddSession(options => //session timeout
 {
     options.IdleTimeout = TimeSpan.FromMinutes(30); 
@@ -29,6 +31,7 @@ builder.Services.AddScoped<AuthenServices, AuthenServices>();
 builder.Services.AddScoped<RoleEntitiesServices, RoleEntitiesServices>();
 builder.Services.AddScoped<LogServices, LogServices>();
 builder.Services.AddScoped<LoadDataServices, LoadDataServices>();
+
 var app = builder.Build();
 
 if (!app.Environment.IsDevelopment())

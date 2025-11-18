@@ -81,6 +81,8 @@ namespace FairControlManagement.DTO
         public decimal? SUM_NETPRICE_INCVAT { get; set; }
         public decimal? NET_QUANTITY { get; set; }
 
+        public int? NEW_TOTAL_BILL { get; set; }
+
         public decimal? NET_AMOUNT { get; set; }
 
         public decimal? TOTAL_QTY_REPORT { get; set; }
@@ -90,7 +92,9 @@ namespace FairControlManagement.DTO
 
         public decimal? TAX_TOTAL_QTY_REPORT { get; set; }
 
-        public decimal? TAX_TOTAL_AMOUNT_REPORT { get; set; }
+        public decimal? TAX_TOTAL_AMOUNT_INCVAT_REPORT { get; set; }
+
+        public decimal? TAX_TOTAL_AMOUNT_EXCVAT_REPORT { get; set; }
 
         public decimal? TAX_TOTAL_VAT_REPORT { get; set; }
 
@@ -104,7 +108,20 @@ namespace FairControlManagement.DTO
         public bool DIFF_TOTAL_BILL { get; set; }
         public bool DIFF_TOTAL_QTY { get; set; }
         public bool DIFF_TOTAL_AMOUNT { get; set; }
+        
+        public bool DIFF_SUM_AMT_EXCVAT_BILLTAX { get; set; } 
 
+        public string REJECTED_BY { get; set; }
+
+        public DateTime? REJECTED_ON { get; set; }
+
+        public string REJECTED_RESULT { get; set; }
+
+        public int? TOTALFILEID { get; set; }
+        public int? ORDERFILEID { get; set; }
+        public int? TAXFILEID { get; set; }
+
+        public List<DownloadLog> DOWNLOAD_LOGS { get; set; } = new List<DownloadLog>();
         public List<ImportTempTotalFile> ImportTempTotalFile { get; set; }
         public List<ImportTempOrderFile> ImportTempOrderFile { get; set; }
         public List<ImportTempTaxFile> ImportTempTaxFile { get; set; }
