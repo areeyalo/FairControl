@@ -19,9 +19,10 @@ namespace FairControlManagement.Controllers
         private readonly fairexpensedatabaseContext _dbcontext;
         private readonly AuthenServices _authenService;
         private readonly LogServices _logService;
+        private readonly IMasterDataServices _masterDataServices;
 
 
-        public StatusController(ILogger<StatusController> logger, fairdatabaseContext context,fairexpensedatabaseContext dbcontext, IWebHostEnvironment env, LogServices logService, AuthenServices authenService)
+        public StatusController(ILogger<StatusController> logger, fairdatabaseContext context,fairexpensedatabaseContext dbcontext, IWebHostEnvironment env, LogServices logService, AuthenServices authenService, IMasterDataServices masterDataServices)
         {
             _env = env;
             _logger = logger;
@@ -29,6 +30,7 @@ namespace FairControlManagement.Controllers
             _dbcontext = dbcontext;
             _authenService = authenService;
             _logService = logService;
+            _masterDataServices = masterDataServices;
         }
 
         public IActionResult Index()
@@ -100,15 +102,8 @@ namespace FairControlManagement.Controllers
             ViewBag.TotalBookRejected = uploadBooks.Where(b => b.StepId == 30).Select(b => b.BookNo).Distinct().Count();
 
 
-            var customersDict = _dbcontext.MasCust
-                .Where(c => c.FLAG_STATUS == "A")
-                .Select(c => new { c.CUST_ID, c.CUST_NAME })
-                .ToDictionary(c => c.CUST_ID, c => c.CUST_NAME);
-
-            var statementDict = _dbcontext.MasFair
-                .Where(c => c.FLAG_STATUS == "A")
-                .Select(c => new { c.FAIR_CODE, c.FAIR_NAME })
-                .ToDictionary(c => c.FAIR_CODE.Trim().ToLower(), c => c.FAIR_NAME);
+            var customersDict = _masterDataServices.GetCustomersDict();
+            var statementDict = _masterDataServices.GetStatementDict();
 
             var orderItemSummary = (
                 from uf in _context.UploadsFile
@@ -479,37 +474,30 @@ namespace FairControlManagement.Controllers
                     select new { u, f, emp }
                 ).ToList();
 
-
-                var customers = _dbcontext.MasCust
-                    .Where(c => c.FLAG_STATUS == "A")
-                    .Select(c => new { c.CUST_ID, c.CUST_NAME })
-                    .ToList();
-
-                var statementcode = _dbcontext.MasFair
-                    .Where(c => c.FLAG_STATUS == "A")
-                    .Select(c => new { c.FAIR_CODE, c.FAIR_NAME })
-                    .ToList();
-
+                var customersDict = _masterDataServices.GetCustomersDict();         
+                var statementDict = _masterDataServices.GetStatementDict();          
 
                 var fairDataTable = uploads
                   .Select(x =>
                   {
                       orderItemSummary.TryGetValue(x.u.FILE_ID, out var sum);
 
+                      var fairCode = (x.u.FAIR_STATEMENT_CODE ?? "").Trim().ToLower();
+                      string fairStatementName = statementDict.ContainsKey(fairCode)
+                          ? $"{fairCode} - {statementDict[fairCode]}"
+                          : x.u.FAIR_STATEMENT_CODE ?? "-";
+
+                      string custName = customersDict.ContainsKey(x.u.CUSTID)
+                          ? $"{x.u.CUSTID} - {customersDict[x.u.CUSTID]}"
+                          : x.u.CUSTID ?? "-";
+
                       return new FairDataDTO
                       {
                           FILE_ID = x.u.FILE_ID,
                           FAIR_ID = x.u.FAIR_ID ?? 0,
                           FILE_NAME = x.u.FILE_NAME ?? "-",
-                          FAIR_STATEMENT_CODE =
-                              statementcode.FirstOrDefault(c =>
-                                  c.FAIR_CODE.Trim().ToLower() == (x.u.FAIR_STATEMENT_CODE ?? "").Trim().ToLower()) is var sc && sc != null
-                                  ? $"{sc.FAIR_CODE} - {sc.FAIR_NAME}"
-                                  : x.u.FAIR_STATEMENT_CODE ?? "-",
-                          CUST_NAME =
-                              customers.FirstOrDefault(c => c.CUST_ID == x.u.CUSTID) is var cust && cust != null
-                                  ? $"{x.u.CUSTID} - {cust.CUST_NAME}"
-                                  : x.u.CUSTID ?? "-",
+                          FAIR_STATEMENT_CODE = fairStatementName,
+                          CUST_NAME = custName,
                           APPROVED_BY = x.emp != null
                               ? $"{x.u.APPROVED_BY} - {x.emp.EMP_NAME} {x.emp.EMP_SURNAME}"
                               : x.u.APPROVED_BY,

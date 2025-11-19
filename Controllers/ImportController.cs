@@ -21,8 +21,8 @@ namespace FairControlManagement.Controllers
         private readonly fairexpensedatabaseContext _dbcontext;
         private readonly AuthenServices _authenService;
         private readonly LogServices _logService;
-
-        public ImportController(ILogger<ImportController> logger, fairdatabaseContext context, fairexpensedatabaseContext dbcontext, LogServices logService, AuthenServices authenService, IWebHostEnvironment env)
+        private readonly IMasterDataServices _masterDataServices;
+        public ImportController(ILogger<ImportController> logger, fairdatabaseContext context, fairexpensedatabaseContext dbcontext, LogServices logService, AuthenServices authenService, IWebHostEnvironment env, IMasterDataServices masterDataServices)
         {
             _env = env;
             _logger = logger;
@@ -30,6 +30,7 @@ namespace FairControlManagement.Controllers
             _dbcontext = dbcontext;
             _authenService = authenService;
             _logService = logService;
+            _masterDataServices = masterDataServices;
         }
         public ActionResult Index()
         {
@@ -834,14 +835,9 @@ namespace FairControlManagement.Controllers
             var employees = _context.UsersName
                         .Where(e => e.FLAG_DEL == "0")
                         .ToList();
-            var customers = _dbcontext.MasCust
-                 .Where(c => c.FLAG_STATUS == "A")
-                 .Select(c => new { c.CUST_ID, c.CUST_NAME })
-                 .ToList();
-            var statementcode = _dbcontext.MasFair
-            .Where(c => c.FLAG_STATUS == "A")
-            .Select(c => new { c.FAIR_CODE, c.FAIR_NAME })
-            .ToList();
+
+            var customersDict = _masterDataServices.GetCustomersDict();
+            var statementDict = _masterDataServices.GetStatementDict();
 
             var fairDataTable = _context.ImportFiles
 
@@ -975,13 +971,13 @@ namespace FairControlManagement.Controllers
                             fileList.Add(new FairDataDTO
                             {
                                 FILE_ID = totalFile.FILE_ID,
-                                FAIR_STATEMENT_CODE = statementcode
-                                .FirstOrDefault(c => c.FAIR_CODE.Trim().ToLower() == (totalFile.FAIR_STATEMENT_CODE ?? "").Trim().ToLower()) is var sc && sc != null
-                                ? $"{sc.FAIR_CODE} - {sc.FAIR_NAME}"
+                                FAIR_STATEMENT_CODE = statementDict.TryGetValue(
+                                (totalFile.FAIR_STATEMENT_CODE ?? "").Trim().ToLower(),
+                                out var fairName)
+                                ? $"{totalFile.FAIR_STATEMENT_CODE} - {fairName}"
                                 : totalFile.FAIR_STATEMENT_CODE ?? "-",
-                                CUSTID = customers
-                                .FirstOrDefault(c => c.CUST_ID == totalFile.CUSTID) is var cust && cust != null
-                                ? $"{totalFile.CUSTID} - {cust.CUST_NAME}"
+                                CUSTID = customersDict.TryGetValue(totalFile.CUSTID, out var custName)
+                                ? $"{totalFile.CUSTID} - {custName}"
                                 : totalFile.CUSTID ?? "-",
                                 FAIR_ID = (int)totalFile.FAIR_ID,
                                 FILE_NAME = totalFile.FILE_NAME,

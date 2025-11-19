@@ -31,6 +31,8 @@ builder.Services.AddScoped<AuthenServices, AuthenServices>();
 builder.Services.AddScoped<RoleEntitiesServices, RoleEntitiesServices>();
 builder.Services.AddScoped<LogServices, LogServices>();
 builder.Services.AddScoped<LoadDataServices, LoadDataServices>();
+builder.Services.AddScoped<IMasterDataServices, MasterDataServices>();
+
 
 var app = builder.Build();
 

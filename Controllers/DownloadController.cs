@@ -26,9 +26,9 @@ namespace FairControlManagement.Controllers
         private readonly AuthenServices _authenService;
         private readonly LogServices _logService;
         private readonly LoadDataServices _loadDataServices;
+        private readonly IMasterDataServices _masterDataServices;
 
-
-        public DownloadController(ILogger<DownloadController> logger, fairdatabaseContext context, fairexpensedatabaseContext dbcontext, LogServices logService, AuthenServices authenService, LoadDataServices loadDataServices, IWebHostEnvironment env)
+        public DownloadController(ILogger<DownloadController> logger, fairdatabaseContext context, fairexpensedatabaseContext dbcontext, LogServices logService, AuthenServices authenService, LoadDataServices loadDataServices, IWebHostEnvironment env, IMasterDataServices masterDataServices)
         {
             _env = env;
             _context = context;
@@ -37,6 +37,7 @@ namespace FairControlManagement.Controllers
             _authenService = authenService;
             _logService = logService;
             _loadDataServices = loadDataServices;
+            _masterDataServices = masterDataServices;
         }
         public ActionResult Index()
         {
@@ -203,10 +204,9 @@ namespace FairControlManagement.Controllers
                                          })
                                 .ToList();
 
-              
-                var masFairs = _dbcontext.MasFair
-                    .Where(c => c.FLAG_STATUS == "A")
-                    .ToDictionary(c => c.FAIR_CODE.Trim().ToLower(), c => c.FAIR_NAME);
+
+                var customersDict = _masterDataServices.GetCustomersDict();
+                var statementDict = _masterDataServices.GetStatementDict();
 
 
                 var fairs = fairDataWithDates
@@ -216,7 +216,7 @@ namespace FairControlManagement.Controllers
                 .Select(f =>
                 {
                     var key = (f.FAIR_STATEMENT_CODE ?? "").Trim().ToLower();
-                    string fairName = masFairs.ContainsKey(key) ? masFairs[key] ?? "-" : "-";
+                    string fairName = statementDict.ContainsKey(key) ? statementDict[key] ?? "-" : "-";
 
                     return new SelectListItem
                     {
@@ -229,11 +229,6 @@ namespace FairControlManagement.Controllers
                 var fairDescDict = _context.FairData
                     .Where(f => f.FAIR_STATEMENT_CODE == fairStatementCode)
                     .ToDictionary(f => f.FAIR_ID, f => f.FAIR_DESC);
-
-                var customers = _dbcontext.MasCust
-                    .Where(c => c.FLAG_STATUS == "A")
-                    .Select(c => new { c.CUST_ID, c.CUST_NAME })
-                    .ToList();
 
 
                 var fairDataTable = (from upload in _context.UploadsFile
@@ -258,9 +253,12 @@ namespace FairControlManagement.Controllers
                                   if (firstFile == null) return null;
 
                                   var codeKey = (firstFile.FAIR_STATEMENT_CODE ?? "").Trim().ToLower();
-                                  var fairName = masFairs.ContainsKey(codeKey) ? masFairs[codeKey] : string.Empty;
+                                  var fairName = statementDict.ContainsKey(codeKey) ? statementDict[codeKey] : string.Empty;
 
-                                  var cust = customers.FirstOrDefault(c => c.CUST_ID == firstFile.CUSTID);
+                                  var custName = customersDict.ContainsKey(firstFile.CUSTID)
+                              ? $"{firstFile.CUSTID} - {customersDict[firstFile.CUSTID]}"
+                              : firstFile.CUSTID ?? "-";
+
 
                                   var fairDesc = fairDescDict.ContainsKey(firstFile.FAIR_ID ?? 0)
                                                  ? fairDescDict[firstFile.FAIR_ID ?? 0]
@@ -343,12 +341,9 @@ namespace FairControlManagement.Controllers
                                           : string.IsNullOrEmpty(fairName)
                                           ? firstFile.FAIR_STATEMENT_CODE
                                           : $"{firstFile.FAIR_STATEMENT_CODE} - {fairName}",
-                                      CUSTID = cust != null
-                                          ? $"{firstFile.CUSTID} - {cust.CUST_NAME}"
-                                          : (firstFile.CUSTID ?? string.Empty),
-                                      CUSTNO = cust != null
-                                          ? $"{firstFile.CUSTID}"
-                                          : (firstFile.CUSTID ?? string.Empty),
+                                      CUSTID = custName != null
+                                        ? $"{custName}"  
+                                        : (firstFile.CUSTID ?? string.Empty),
                                       FAIR_DESC = $"{firstFile.FAIR_ID} - {fairDesc}",
                                       BOOK_NO_STEP10 = string.IsNullOrEmpty(bookNoStep10) ? "-" : bookNoStep10,
                                       BOOK_NO_STEP20 = string.IsNullOrEmpty(bookNoStep20) ? "-" : bookNoStep20,

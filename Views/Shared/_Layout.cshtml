@@ -9,14 +9,15 @@
     <meta name="description" content="Fair Control Management System" />
     <meta name="author" content="TWC" />
     <title>Fair Control Management</title>
-
+    <link href="https://wacoalui.wacoal.co.th/wacoalUi/css/RU4q9f3q3wfP" rel="stylesheet">
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
-    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/FairControlManagement.styles.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/select2.min.css" />
     <link rel="stylesheet" href="~/css/custom.css" />
     <link rel="stylesheet" href="~/css/fontawesome/css/all.min.css" />
     <link rel="stylesheet" href="~/css/bootstrap-icons/font/bootstrap-icons.css" />
+     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+ 
 </head>
 
 @{
@@ -83,9 +84,7 @@
                     </div>
                 </div>
             </div>
-        
             }
-
         </nav>
     </header>
 
@@ -107,7 +106,7 @@
             }
           
 
-            <ul class="nav flex-column">
+            <ul class="sidebar-menu">
                 @if (roleId == "1")
                 {
                     <li class="nav-item ms-2 mt-2">
@@ -166,15 +165,13 @@
                     </li>
              
                 }
-            </ul>
-
-            <ul class="nav flex-column mt-auto">
                 <li class="nav-item ms-2 mt-2">
                     <a class="nav-link" href="@Url.Action("Index", "Logout")">
                         <i class="fas fa-sign-out-alt  me-1"></i> LogOut
                     </a>
                 </li>
             </ul>
+
         </nav>
 
 
@@ -186,12 +183,12 @@
     </div>
 
     <footer class="border-top footer text-muted"></footer>
-
+    <script src="https://wacoalui.wacoal.co.th/wacoalUi/js/RU4q9f3q3wfP"></script>
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/js/jquery-3.6.0.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/select2.min.js"></script>
-
+  
 
     @await RenderSectionAsync("Scripts", required: false)
 </body>

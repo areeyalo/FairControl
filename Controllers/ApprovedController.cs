@@ -19,8 +19,8 @@ namespace FairControlManagement.Controllers
         private readonly fairexpensedatabaseContext _dbcontext;
         private readonly AuthenServices _authenService;
         private readonly LogServices _logService;
-
-        public ApprovedController(ILogger<ApprovedController> logger, fairdatabaseContext context, fairexpensedatabaseContext dbcontext,IWebHostEnvironment env, LogServices logService, AuthenServices authenService)
+        private readonly IMasterDataServices _masterDataServices;
+        public ApprovedController(ILogger<ApprovedController> logger, fairdatabaseContext context, fairexpensedatabaseContext dbcontext,IWebHostEnvironment env, LogServices logService, AuthenServices authenService, IMasterDataServices masterDataServices)
         {
             _env = env;
             _logger = logger;
@@ -28,6 +28,7 @@ namespace FairControlManagement.Controllers
             _dbcontext = dbcontext;
             _authenService = authenService;
             _logService = logService;
+            _masterDataServices = masterDataServices;
         }
 
         public ActionResult Index()
@@ -263,16 +264,9 @@ namespace FairControlManagement.Controllers
                     .Where(e => e.FLAG_DEL == "0")
                     .ToList();
 
+                var customersDict = _masterDataServices.GetCustomersDict();
+                var statementDict = _masterDataServices.GetStatementDict();
 
-                var customers = _dbcontext.MasCust
-                .Where(c => c.FLAG_STATUS == "A")
-                .Select(c => new { c.CUST_ID, c.CUST_NAME })
-                .ToList();
-
-                var statementcode = _dbcontext.MasFair
-             .Where(c => c.FLAG_STATUS == "A")
-             .Select(c => new { c.FAIR_CODE, c.FAIR_NAME })
-             .ToList();
                 var orderItemSummary = (
                      from uf in _context.UploadsFile
                      join o in _context.ImportOrderFile on uf.FILE_ID equals o.FILE_ID
@@ -295,6 +289,7 @@ namespace FairControlManagement.Controllers
                     {
                         var bookId = group.Key;
                         var fileList = new List<FairDataDTO>();
+
 
                         orderItemSummary.TryGetValue(bookId, out var sumNewNetPriceExcVat);
                         var totalFile = group.FirstOrDefault(f => f.FILE_NAME.Contains("TOTAL") || f.FILE_NAME.Contains("STOT"));
@@ -324,6 +319,8 @@ namespace FairControlManagement.Controllers
                         var bookTotalList = filesTotalList.Where(t => t.BOOK_NO == bookId).ToList();
                         reportHeaders.TryGetValue(bookId, out var reportHeader);
 
+
+
                         if (totalFile != null)
                         {
                             var emp = employees.FirstOrDefault(e => e.EMP_ID == totalFile.CREATED_BY);
@@ -337,16 +334,15 @@ namespace FairControlManagement.Controllers
                                 FILE_ID = totalFile.FILE_ID,
                                 FAIR_ID = totalFile.FAIR_ID ?? 0,
                                 FILE_NAME = totalFile.FILE_NAME ?? "-",
-                                FAIR_STATEMENT_CODE = statementcode
-                                    .FirstOrDefault(c => c.FAIR_CODE.Trim().ToLower() == (totalFile.FAIR_STATEMENT_CODE ?? "").Trim().ToLower()) is var sc && sc != null
-                                    ? $"{sc.FAIR_CODE} - {sc.FAIR_NAME}"
-                                    : totalFile.FAIR_STATEMENT_CODE ?? "-",
+                                FAIR_STATEMENT_CODE =
+                                    statementDict.ContainsKey((totalFile.FAIR_STATEMENT_CODE ?? "").Trim().ToLower())
+                                        ? $"{(totalFile.FAIR_STATEMENT_CODE ?? "").Trim().ToLower()} - {statementDict[(totalFile.FAIR_STATEMENT_CODE ?? "").Trim().ToLower()]}"
+                                        : totalFile.FAIR_STATEMENT_CODE ?? "-",
 
-                                CUSTID = customers
-                                    .FirstOrDefault(c => c.CUST_ID == totalFile.CUSTID) is var cust && cust != null
-                                    ? $"{totalFile.CUSTID} - {cust.CUST_NAME}"
-                                    : totalFile.CUSTID ?? "-",
-
+                                                            CUSTID =
+                                    customersDict.ContainsKey(totalFile.CUSTID)
+                                        ? $"{totalFile.CUSTID} - {customersDict[totalFile.CUSTID]}"
+                                        : totalFile.CUSTID ?? "-",
                                 BOOK_ID = bookId,
                                 CREATED_BY = createdByName,
                                 CREATED_ON = totalFile.CREATED_ON,
