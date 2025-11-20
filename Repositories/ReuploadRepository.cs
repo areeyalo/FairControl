@@ -27,11 +27,11 @@ namespace FairControlManagement.Repositories
             _fairContext = fairContext;
         }
 
-        public async Task<List<FairData>> GetFariNameListByDate(DateTime startDate)
+        public async Task<List<FairData>> GetFariNameListByDate(DateTime startDate, string fairStatus)
         {
             try
             {
-                return await _fairContext.FairData.Where(t => t.FAIR_START_DATE >= startDate).OrderByDescending(f => f.FAIR_ID).ToListAsync();
+                return await _fairContext.FairData.Where(t => t.FAIR_START_DATE >= startDate && t.FAIR_STATUS == fairStatus).OrderByDescending(f => f.FAIR_ID).ToListAsync();
             }
             catch (Exception ex)
             {
@@ -56,7 +56,7 @@ namespace FairControlManagement.Repositories
                                                 ON FC.COM_TYPE_ID = CT.COM_TYPE_ID
                                                 WHERE FAIR_ID = @fairId
                                                 AND ISNULL(COM_STATUS,'') = 'A'
-                                                ORDER BY FC.COM_ID", fairId_).ToListAsync();
+                                                ORDER BY ACTIVEDATE, FC.COM_ID", fairId_).ToListAsync();
             }
             catch (Exception ex)
             {

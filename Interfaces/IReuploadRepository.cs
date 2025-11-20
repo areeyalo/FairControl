@@ -8,7 +8,7 @@ namespace FairControlManagement.Interfaces
     {
         Task<List<FairBookDTO>> GetBookIdListByFairId(int fairId);
 
-        Task<List<FairData>> GetFariNameListByDate(DateTime startDate);
+        Task<List<FairData>> GetFariNameListByDate(DateTime startDate, string fairStatus);
 
         Task<List<TempReserveBook>> GetTempReserveBookByBookIdAndFairId(int fairId, string bookId);
         void ReuploadPDFByBookId(int fairId, string bookIdStr);

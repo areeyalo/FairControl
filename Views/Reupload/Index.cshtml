@@ -5,6 +5,20 @@
 
 @model ReuploadDTO
 
+<style>
+    table th {
+        background: white;
+        border: none;
+    }
+
+    thead {
+        border-bottom: 1px solid rgb(116, 116, 116);
+    }
+
+    .table>:not(caption)>*>* {
+        background: white;
+    }
+</style>
 <div class="container py-5">
 
     <div class="row justify-content-center">
@@ -35,7 +49,7 @@
                                 <div class="mb-3">
                                     <label for="fairName" class="form-label">Fair Name</label>
                                     <select class="form-select select2" id="fairName" name="fairId"
-                                        onchange="this.form.submit()">
+                                        onchange="submitSearchForm(this)">
                                         <option value="">กรุณาเลือกงานแฟร์</option>
                                         @foreach (var item in Model.FairNameList ?? new List<SelectListItem>())
                                         {
@@ -83,9 +97,106 @@
                 </div>
             </div>
 
+            <div class="card shadow-sm rounded p-4 p-sm-5 my-4" style="background:white;">
+                <h6 class="text-uppercase text-muted ls-1 mb-1">Report Data</h6>
+                <h2 class="fw-bold pt-2" style="font-size: 24px;">ค้นหาข้อมูล Report Data ทั้งหมด</h2>
+
+                <form asp-action="SearchReportData" method="POST" id="fairFormSearch">
+                    <div class="row">
+                        <div class="col-md-12">
+                            <!-- Data Date -->
+                            <div class="mb-3">
+                                <label for="fairNameSearch" class="form-label">Fair Name</label>
+                                <select class="form-select select2" id="fairNameSearch" name="fairId"
+                                    onchange="submitSearchForm(this)">
+                                    <option value="">กรุณาเลือกงานแฟร์</option>
+                                    @foreach (var item in Model.FairNameList ?? new List<SelectListItem>())
+                                    {
+                                        @if (item.Value == Model.FairId.ToString())
+                                        {
+                                            <option value="@item.Value" selected>@item.Text</option>
+                                        }
+                                        else
+                                        {
+                                            <option value="@item.Value">@item.Text</option>
+                                        }
+                                    }
+                                </select>
+                            </div>
+
+                        </div>
+                    </div>
+                </form>
+
+                <h6> Report Book Data</h4>
+                    <div class="table-responsive" style="font-size : 14px;">
+                        <table class="table">
+                            <thead class="text-center">
+                                <tr>
+                                    <th>#</th>
+                                    <th>Book Id</th>
+                                    <th>Fair Id</th>
+                                    <th>Bill</th>
+                                    <th>Book Date</th>
+                                    <th style="white-space: nowrap;" class="text-end">Sale Quantity</th>
+                                    <th style="white-space: nowrap;" class="text-end">Sale Amount</th>
+                                    <th>Created By</th>
+                                    <th>Detail</th>
+
+                                </tr>
+
+                            </thead>
+
+
+                            <tbody class="text-center">
+                                <tr>
+                                    <td>1</td>
+                                    <td>2160</td>
+                                    <td>5778</td>
+                                    <td>1 to 12</td>
+                                    <td> 18/11/2025 18:30:00</td>
+                                    <td class="text-end">479</td>
+                                    <td class="text-end">80600.00</td>
+                                    <td>92611</td>
+                                    <td>
+                                        <a href="#" class="" style="font-size:20px;" data-bs-toggle="tooltip"
+                                            data-bs-placement="top" title="More Detail">
+                                            <i class="fa-solid fa-circle-info"></i>
+                                            </button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>2 </td>
+                                    <td>2160</td>
+                                    <td>5778</td>
+                                    <td>1 to 12</td>
+                                    <td> 18/11/2025 18:30:00</td>
+                                    <td class="text-end">479</td>
+                                    <td class="text-end">80600.00</td>
+                                    <td>92611</td>
+                                    <td><i class="fa-solid fa-circle-info"></i></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+            </div>
+
         </div>
     </div>
 </div>
+
+@* Modal Loading *@
+<div class="modal" id="modal-loading" data-backdrop="static">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-body text-center">
+                <div class="loading-spinner mb-2"></div>
+                <div id="loading-text">Loading...</div>
+            </div>
+        </div>
+    </div>
+</div>
+
 
 <script src="~/lib/jquery/dist/jquery.min.js"></script>
 <script src="~/js/jquery-3.6.0.js"></script>
@@ -94,7 +205,13 @@
 
 <script>
     $(document).ready(function () {
+
         $('#fairName').select2({
+            placeholder: '-- กรุณาเลือกงานแฟร์ --',
+            width: '100%' // optional, makes it full width
+        });
+
+        $('#fairNameSearch').select2({
             placeholder: '-- กรุณาเลือกงานแฟร์ --',
             width: '100%' // optional, makes it full width
         });
@@ -109,17 +226,32 @@
         var selectedBooks = @Html.Raw(Json.Serialize(Model.BookIdList ?? new List<string>()));
         if (selectedBooks && selectedBooks.length > 0) {
             // Set selected values
+            showModalLoading("Searching...")
             $('#bookId').val(selectedBooks).trigger('change');
         }
 
+
+        //finalize page
+        $('#modal-loading').modal('hide');
+
     });
 
+    function submitSearchForm(el) {
+        showModalLoading("Searching...")
+        el.form.submit();
+    }
     function submitWithAction(value) {
         // set new value before submit
         document.getElementById('hidAction').value = value;
 
         // submit the form
         document.getElementById('fairFrom').submit();
+    }
+
+    //Show Modal Loading
+    function showModalLoading(text) {
+        $('#modal-loading').modal('show');
+        document.getElementById("loading-text").innerText = text;
     }
 </script>
 

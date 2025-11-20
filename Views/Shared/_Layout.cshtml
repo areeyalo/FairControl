@@ -18,7 +18,6 @@
     <link rel="stylesheet" href="~/css/custom.css" />
     <link rel="stylesheet" href="~/css/fontawesome/css/all.min.css" />
     <link rel="stylesheet" href="~/css/bootstrap-icons/font/bootstrap-icons.css" />
-    <link href="https://wacoalui.wacoal.co.th/wacoalUi/css/RU4q9f3q3wfP" rel="stylesheet">
 </head>
 
 @{
@@ -52,6 +51,7 @@
 
 <body style="background-color: #F8F9FE;">
     <header>
+    
         <nav id="navbar" class="navbar navbar-expand-sm navbar-light border-bottom box-shadow"
             style="background-color: #5e72e4; height: 80px; padding: 5px 20px;">
             @if (showNavbar)
@@ -73,7 +73,7 @@
                     }
 
                     <a class="navbar-brand text-white nav-link ms-4" href="@targetUrl"
-                        style="font-size: 24px; font-weight: bold;">
+                        style="font-size: 20px; font-weight: bold;">
                         Fair Control Management
                     </a>
 
@@ -84,6 +84,8 @@
                             <span class="text-white" style="font-size: 0.85rem;">@roleName</span>
                         </div>
                     </div>
+
+                    
                 </div>
 
             }
@@ -194,12 +196,11 @@
     </div>
 
     <footer class="border-top footer text-muted"></footer>
-
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/js/jquery-3.6.0.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/select2.min.js"></script>
-    <script src="https://wacoalui.wacoal.co.th/wacoalUi/js/RU4q9f3q3wfP"></script>
+
 
     @await RenderSectionAsync("Scripts", required: false)
 </body>

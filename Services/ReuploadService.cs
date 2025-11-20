@@ -4,6 +4,7 @@ using System.Text.Json;
 using faircontrolmanagement.DTO;
 using faircontrolmanagement.Models;
 using FairControlManagement.Data;
+using FairControlManagement.Exceptions;
 using FairControlManagement.Interfaces;
 using FairControlManagement.Models;
 using FluentFTP;
@@ -39,10 +40,10 @@ namespace FairControlManagement.Services
 
         }
 
-        public async Task<List<SelectListItem>> GetFairNamebyLastNYear(int lastnYear)
+        public async Task<List<SelectListItem>> GetFairNamebyLastNYear(int lastnYear, string fairStatus)
         {
             DateTime startDate = DateTime.Now.AddYears(lastnYear);
-            var fairs = await _reuploadRepository.GetFariNameListByDate(startDate);
+            var fairs = await _reuploadRepository.GetFariNameListByDate(startDate, fairStatus);
 
             return fairs.Select(f => new SelectListItem
             {
@@ -124,7 +125,7 @@ namespace FairControlManagement.Services
             }
             catch (Exception ex)
             {
-                return ex.Message;
+                return $"❌ {ex.Message}";
             }
 
         }
@@ -158,7 +159,7 @@ namespace FairControlManagement.Services
             catch (Exception ex)
             {
                 Console.WriteLine($"Error in GetReportBookDatafromPDF: {ex.Message}");
-                return "";
+                throw new RepositoryException($"Failed from GetReportBookDatafromPDF: {ex.Message}", ex);
             }
 
         }
@@ -186,7 +187,7 @@ namespace FairControlManagement.Services
             catch (Exception ex)
             {
                 Console.WriteLine($"Error in GetReportBookDatafromPDF: {ex.Message}");
-                return "";
+                throw new RepositoryException($"Failed from GetReportBookDatafromPDF: {ex.Message}", ex);
             }
 
         }
