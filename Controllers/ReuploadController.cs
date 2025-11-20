@@ -69,7 +69,7 @@ namespace FairControlManagement.Controllers
                         string? userProfile = HttpContext.Session.GetString("UserProfile");
                         var user = !string.IsNullOrEmpty(userProfile) ? JsonConvert.DeserializeObject<UserName>(userProfile) : null;
                         string empId = user?.EMP_ID ?? "";
-                        
+
                         #region start re-upload pdf
                         //Start Upload
                         string result = string.Empty;
@@ -128,6 +128,27 @@ namespace FairControlManagement.Controllers
                 return View("Index", new ReuploadDTO() { Message = $"❌ {ex.Message}", FairNameList = fairs, ReserveBookList = bookList, FairId = string.IsNullOrEmpty(fairId) ? 0 : fairId_i, BookIdList = bookId });
             }
 
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> SearchReportData(string fairId)
+        {
+            int fairId_i = 0;
+            if (int.TryParse(fairId, out fairId_i)) fairId_i = int.Parse(fairId);
+
+            try
+            {
+                var reportBook = await _reuploadService.GetReportBookDatabyFairId(fairId_i);
+                var reportProduct = await _reuploadService.GetReportProductDatabyFairId(fairId_i);
+                var fairs = await _reuploadService.GetFairNamebyLastNYear(-3, "A") ?? new List<SelectListItem>();
+                return View("Index", new ReuploadDTO() { Message = "", FairNameList = fairs, FairId = fairId_i, ReportBookHeader = reportBook, ReportProductHeader = reportProduct });
+            }
+            catch (Exception ex)
+            {
+                var fairs = await _reuploadService.GetFairNamebyLastNYear(-3, "A") ?? new List<SelectListItem>();
+                return View("Index", new ReuploadDTO() { Message = $"❌ {ex.Message}", FairNameList = fairs, FairId = string.IsNullOrEmpty(fairId) ? 0 : fairId_i });
+
+            }
         }
     }
 }

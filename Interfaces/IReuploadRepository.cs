@@ -17,8 +17,11 @@ namespace FairControlManagement.Interfaces
 
         Task<List<ReportBookHeader>> GetReportBookHeaderByBookIdAndFairId(int fairId, string bookId);
 
+        Task<List<ReportBookHeader>> GetReportBookHeaderByFairId(int fairId);
+
         Task<List<ReportProductHeader>> GetReportProductHeaderByBookIdAndFairId(int fairId, string bookId);
 
+        Task<List<ReportProductHeader>> GetReportProductHeaderByFairId(int fariId);
         Task<int> FlagDeleteOldReportProductFile(ReportProductHeader model, string updatedBy);
 
     }

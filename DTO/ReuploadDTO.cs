@@ -1,4 +1,6 @@
-﻿using Microsoft.AspNetCore.Mvc.Rendering;
+﻿using faircontrolmanagement.Models;
+using FairControlManagement.Models;
+using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace FairControlManagement.DTO
 {
@@ -10,5 +12,9 @@ namespace FairControlManagement.DTO
         public List<SelectListItem>? ReserveBookList { get; set; }
         public List<SelectListItem>? FairNameList { get; set; }
         public string? Message { get; set; } = string.Empty;
+
+        public List<ReportBookHeader>? ReportBookHeader {get;set;}
+
+        public List<ReportProductHeader>? ReportProductHeader {get;set;}
     }
 }

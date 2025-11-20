@@ -1,4 +1,5 @@
 ﻿@using FairControlManagement.DTO
+@using faircontrolmanagement.Models
 @{
     ViewData["Title"] = "Reupload";
 }
@@ -18,15 +19,25 @@
     .table>:not(caption)>*>* {
         background: white;
     }
+
+    .text-header {
+        font-weight: bold;
+        color: #0087d3;
+    }
+
+    .text-red {
+        color: red;
+        font-weight: bold;
+    }
 </style>
 <div class="container py-5">
 
     <div class="row justify-content-center">
-        <div class="col-lg-10">
+        <div class="col-lg-12">
             <h2 class="fw-bold pt-2" style="font-size: 24px;">Re-Upload PDF</h2>
         </div>
 
-        <div class="col-lg-10 col-md-12 col-sm-12">
+        <div class="col-lg-12 col-md-12 col-sm-12">
 
 
             <div class="card shadow-sm rounded p-4 p-sm-5 my-4" style="background:white;">
@@ -125,60 +136,215 @@
                             </div>
 
                         </div>
+                        <div class="col-md-12">
+                            <div class="mb-3">
+                                <label for="bookIdSelect" class="form-label">Select Book Id</label>
+                                <select class="form-select select2" id="bookIdSelect" multiple="multiple"
+                                    aria-label="Book Id">
+                                    <option value="0">---เลือกทั้งหมด---</option>
+                                    @foreach (ReportBookHeader item in Model.ReportBookHeader ?? new
+                                                                        List<ReportBookHeader>())
+                                    {
+
+                                        <option value="@item.BOOK_ID">@item.BOOK_ID</option>
+                                    }
+                                </select>
+                            </div>
+                        </div>
                     </div>
                 </form>
 
-                <h6> Report Book Data</h4>
-                    <div class="table-responsive" style="font-size : 14px;">
-                        <table class="table">
-                            <thead class="text-center">
-                                <tr>
-                                    <th>#</th>
-                                    <th>Book Id</th>
-                                    <th>Fair Id</th>
-                                    <th>Bill</th>
-                                    <th>Book Date</th>
-                                    <th style="white-space: nowrap;" class="text-end">Sale Quantity</th>
-                                    <th style="white-space: nowrap;" class="text-end">Sale Amount</th>
-                                    <th>Created By</th>
-                                    <th>Detail</th>
-
-                                </tr>
-
-                            </thead>
+                <h5 class="text-header"> Report Book Data</h5>
+                <div class="table-responsive" style="font-size : 14px;">
 
 
+                    <table class="table" id="table-report-data">
+                        <thead class="text-center">
+                            <tr>
+                                <th class="text-center">#</th>
+                                <th class="text-center">Fair Id</th>
+                                <th class="text-center">Book Id</th>
+                                <th class="text-center">Bill</th>
+                                <th class="text-center">Book Date</th>
+                                <th colspan="2" class="text-center" style="background: #ffd848;">Book Data</th>
+                                <th colspan="2" class="text-center" style="background: #03CEA4;">Product Data</th>
+                                <th class="text-center">Created By</th>
+                                <th class="text-center">Detail</th>
+                            </tr>
+                            <tr>
+                                <th colspan="5"></th>
+                                <th style="white-space: nowrap; background: #ffd848;" class="text-end">Sale Qty</th>
+                                <th style="white-space: nowrap; background: #ffd848;" class="text-end">Sale Amt.</th>
+                                <th style="white-space: nowrap; background: #03CEA4;" class="text-end">Sale Qty</th>
+                                <th style="white-space: nowrap; background: #03CEA4;" class="text-end">Sale Amt.</th>
+                                <th colspan="2"></th>
+                            </tr>
+                        </thead>
+                        @{
+                            int row_num = 1;
+                            decimal total_qty = 0;
+                            decimal total_amount = 0;
+
+                            decimal total_qty_p = 0;
+                            decimal total_amount_p = 0;
+                        }
+
+                        @if (Model.ReportBookHeader?.Count > 0)
+                        {
                             <tbody class="text-center">
-                                <tr>
-                                    <td>1</td>
-                                    <td>2160</td>
-                                    <td>5778</td>
-                                    <td>1 to 12</td>
-                                    <td> 18/11/2025 18:30:00</td>
-                                    <td class="text-end">479</td>
-                                    <td class="text-end">80600.00</td>
-                                    <td>92611</td>
-                                    <td>
-                                        <a href="#" class="" style="font-size:20px;" data-bs-toggle="tooltip"
-                                            data-bs-placement="top" title="More Detail">
-                                            <i class="fa-solid fa-circle-info"></i>
-                                            </button>
-                                    </td>
-                                </tr>
-                                <tr>
-                                    <td>2 </td>
-                                    <td>2160</td>
-                                    <td>5778</td>
-                                    <td>1 to 12</td>
-                                    <td> 18/11/2025 18:30:00</td>
-                                    <td class="text-end">479</td>
-                                    <td class="text-end">80600.00</td>
-                                    <td>92611</td>
-                                    <td><i class="fa-solid fa-circle-info"></i></td>
-                                </tr>
+                                @foreach (ReportBookHeader item in Model.ReportBookHeader ?? new
+                                                            List<ReportBookHeader>())
+                                {
+                                    <tr>
+                                        <td>@row_num</td>
+                                        <td>@item.FAIR_ID</td>
+                                        <td>@item.BOOK_ID</td>
+                                        <td>@item.BILL_START to @item.BILL_END</td>
+                                        <td>@item.BOOK_DATE.ToString("dd/MM/yyyy HH:mm:ss")</td>
+                                        <td class="text-end" style="background: #fff2c4;">@item.SALE_QUANTITY.ToString("#,##0")
+                                        </td>
+                                        <td class="text-end" style="background: #fff2c4;">@item.SALE_AMOUNT.ToString("#,##0.00")
+                                        </td>
+                                        <td class="text-end" style="background: #d1fff5;">
+                                            @if (Model.ReportProductHeader?.Count > 0)
+                                            {
+
+                                                @foreach (ReportProductHeader pItem in Model.ReportProductHeader ?? new
+                                                                                    List<ReportProductHeader>())
+                                                {
+                                                    @if (item.BOOK_ID == pItem.BOOK_ID)
+                                                    {
+                                                        if (item.SALE_QUANTITY != pItem.TOTAL_QTY)
+                                                        {
+                                                            <span style="color: red; font-weight:bold;">
+                                                                @pItem.TOTAL_QTY.ToString("#,##0")</span>
+                                                        }
+                                                        else
+                                                        {
+                                                            @pItem.TOTAL_QTY.ToString("#,##0")
+                                                        }
+                                                        total_qty_p += pItem.TOTAL_QTY;
+                                                    }
+                                                }
+                                            }
+
+                                        </td>
+                                        <td class="text-end" style="background: #d1fff5;">
+                                            @if (Model.ReportProductHeader?.Count > 0)
+                                            {
+
+                                                @foreach (ReportProductHeader pItem in Model.ReportProductHeader ?? new
+                                                                                    List<ReportProductHeader>())
+                                                {
+                                                    @if (item.BOOK_ID == pItem.BOOK_ID)
+                                                    {
+                                                        if (item.SALE_AMOUNT != pItem.TOTAL_AMOUNT)
+                                                        {
+                                                            <span style="color: red; font-weight: bold;">
+                                                                @pItem.TOTAL_AMOUNT.ToString("#,##0.00")</span>
+                                                        }
+                                                        else
+                                                        {
+                                                            @pItem.TOTAL_AMOUNT.ToString("#,##0.00")
+                                                        }
+                                                        total_amount_p += pItem.TOTAL_AMOUNT;
+                                                    }
+                                                }
+                                            }
+                                        </td>
+                                        <td>@item.CREATED_BY</td>
+                                        <td>
+                                            <a href="#" class="" style="font-size:20px;" data-bs-toggle="tooltip"
+                                                data-bs-placement="top" title="More Detail">
+                                                <i class="fa-solid fa-circle-info"></i>
+                                            </a>
+
+                                        </td>
+                                    </tr>
+
+                                    row_num++;
+                                    total_qty += item.SALE_QUANTITY;
+                                    total_amount += item.SALE_AMOUNT;
+                                }
                             </tbody>
-                        </table>
-                    </div>
+                            <tfoot>
+                                <tr>
+                                    <th colspan="5" class="text-end">Total</th>
+                                    <th class="text-end">@total_qty.ToString("#,##0")</th>
+                                    <th class="text-end">@total_amount.ToString("#,##0.00")</th>
+                                    <th class="text-end">
+                                        @if (total_qty != total_qty_p)
+                                        {
+                                            <span class="text-red">@total_qty_p.ToString("#,##0")</span>
+                                        }
+                                        else
+                                        {
+                                            @total_qty_p.ToString("#,##0")
+                                        }
+                                    </th>
+                                    <th class="text-end">
+                                        @if (total_amount != total_amount_p)
+                                        {
+                                            <span class="text-red">@total_amount_p.ToString("#,##0.00")</span>
+                                        }
+                                        else
+                                        {
+                                            @total_amount_p.ToString("#,##0.00")
+                                        }
+                                    </th>
+                                    <th colspan="2"></th>
+                                </tr>
+                            </tfoot>
+                        }
+                    </table>
+                </div>
+
+                @* <hr />
+                <h5 class="text-header"> Report Product Data</h5>
+
+                <div class="table-responsive" style="font-size : 14px;">
+                    <table class="table" id="table-report-data">
+                        <thead class="text-center">
+                            <tr>
+                                <th>#</th>
+                                <th>Fair Id</th>
+                                <th>Book Id</th>
+                                <th>Data Date</th>
+                                <th style="white-space: nowrap;" class="text-end">Total Qty</th>
+                                <th style="white-space: nowrap;" class="text-end">Total Amt.</th>
+                                <th>Created By</th>
+                                <th>Detail</th>
+                            </tr>
+                        </thead>
+
+                        @if (Model.ReportProductHeader?.Count > 0)
+                        {
+                            <tbody class="text-center">
+                                @foreach (ReportProductHeader item in Model.ReportProductHeader ?? new
+                                                            List<ReportProductHeader>())
+                                {
+                                    <tr>
+                                        <td>@row_num</td>
+                                        <td>@item.FAIR_ID</td>
+                                        <td>@item.BOOK_ID</td>
+                                        <td>@item.DATA_DATE.ToString("dd/MM/yyyy HH:mm:ss")</td>
+                                        <td class="text-end">@item.TOTAL_QTY.ToString("#,##0")</td>
+                                        <td class="text-end">@item.TOTAL_AMOUNT.ToString("#,##0.00")</td>
+                                        <td>@item.CREATED_BY</td>
+                                        <td>
+                                            <a href="#" class="" style="font-size:20px;" data-bs-toggle="tooltip"
+                                                data-bs-placement="top" title="More Detail">
+                                                <i class="fa-solid fa-circle-info"></i>
+                                            </a>
+
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        }
+                    </table>
+                </div> *@
+
             </div>
 
         </div>
@@ -202,9 +368,10 @@
 <script src="~/js/jquery-3.6.0.js"></script>
 <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
 <script src="~/js/select2.min.js"></script>
-
+<script src="~/lib/datatables.net-dt/js/dataTables.dataTables.js"></script>
 <script>
     $(document).ready(function () {
+
 
         $('#fairName').select2({
             placeholder: '-- กรุณาเลือกงานแฟร์ --',
@@ -222,6 +389,9 @@
             dropdownParent: $("body")
         });
 
+        $("#bookIdSelect").select2();
+
+
         // Get bookIdList from backend (serialize safely)
         var selectedBooks = @Html.Raw(Json.Serialize(Model.BookIdList ?? new List<string>()));
         if (selectedBooks && selectedBooks.length > 0) {
@@ -230,7 +400,9 @@
             $('#bookId').val(selectedBooks).trigger('change');
         }
 
-
+        $('#table-report-data').DataTable({
+            "pageLength": 100
+        });
         //finalize page
         $('#modal-loading').modal('hide');
 

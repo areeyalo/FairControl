@@ -8,6 +8,8 @@
   <ItemGroup>
     <PackageReference Include="ClosedXML" Version="0.105.0" />
     <PackageReference Include="CsvHelper" Version="33.0.1" />
+    <PackageReference Include="datatables.net" Version="2.3.5" />
+    <PackageReference Include="datatables.net-dt" Version="2.3.5" />
     <PackageReference Include="EPPlus" Version="8.2.1" />
     <PackageReference Include="FluentFTP" Version="53.0.2" />
     <PackageReference Include="HtmlAgilityPack" Version="1.12.4" />

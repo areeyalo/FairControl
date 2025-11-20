@@ -147,5 +147,15 @@ namespace FairControlManagement.Repositories
                 throw new RepositoryException($"Failed To Flag Delete Old Report Product File: {ex.Message}", ex);
             }
         }
+
+        public async Task<List<ReportBookHeader>> GetReportBookHeaderByFairId(int fairId)
+        {
+            return await _fairContext.ReportBookHeader.Where(t => t.FAIR_ID == fairId && t.FLAG_DEL == false).ToListAsync();
+        }
+
+        public async Task<List<ReportProductHeader>> GetReportProductHeaderByFairId(int fariId)
+        {
+            return await _fairContext.ReportProductHeader.Where(t => t.FAIR_ID == fariId && (t.FLAG_DEL == false || t.FLAG_DEL == null)).ToListAsync();
+        }
     }
 }

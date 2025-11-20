@@ -192,5 +192,28 @@ namespace FairControlManagement.Services
 
         }
 
+        public async Task<List<ReportBookHeader>> GetReportBookDatabyFairId(int fairId)
+        {
+            try
+            {
+                return await _reuploadRepository.GetReportBookHeaderByFairId(fairId);
+            }
+            catch (Exception ex)
+            {
+                throw new RepositoryException($"Failed from Get Report Book Data by Fair Id: {ex.Message}", ex);
+            }
+        }
+
+        public async Task<List<ReportProductHeader>> GetReportProductDatabyFairId(int fairId)
+        {
+            try
+            {
+               return await _reuploadRepository.GetReportProductHeaderByFairId(fairId);
+            }
+            catch (Exception ex)
+            {
+                throw new RepositoryException($"Failed from Get Report Product Data by Fair Id: {ex.Message}", ex);
+            }
+        }
     }
 }
