@@ -300,6 +300,9 @@ public partial class fairdatabaseContext : DbContext
 
             entity.Property(e => e.REJECTED_ON).HasColumnType("datetime");
 
+            entity.Property(e => e.REJECTED_RESULT)
+  .HasColumnType("nvarchar(MAX)");
+
             entity.Property(e => e.APPROVED_RESULT)
         .HasColumnType("nvarchar(MAX)");
 
@@ -524,6 +527,7 @@ public partial class fairdatabaseContext : DbContext
             entity.Property(e => e.NEW_VAT_AMT).HasColumnType("decimal(9,2)");
             entity.Property(e => e.NEW_NET_PRICE_EXCVAT).HasColumnType("decimal(9,2)");
             entity.Property(e => e.ORD_DETAIL_ID).HasColumnType("int");
+            entity.Property(e => e.FLAG_DEL).HasMaxLength(1);
 
             entity.HasOne(e => e.ImportOrderFile)
            .WithMany()
@@ -552,6 +556,7 @@ public partial class fairdatabaseContext : DbContext
             entity.Property(e => e.NEW_VAT_AMT).HasColumnType("decimal(9,2)");
             entity.Property(e => e.NEW_NET_PRICE_EXCVAT).HasColumnType("decimal(9,2)");
             entity.Property(e => e.ORD_DETAIL_ID).HasColumnType("int");
+            entity.Property(e => e.FLAG_DEL).HasMaxLength(1);
 
             entity.HasOne(e => e.ImportOrderFile)
            .WithMany()

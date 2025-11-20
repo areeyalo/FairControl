@@ -74,7 +74,6 @@
                                 Book ที่ยังไม่อนุมัติ
                             </th>
                             <th class="text-center">Download Count</th>
-                            <th class="text-center">Download Time</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -94,8 +93,8 @@
                         FAIR_DESC = f.FAIR_DESC,
                         BOOK_NO_STEP10 = f.BOOK_NO_STEP10,
                         BOOK_NO_STEP20 = f.BOOK_NO_STEP20,
+                        DOWNLOAD_LOGS = f.DOWNLOAD_LOGS,
                         DOWNLOADCOUNT = f.DOWNLOADCOUNT,
-                        DOWNLOADTIME = f.DOWNLOADTIME,
                         BILL_DATE = f.BILL_DATE
                         })
                                 .Distinct()
@@ -136,21 +135,29 @@
                                         <td class="text-center">@fair.FAIR_DESC</td>
                                         <td class="text-center" style="background-color: #DDF2D1; color: black;">@fair.BOOK_NO_STEP20</td>
                                         <td class="text-center" style="background-color: #ffe6e6; color: black;">@fair.BOOK_NO_STEP10</td>
+                                        @{
+                                            var billDateStr = fair.BILL_DATE?.ToString("dd/MM/yyyy") ?? "-";
+                                            var logsJson = System.Text.Json.JsonSerializer.Serialize(fair.DOWNLOAD_LOGS ?? new List<DownloadLog>());
+
+                                        }
                                         <td class="text-center">
                                             @if (firstRow)
                                             {
-                                                if(fair.DOWNLOADCOUNT > 0)
+                                                if (fair.DOWNLOADCOUNT > 0)
                                                 {
-                                                    <span style="color: #5c6bc0;">@fair.DOWNLOADCOUNT</span>
+                                                    <a href="javascript:void(0)"
+                                                       class="text-decoration-none download-count"
+                                                       style="color: #5c6bc0; font-weight: bold;"
+                                                       data-logs='@Html.Raw(logsJson)'
+                                                       data-billdate="@billDateStr">
+                                                        @fair.DOWNLOADCOUNT
+                                                    </a>
                                                 }
                                                 else
                                                 {
                                                     @fair.DOWNLOADCOUNT
                                                 }
                                             }
-                                        </td>
-                                        <td class="text-center">
-                                            <span style="color: #5c6bc0;">@fair.DOWNLOADTIME</span>
                                         </td>
 
                                     </tr>
@@ -199,19 +206,6 @@
             }
         </div>
 </div>
-<div class="modal fade" id="fileDetailModal" tabindex="-1" aria-labelledby="fileDetailModalLabel" aria-hidden="true">
-    <div class="modal-dialog modal-xl">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title" id="modalTitle"></h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-            </div>
-            <div class="modal-body">
-                <div id="fileDetailContent">Loading...</div>
-            </div>
-        </div>
-    </div>
-</div>
 
 <div class="modal" id="modal-loading" data-backdrop="static">
     <div class="modal-dialog modal-dialog-centered">
@@ -244,14 +238,15 @@
         TempData.Keep("ErrorTable");
     }
     <div class="modal fade" id="errorModal" tabindex="-1" aria-labelledby="errorModalLabel" aria-hidden="true">
-        <div class="modal-dialog @(TempData["ErrorTable"] != null ? "modal-xl" : "")">
+        <div class="modal-dialog @(TempData["ErrorTable"] != null || TempData["ErrorMessage"] != null ? "modal-lg" : "")">
+
             <div class="modal-content">
                 <div class="modal-header bg-danger text-white">
                     <h5 class="modal-title" id="errorModalLabel">เกิดข้อผิดพลาด</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="ปิด"></button>
                 </div>
 
-                <div class="modal-body">
+                <div class="modal-body" style="max-height:80vh; overflow:auto;">
                     @if (TempData["ErrorTable"] != null)
                     {
                         <div class="table-responsive" style="max-height:80vh; overflow:auto;">
@@ -260,9 +255,10 @@
                     }
                     else if (TempData["ErrorMessage"] != null)
                     {
-                        <pre>@Html.Raw(TempData["ErrorMessage"])</pre>
+                        <pre style="white-space: pre-wrap;">@Html.Raw(TempData["ErrorMessage"])</pre>
                     }
                 </div>
+
 
                 <div class="modal-footer">
                     @if (TempData["ErrorTable"] != null)
@@ -322,6 +318,30 @@
         </div>
     </div>
 </div>
+    <div class="modal fade" id="downloadLogsModal" tabindex="-1" aria-labelledby="downloadLogsModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header bg-primary text-white">
+                    <h5 class="modal-title" id="downloadLogsModalLabel">ข้อมูลการดาวน์โหลด</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <table class="table table-bordered table-striped">
+                        <thead class="table-light">
+                            <tr>
+                                <th class="text-center">#</th>
+                                <th>DOWNLOAD_BY</th>
+                                <th>DOWNLOAD_TIME</th>
+                               
+                            </tr>
+                        </thead>
+                        <tbody id="downloadLogsTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
 </div>
    <div id="modalData"
          data-warning-message="@ViewBag.WarningMessage"
@@ -375,5 +395,43 @@
             }
         });
     </script>
+    <script>
+        document.addEventListener("click", function(e) {
+            if(e.target.matches('.download-count')) {
+                const logsData = e.target.getAttribute('data-logs');
+                const billDate = e.target.getAttribute('data-billdate');
+                let logs = [];
+                try { logs = JSON.parse(logsData); } catch (err) { console.error(err); }
+
+                const tbody = document.getElementById("downloadLogsTableBody");
+                tbody.innerHTML = "";
+
+                if (!logs || logs.length === 0) {
+                    tbody.innerHTML = `<tr><td colspan="3" class="text-center text-muted">No logs available</td></tr>`;
+                } else {
+                    logs.forEach((log, index) => {
+                               const createdOn = log.CREATED_ON ? new Date(log.CREATED_ON).toLocaleString('th-TH', { hour12: false }) : "-";
+                               const createdBy = log.CREATED_BY || "-";
+                               const empName = log.EMP_NAME || "";
+                               const empSurname = log.EMP_SURNAME || "";
+
+
+
+                        tbody.innerHTML += `
+                            <tr>
+                                <td class="text-center">${index + 1}</td>
+                                 <td>${createdBy} ${empName} ${empSurname}</td>
+                                <td>${createdOn}</td>
+                            </tr>`;
+                    });
+                }
+
+                const modal = new bootstrap.Modal(document.getElementById('downloadLogsModal'));
+                modal.show();
+            }
+        });
+    </script>
+
+
 }
 

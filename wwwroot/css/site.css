@@ -52,3 +52,13 @@ body {
     margin-bottom: 60px;
     font-family: "IBM_Plex_Sans_Thai_Looped", Arial, sans-serif;
 }
+
+.sidebar-menu {
+    list-style: none;
+    padding-left: 0;
+    margin-left: 0;
+}
+
+.sidebar-menu li {
+    margin: 10px 0;
+}

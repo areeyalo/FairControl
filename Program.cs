@@ -6,11 +6,13 @@ using FairControlManagement.Models;
 using FairControlManagement.Repositories;
 using FairControlManagement.Services;
 using Microsoft.EntityFrameworkCore;
+using NuGet.Configuration;
 
 var builder = WebApplication.CreateBuilder(args);
 
+builder.Services.AddControllersWithViews()
+    .AddSessionStateTempDataProvider();
 
-builder.Services.AddControllersWithViews();
 builder.Services.AddSession(options => //session timeout
 {
     options.IdleTimeout = TimeSpan.FromMinutes(30); 
@@ -53,6 +55,9 @@ builder.Services.AddScoped<IReuploadService, ReuploadService>();
 builder.Services.AddScoped<IFtpService, FtpService>();
 
 builder.Services.AddScoped<LoadDataServices, LoadDataServices>();
+builder.Services.AddScoped<IMasterDataServices, MasterDataServices>();
+
+
 var app = builder.Build();
 
 if (!app.Environment.IsDevelopment())

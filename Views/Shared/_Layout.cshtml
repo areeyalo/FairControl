@@ -10,14 +10,15 @@
     <meta name="description" content="Fair Control Management System" />
     <meta name="author" content="TWC" />
     <title>Fair Control Management</title>
-
+    <link href="https://wacoalui.wacoal.co.th/wacoalUi/css/RU4q9f3q3wfP" rel="stylesheet">
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
-    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/FairControlManagement.styles.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/select2.min.css" />
     <link rel="stylesheet" href="~/css/custom.css" />
     <link rel="stylesheet" href="~/css/fontawesome/css/all.min.css" />
     <link rel="stylesheet" href="~/css/bootstrap-icons/font/bootstrap-icons.css" />
+     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+ 
 </head>
 
 @{
@@ -77,19 +78,15 @@
                         Fair Control Management
                     </a>
 
-                    <div class="d-flex align-items-center text-white ms-auto">
-                        <i class="bi bi-person-circle me-2" style="font-size: 24px;"></i>
-                        <div class="d-flex flex-column">
-                            <span class="mb-0 text-sm fw-bold">@fullName</span>
-                            <span class="text-white" style="font-size: 0.85rem;">@roleName</span>
-                        </div>
+                <div class="d-flex align-items-center text-white ms-auto">
+                    <i class="bi bi-person-circle me-2" style="font-size: 24px;"></i>
+                    <div class="d-flex flex-column">
+                        <span class="mb-0 text-sm fw-bold">@fullName</span>
+                        <span class="text-white" style="font-size: 0.85rem;">@roleName</span>
                     </div>
-
-                    
                 </div>
-
+            </div>
             }
-
         </nav>
     </header>
 
@@ -111,7 +108,7 @@
             }
 
 
-            <ul class="nav flex-column">
+            <ul class="sidebar-menu">
                 @if (roleId == "1")
                 {
                     <li class="nav-item ms-2 mt-2">
@@ -185,6 +182,7 @@
                     </a>
                 </li>
             </ul>
+
         </nav>
 
 
@@ -200,7 +198,7 @@
     <script src="~/js/jquery-3.6.0.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/select2.min.js"></script>
-
+  
 
     @await RenderSectionAsync("Scripts", required: false)
 </body>
