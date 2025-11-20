@@ -61,38 +61,37 @@ namespace FairControlManagement.Controllers
             if (roleIds.Contains(1) || roleIds.Contains(2))
             {
 
-                DateTime startDate = DateTime.Now.AddDays(-1);
-                DateTime endDate = DateTime.Now;
+    
+                DateTime startDate = DateTime.Now.AddDays(-1).Date; 
+                DateTime endDate = DateTime.Now;                   
+
 
                 var fairUploads = (
-                      from f in _context.ImportTotalFile
-                      join u in _context.UploadsFile on f.FILE_ID equals u.FILE_ID
+                      from f in _context.UploadsFile
                       where f.BILL_DATE >= startDate && f.BILL_DATE <= endDate
-                            && u.FLAG_DEL == "0"
-                      select new { f.BILL_DATE, u.FAIR_STATEMENT_CODE }
+                            && f.FLAG_DEL == "0"
+                      select new { f.BILL_DATE, f.FAIR_STATEMENT_CODE }
                   ).ToList(); 
 
-                var masFairs = _dbcontext.MasFair
-                    .Where(m => m.FLAG_STATUS == "A")
+                var statementDict = _masterDataServices.GetStatementDict();
+
+                var fairs = fairUploads
+                    .Where(fu => statementDict.ContainsKey(fu.FAIR_STATEMENT_CODE.Trim().ToLower()))
+                    .Select(fu => new
+                    {
+                        FAIR_STATEMENT_CODE = fu.FAIR_STATEMENT_CODE,
+                        FAIR_NAME = statementDict[fu.FAIR_STATEMENT_CODE.Trim().ToLower()]
+                    })
+                    .GroupBy(x => x.FAIR_STATEMENT_CODE)
+                    .Select(g => g.First())
+                    .OrderByDescending(x => x.FAIR_STATEMENT_CODE)
+                    .Select(x => new SelectListItem
+                    {
+                        Value = x.FAIR_STATEMENT_CODE,
+                        Text = $"{x.FAIR_STATEMENT_CODE} - {x.FAIR_NAME}"
+                    })
                     .ToList();
 
-
-                var fairs = (from fu in fairUploads
-                             join m in masFairs on fu.FAIR_STATEMENT_CODE.ToLower().Trim() equals m.FAIR_CODE.ToLower().Trim()
-                             orderby fu.FAIR_STATEMENT_CODE descending
-                             select new
-                             {
-                                 fu.FAIR_STATEMENT_CODE,
-                                 m.FAIR_NAME
-                             })
-             .GroupBy(x => x.FAIR_STATEMENT_CODE)
-             .Select(g => g.First())
-             .Select(x => new SelectListItem
-             {
-                 Value = x.FAIR_STATEMENT_CODE,
-                 Text = x.FAIR_STATEMENT_CODE + " - " + x.FAIR_NAME
-             })
-             .ToList();
 
                 UploadFairData response = new UploadFairData
                 {
@@ -114,9 +113,7 @@ namespace FairControlManagement.Controllers
         public IActionResult Search(DateTime? startDate = null, DateTime? endDate = null, string fairStatementCode = "")
         {
             
-            var fairDataWithDates = (from import in _context.ImportTotalFile
-                                     join upload in _context.UploadsFile
-                                     on import.FILE_ID equals upload.FILE_ID
+            var fairDataWithDates = (from upload in _context.UploadsFile
                                      where upload.FLAG_DEL == "0"
                                      select new
                                      {
@@ -140,29 +137,33 @@ namespace FairControlManagement.Controllers
                     .ToList();
             }
 
-            var masFairs = _dbcontext.MasFair
-         .Where(m => m.FLAG_STATUS == "A")
-         .ToList();
+            var statementDict = _masterDataServices.GetStatementDict();
 
-            var fairs = (from f in fairDataWithDates
-                         join m in masFairs
-                         on (f.FAIR_STATEMENT_CODE ?? "").Trim().ToLower()
-                            equals (m.FAIR_CODE ?? "").Trim().ToLower()
-                         select new
-                         {
-                             f.FAIR_STATEMENT_CODE,
-                             m.FAIR_NAME,
-                             f.BILL_DATE
-                         })
-              .GroupBy(x => x.FAIR_STATEMENT_CODE)  
-              .Select(g => g.OrderBy(x => x.BILL_DATE).First()) 
-              .OrderByDescending(x => x.FAIR_STATEMENT_CODE)
-              .Select(x => new SelectListItem
-              {
-                  Value = x.FAIR_STATEMENT_CODE ?? "-",
-                  Text = $"{x.FAIR_STATEMENT_CODE} - {x.FAIR_NAME ?? "-"}"
-              })
-              .ToList();
+            var fairs = fairDataWithDates
+                 .Where(f =>
+                 {
+                     var code = (f.FAIR_STATEMENT_CODE ?? "").Trim().ToLower();
+                     return statementDict.ContainsKey(code);
+                 })
+                 .Select(f =>
+                 {
+                     var code = (f.FAIR_STATEMENT_CODE ?? "").Trim().ToLower();
+                     return new
+                     {
+                         FAIR_STATEMENT_CODE = f.FAIR_STATEMENT_CODE,
+                         FAIR_NAME = statementDict[code],
+                         BILL_DATE = f.BILL_DATE
+                     };
+                 })
+                 .GroupBy(x => x.FAIR_STATEMENT_CODE)
+                 .Select(g => g.OrderBy(x => x.BILL_DATE).First())
+                 .OrderByDescending(x => x.FAIR_STATEMENT_CODE)
+                 .Select(x => new SelectListItem
+                 {
+                     Value = x.FAIR_STATEMENT_CODE ?? "-",
+                     Text = $"{x.FAIR_STATEMENT_CODE} - {x.FAIR_NAME ?? "-"}"
+                 })
+                 .ToList();
 
             UploadFairData response = new UploadFairData
             {
@@ -391,7 +392,7 @@ namespace FairControlManagement.Controllers
             string empId = HttpContext.Session.GetString("EMP_ID") ?? "Unknown";
             string url = HttpContext.Request.Path;
             string ip = HttpContext.Connection.RemoteIpAddress?.ToString();
-            string sap_url = "http://twcdev.wacoal.co.th:8000/sap/bc/srt/rfc/sap/Z_WS_TWC_SD_FAIR_PRINT?sap-client=500";
+            string sap_url = "http://10.11.9.11:8000/sap/bc/srt/rfc/sap/Z_WS_TWC_SD_FAIR_PRINT?sap-client=500";
             string username = "twcpgm";
             string password = "Pgm@102025";
             string errorMsg = string.Empty;

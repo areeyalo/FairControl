@@ -299,8 +299,8 @@ namespace FairControlManagement.Controllers
                          .Select(r => new
                          {
                              r.BOOK_ID,
-                             r.TOTAL_QTY,
-                             r.TOTAL_AMOUNT,
+                             r.SALE_QUANTITY,
+                             r.SALE_AMOUNT,
                              r.TAX_TOTAL_BILL,
                              r.TAX_TOTAL_QTY,
                              r.TAX_TOTAL_AMOUNT,
@@ -360,8 +360,8 @@ namespace FairControlManagement.Controllers
                                 SUM_EXCAMT_BILLTAX = taxFile?.SUM_EXCAMT_BILLTAX ?? 0,
                                 FAIR_DESC = fairInfo != null ? fairInfo.FAIR_DESC : "-",
                                 TOTAL_BILLNO_REPORT = (reportHeader != null) ? (reportHeader.BILL_END - (reportHeader.CANCEL_BILL_COUNT ?? 0)) : 0,
-                                TOTAL_QTY_REPORT = reportHeader?.TOTAL_QTY ?? 0,
-                                TOTAL_AMOUNT_REPORT = reportHeader?.TOTAL_AMOUNT ?? 0,
+                                TOTAL_QTY_REPORT = reportHeader?.SALE_QUANTITY ?? 0,
+                                TOTAL_AMOUNT_REPORT = reportHeader?.SALE_AMOUNT ?? 0,
                                 TAX_TOTAL_BILL_REPORT = reportHeader?.TAX_TOTAL_BILL ?? 0,
                                 TAX_TOTAL_QTY_REPORT = reportHeader?.TAX_TOTAL_QTY ?? 0,
                                 TAX_TOTAL_AMOUNT_INCVAT_REPORT = reportHeader?.TAX_TOTAL_AMOUNT ?? 0,
