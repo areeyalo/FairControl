@@ -1,4 +1,5 @@
-﻿using FairControlManagement.Data;
+﻿using faircontrolmanagement.DTO;
+using FairControlManagement.Data;
 using FairControlManagement.DTO;
 using FairControlManagement.Interfaces;
 using FairControlManagement.Models;
@@ -17,10 +18,12 @@ namespace FairControlManagement.Controllers
     public class ReuploadController : Controller
     {
         private readonly IReuploadService _reuploadService;
+        private readonly IFtpService _ftpService;
 
-        public ReuploadController(IReuploadService reuploadService)
+        public ReuploadController(IReuploadService reuploadService, IFtpService ftpService)
         {
             _reuploadService = reuploadService;
+            _ftpService = ftpService;
         }
         // GET: ReuploadController
         public async Task<IActionResult> Index()
@@ -148,6 +151,63 @@ namespace FairControlManagement.Controllers
                 var fairs = await _reuploadService.GetFairNamebyLastNYear(-3, "A") ?? new List<SelectListItem>();
                 return View("Index", new ReuploadDTO() { Message = $"❌ {ex.Message}", FairNameList = fairs, FairId = string.IsNullOrEmpty(fairId) ? 0 : fairId_i });
 
+            }
+        }
+
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ShowReportDetail(string reportId, string dataId)
+        {
+            int reportId_ = 0;
+            if (int.TryParse(reportId, out reportId_)) reportId_ = int.Parse(reportId);
+
+            int dataId_ = 0;
+            if (int.TryParse(dataId, out dataId_)) dataId_ = int.Parse(dataId);
+            try
+            {
+                var bookDetail = await _reuploadService.GetReportBookDetailByReportId(reportId_);
+                var productDetail = await _reuploadService.GetReportProductDetailByDataId(dataId_);
+                var response = new ResponseData()
+                {
+                    Status = "Success",
+                    Message = "",
+                    StatusCode = 200,
+                    BookDetail = bookDetail,
+                    ProductDetail = productDetail
+                };
+                return Json(response);
+
+
+            }
+            catch (Exception ex)
+            {
+                var response = new ResponseData()
+                {
+                    Status = "Error",
+                    Message = "Error from get report detail: " + ex.Message,
+                    StatusCode = 501,
+                    BookDetail = null,
+                    ProductDetail = null
+                };
+                return Json(response);
+            }
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> DownloadFromFTP(string filePath)
+        {
+            try
+            {
+                string ftpPath = filePath;
+
+                Stream ftpStream = await _ftpService.DownloadFileFromFTP(ftpPath);
+                return File(ftpStream, "application/octet-stream", Path.GetFileName(ftpPath));
+            }
+            catch (Exception ex)
+            {
+                // จัดการข้อผิดพลาด
+                return Content("Error downloading file: " + ex.Message);
             }
         }
     }

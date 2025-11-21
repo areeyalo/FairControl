@@ -14,5 +14,11 @@ namespace FairControlManagement.Interfaces
 
         Task<List<ReportBookHeader>> GetReportBookDatabyFairId(int fairId);
         Task<List<ReportProductHeader>> GetReportProductDatabyFairId(int fairId);
+
+        Task<List<ReportBookDetail>> GetReportBookDetailByReportId(int reportId);
+
+        Task<List<ReportProductDetail>> GetReportProductDetailByDataId(int dataId);
+
+        Task<List<ReportBookHeader>> GetReportBookHeaderByReportId(int reportId);
     }
 }

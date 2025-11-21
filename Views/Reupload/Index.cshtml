@@ -29,6 +29,14 @@
         color: red;
         font-weight: bold;
     }
+
+    .btn-download {
+        color: rgb(238, 70, 98);
+    }
+
+    .btn-download:hover {
+        color: rgb(255, 109, 134);
+    }
 </style>
 <div class="container py-5">
 
@@ -136,7 +144,7 @@
                             </div>
 
                         </div>
-                        <div class="col-md-12">
+                        @* <div class="col-md-12">
                             <div class="mb-3">
                                 <label for="bookIdSelect" class="form-label">Select Book Id</label>
                                 <select class="form-select select2" id="bookIdSelect" multiple="multiple"
@@ -150,11 +158,11 @@
                                     }
                                 </select>
                             </div>
-                        </div>
+                        </div> *@
                     </div>
                 </form>
 
-                <h5 class="text-header"> Report Book Data</h5>
+                <h5 class="text-header"> Report Data</h5>
                 <div class="table-responsive" style="font-size : 14px;">
 
 
@@ -170,6 +178,7 @@
                                 <th colspan="2" class="text-center" style="background: #03CEA4;">Product Data</th>
                                 <th class="text-center">Created By</th>
                                 <th class="text-center">Detail</th>
+                                <th class="text-center">PDF</th>
                             </tr>
                             <tr>
                                 <th colspan="5"></th>
@@ -177,7 +186,7 @@
                                 <th style="white-space: nowrap; background: #ffd848;" class="text-end">Sale Amt.</th>
                                 <th style="white-space: nowrap; background: #03CEA4;" class="text-end">Sale Qty</th>
                                 <th style="white-space: nowrap; background: #03CEA4;" class="text-end">Sale Amt.</th>
-                                <th colspan="2"></th>
+                                <th colspan="3"></th>
                             </tr>
                         </thead>
                         @{
@@ -195,6 +204,7 @@
                                 @foreach (ReportBookHeader item in Model.ReportBookHeader ?? new
                                                             List<ReportBookHeader>())
                                 {
+                                    int data_id = 0;
                                     <tr>
                                         <td>@row_num</td>
                                         <td>@item.FAIR_ID</td>
@@ -223,6 +233,7 @@
                                                         {
                                                             @pItem.TOTAL_QTY.ToString("#,##0")
                                                         }
+                                                        data_id = pItem.DATA_ID;
                                                         total_qty_p += pItem.TOTAL_QTY;
                                                     }
                                                 }
@@ -252,15 +263,40 @@
                                                 }
                                             }
                                         </td>
-                                        <td>@item.CREATED_BY</td>
+                                        <td class="text-center">
+                                            <span class="d-inline-block" data-bs-toggle="tooltip" data-bs-placement="top"
+                                                title="สร้างเมื่อ :  @item.CREATED_ON.ToString("dd/MM/yyyy HH:mm:ss")">
+                                                @item.CREATED_BY
+                                            </span>
+
+                                        </td>
                                         <td>
-                                            <a href="#" class="" style="font-size:20px;" data-bs-toggle="tooltip"
-                                                data-bs-placement="top" title="More Detail">
-                                                <i class="fa-solid fa-circle-info"></i>
-                                            </a>
+                                            <form id="ShowReportDetail">
+                                                @Html.AntiForgeryToken()
+                                                <a href="#" class="btn-modal-show" style="font-size:20px;"
+                                                    reportId="@item.REPORT_ID" dataId="@data_id" data-bs-toggle="tooltip"
+                                                    data-bs-placement="top" title="More Detail">
+                                                    <i class="fa-solid fa-circle-info"></i>
+                                                </a>
+                                            </form>
+
+                                        </td>
+                                        <td>
+                                            <form id="downloadForm" method="post"
+                                                action="@Url.Action("DownloadFromFtp", "File")">
+
+                                                <input type="hidden" name="filePath" value="@item.PATH_FILE" />
+                                                <a href="#" class="btn-download" style="font-size:20px;"
+                                                    filePath="@item.PATH_FILE" data-bs-toggle="tooltip" type="submit"
+                                                    data-bs-placement="top" title="Download PDF">
+                                                    <i class="fa-solid fa-file-arrow-down"></i>
+                                                </a>
+                                            </form>
+
 
                                         </td>
                                     </tr>
+
 
                                     row_num++;
                                     total_qty += item.SALE_QUANTITY;
@@ -298,53 +334,6 @@
                         }
                     </table>
                 </div>
-
-                @* <hr />
-                <h5 class="text-header"> Report Product Data</h5>
-
-                <div class="table-responsive" style="font-size : 14px;">
-                    <table class="table" id="table-report-data">
-                        <thead class="text-center">
-                            <tr>
-                                <th>#</th>
-                                <th>Fair Id</th>
-                                <th>Book Id</th>
-                                <th>Data Date</th>
-                                <th style="white-space: nowrap;" class="text-end">Total Qty</th>
-                                <th style="white-space: nowrap;" class="text-end">Total Amt.</th>
-                                <th>Created By</th>
-                                <th>Detail</th>
-                            </tr>
-                        </thead>
-
-                        @if (Model.ReportProductHeader?.Count > 0)
-                        {
-                            <tbody class="text-center">
-                                @foreach (ReportProductHeader item in Model.ReportProductHeader ?? new
-                                                            List<ReportProductHeader>())
-                                {
-                                    <tr>
-                                        <td>@row_num</td>
-                                        <td>@item.FAIR_ID</td>
-                                        <td>@item.BOOK_ID</td>
-                                        <td>@item.DATA_DATE.ToString("dd/MM/yyyy HH:mm:ss")</td>
-                                        <td class="text-end">@item.TOTAL_QTY.ToString("#,##0")</td>
-                                        <td class="text-end">@item.TOTAL_AMOUNT.ToString("#,##0.00")</td>
-                                        <td>@item.CREATED_BY</td>
-                                        <td>
-                                            <a href="#" class="" style="font-size:20px;" data-bs-toggle="tooltip"
-                                                data-bs-placement="top" title="More Detail">
-                                                <i class="fa-solid fa-circle-info"></i>
-                                            </a>
-
-                                        </td>
-                                    </tr>
-                                }
-                            </tbody>
-                        }
-                    </table>
-                </div> *@
-
             </div>
 
         </div>
@@ -361,6 +350,59 @@
             </div>
         </div>
     </div>
+</div>
+
+@* Modal Detail *@
+<div class="modal fade" id="modal-detail" tabindex="-1" aria-labelledby="modal-detail-title" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="modal-detail-title">Report Data Detail</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+
+                <h6 class="text-primary">Report Product Detail</h5>
+                    <table id="table-report-product-detail" class="table table-responsive">
+                        <thead>
+                            <tr>
+                                <th>Product Name</th>
+                                <th class="text-end">Qty</th>
+                                <th class="text-end">Amount</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- Data will be inserted here -->
+                        </tbody>
+                        <tfoot>
+
+                        </tfoot>
+                    </table>
+
+
+
+                    <h6 class="text-primary">Report Book Detail</h5>
+                        <table id="table-report-book-detail" class="table table-responsive">
+                            <thead>
+                                <tr>
+                                    <th>Bill Name</th>
+                                    <th class="text-end">Qty</th>
+                                    <th class="text-end">Amount</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- Data will be inserted here -->
+                            </tbody>
+                        </table>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                    Close
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
 </div>
 
 
@@ -402,6 +444,125 @@
 
         $('#table-report-data').DataTable({
             "pageLength": 100
+        });
+
+        $('.btn-modal-show').on('click', function (e) {
+            e.preventDefault();
+
+            var reportId = $(this).attr('reportId');
+            var dataId = $(this).attr('dataId');
+            console.log("Report Id: ", reportId, dataId);
+            //get data by ajax
+            var token = $('input[name="__RequestVerificationToken"]').val();
+            $.ajaxSetup({
+                headers: { 'RequestVerificationToken': token }
+            });
+
+
+            // When sending AJAX POST, include anti-forgery token header
+            $.ajax({
+                url: 'ShowReportDetail',
+                type: 'POST',
+                data: {
+                    reportId: reportId,
+                    dataId: dataId
+                },
+                headers: {
+                    'RequestVerificationToken': token
+                },
+                success: function (response) {
+                    // handle report book
+                    console.log(response);
+                    $('#table-report-book-detail tbody').empty();
+
+                    // Loop through JSON array and add rows
+
+                    $.each(response.bookDetail, function (index, item) {
+                        var row = '<tr>' +
+                            '<td>' + item.bilL_NAME + '</td>' +
+                            '<td class="text-end">' + item.qty + '</td>' +
+                            '<td class="text-end">' + item.amount + '</td>' +
+                            '</tr>';
+                        $('#table-report-book-detail tbody').append(row);
+
+
+                    });
+
+
+                    $('#table-report-product-detail tbody').empty();
+                    $('#table-report-product-detail tfoot').empty();
+                    var total_qty = 0;
+                    var total_amount = 0;
+                    // Loop through JSON array and add rows
+                    $.each(response.productDetail, function (index, item) {
+                        var row = '<tr>' +
+                            '<td>' + item.producT_NAME + '</td>' +
+                            '<td class="text-end">' + item.qty.toLocaleString() + '</td>' +
+                            '<td class="text-end">' + item.amount.toLocaleString(undefined, { minimumFractionDigits: 2 }) + '</td>' +
+                            '</tr>';
+                        $('#table-report-product-detail tbody').append(row);
+                        total_qty += item.qty;
+                        total_amount += item.amount;
+                    });
+
+                    //summary
+                    var footer = '<tr>' +
+                        '<td> Total</td>' +
+                        '<td class="text-end">' + total_qty.toLocaleString() + '</td>' +
+                        '<td class="text-end">' + total_amount.toLocaleString(undefined, { minimumFractionDigits: 2 }) + '</td>' +
+                        '</tr>';
+                    $('#table-report-product-detail tfoot').append(footer);
+
+                }
+            });
+
+            //show modal
+            $('#modal-detail').modal('show');
+        });
+
+
+
+        //PDF Download
+        $('.btn-download').on('click', function (e) {
+            console.log("Start Click");
+            var filePath = $(this).attr('filePath');
+            e.preventDefault();
+            // ส่งข้อมูลด้วย AJAX
+            $.ajax({
+                url: "DownloadFromFtp",
+                type: 'POST',
+                data: {
+                    filePath: filePath
+                }, // ส่งข้อมูลในแบบฟอร์ม
+                xhrFields: {
+                    responseType: 'blob' // รับไฟล์เป็น binary
+                },
+                success: function (data, status, xhr) {
+                    // ดึงชื่อไฟล์จาก Content-Disposition header
+                    var filename = "";
+                    var disposition = xhr.getResponseHeader('Content-Disposition');
+                    if (disposition && disposition.indexOf('attachment') !== -1) {
+                        var filenameRegex = /filename[^;=\n]*=((['"]).*?\2|[^;\n]*)/;
+                        var matches = filenameRegex.exec(disposition);
+                        if (matches != null && matches[1]) filename = matches[1].replace(/['"]/g, '');
+                    } else {
+                        filename = "downloaded_file";
+                    }
+
+                    // ดาวน์โหลดไฟล์
+                    var url = window.URL.createObjectURL(data);
+                    var a = document.createElement('a');
+                    a.href = url;
+                    a.download = filename;
+                    document.body.appendChild(a);
+                    a.click();
+                    a.remove();
+                    window.URL.revokeObjectURL(url);
+                },
+                error: function () {
+                    alert("เกิดข้อผิดพลาดในการดาวน์โหลดไฟล์");
+                }
+            })
         });
         //finalize page
         $('#modal-loading').modal('hide');

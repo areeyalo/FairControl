@@ -20,6 +20,29 @@ namespace FairControlManagement.Services
         {
             _ftpSetting = options.Value;
         }
+
+        public async Task<Stream> DownloadFileFromFTP(string ftpPath)
+        {
+            try
+            {
+                // สร้าง FTP request
+                FtpWebRequest ftpRequest = (FtpWebRequest)WebRequest.Create($"{_ftpSetting.Host}/{ftpPath}");
+                ftpRequest.Method = WebRequestMethods.Ftp.DownloadFile;
+                ftpRequest.Credentials = new NetworkCredential(_ftpSetting.Username, _ftpSetting.Password);
+
+                // ดาวน์โหลดไฟล์จาก FTP
+                FtpWebResponse ftpResponse = (FtpWebResponse)ftpRequest.GetResponse();
+                Stream ftpStream = ftpResponse.GetResponseStream();
+
+                // ส่งไฟล์ให้ผู้ใช้ดาวน์โหลด
+                return ftpStream;
+            }
+            catch (Exception ex)
+            {
+                throw new RepositoryException($"Failed FTP: {ex.Message}", ex);
+            }
+        }
+
         public async Task<List<string>> GetFtpFiles(string ftpPath)
         {
             try
@@ -42,7 +65,7 @@ namespace FairControlManagement.Services
             }
             catch (Exception ex)
             {
-               throw new RepositoryException($"Failed FTP: {ex.Message}", ex);
+                throw new RepositoryException($"Failed FTP: {ex.Message}", ex);
             }
 
         }

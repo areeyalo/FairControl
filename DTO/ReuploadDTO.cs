@@ -16,5 +16,7 @@ namespace FairControlManagement.DTO
         public List<ReportBookHeader>? ReportBookHeader {get;set;}
 
         public List<ReportProductHeader>? ReportProductHeader {get;set;}
+
+        public List<ReportBookDetail>? ReportBookDetail {get;set;}
     }
 }
