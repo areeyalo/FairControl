@@ -8,6 +8,7 @@ using System.Net;
 using faircontrolmanagement.Data;
 using Microsoft.Extensions.Options;
 using FairControlManagement.Exceptions;
+using System.IO.Compression;
 
 namespace FairControlManagement.Services
 {
@@ -36,6 +37,49 @@ namespace FairControlManagement.Services
 
                 // ส่งไฟล์ให้ผู้ใช้ดาวน์โหลด
                 return ftpStream;
+            }
+            catch (Exception ex)
+            {
+                throw new RepositoryException($"Failed FTP: {ex.Message}", ex);
+            }
+        }
+
+        public async Task<byte[]> DownloadZipFilesFromFTP(List<string> listFilePath)
+        {
+            try
+            {
+                using var zipStream = new MemoryStream();
+                using (var archive = new ZipArchive(zipStream, ZipArchiveMode.Create, leaveOpen: true))
+                {
+                    foreach (var remotePath in listFilePath)
+                    {
+                        var fileName = Path.GetFileName(remotePath);
+                        var zipEntry = archive.CreateEntry(fileName, CompressionLevel.Optimal);
+                        using var entryStream = zipEntry.Open();
+
+                        var ftpUrl = $"{_ftpSetting.Host}/{remotePath}".Replace("\\", "/");
+
+                        var request = (FtpWebRequest)WebRequest.Create(ftpUrl);
+                        request.Method = WebRequestMethods.Ftp.DownloadFile;
+                        request.Credentials = new NetworkCredential(_ftpSetting.Username, _ftpSetting.Password);
+                        request.EnableSsl = false; // Set to true if your FTP uses SSL
+                        request.UseBinary = true;
+                        request.KeepAlive = false;
+
+                        using var response = (FtpWebResponse)await request.GetResponseAsync();
+                        using var responseStream = response.GetResponseStream();
+
+                        if (responseStream != null)
+                        {
+                            await responseStream.CopyToAsync(entryStream);
+                        }
+                    }
+                }
+
+                // Prepare the ZIP for download
+                zipStream.Position = 0;
+                var zipBytes = zipStream.ToArray();
+                return zipBytes;
             }
             catch (Exception ex)
             {

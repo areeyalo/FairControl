@@ -31,7 +31,7 @@ namespace FairControlManagement.Controllers
             try
             {
                 var fairs = await _reuploadService.GetFairNamebyLastNYear(-3, "A") ?? new List<SelectListItem>();
-                return View("Index", new ReuploadDTO() { FairNameList = fairs });
+                return View("Index", new ReuploadDTO() { FairNameList = fairs, FairNameListSearch = fairs });
             }
             catch (Exception ex)
             {
@@ -56,7 +56,7 @@ namespace FairControlManagement.Controllers
                         //start find bookId list
                         var bookList = await _reuploadService.GetListReserveBookByFairId(fairId_i) ?? new List<SelectListItem>();
                         var fairList = await _reuploadService.GetFairNamebyLastNYear(-3, "A") ?? new List<SelectListItem>();
-                        return View("Index", new ReuploadDTO() { ReserveBookList = bookList, FairNameList = fairList, FairId = fairId_i, BookIdList = bookId });
+                        return View("Index", new ReuploadDTO() { ReserveBookList = bookList, FairNameList = fairList, FairNameListSearch = fairList, FairId = fairId_i, BookIdList = bookId });
                     }
                     else
                     {
@@ -92,7 +92,7 @@ namespace FairControlManagement.Controllers
                         string returnMsg = result.Contains('❌') ? result : "✅ Re-Upload Successfully";
                         var fairs = await _reuploadService.GetFairNamebyLastNYear(-3, "A") ?? new List<SelectListItem>();
                         var bookList = string.IsNullOrEmpty(fairId) ? new List<SelectListItem>() : await _reuploadService.GetListReserveBookByFairId(int.Parse(fairId)) ?? new List<SelectListItem>();
-                        return View("Index", new ReuploadDTO() { Message = returnMsg, FairNameList = fairs, ReserveBookList = bookList, BookIdList = bookId, FairId = fairId_i });
+                        return View("Index", new ReuploadDTO() { Message = returnMsg, FairNameList = fairs, FairNameListSearch = fairs, ReserveBookList = bookList, BookIdList = bookId, FairId = fairId_i });
                         #endregion
                     }
                     else
@@ -103,15 +103,15 @@ namespace FairControlManagement.Controllers
 
                         if (bookId.Count <= 0)
                         {
-                            return View("Index", new ReuploadDTO() { Message = "⚠️ กรุณาเลือก Book Id ที่ต้องการ Re-Upload", FairNameList = fairs, ReserveBookList = bookList, FairId = fairId_i, BookIdList = bookId });
+                            return View("Index", new ReuploadDTO() { Message = "⚠️ กรุณาเลือก Book Id ที่ต้องการ Re-Upload", FairNameList = fairs, FairNameListSearch = fairs, ReserveBookList = bookList, FairId = fairId_i, BookIdList = bookId });
                         }
                         else if (string.IsNullOrEmpty(fairId))
                         {
-                            return View("Index", new ReuploadDTO() { Message = "⚠️ กรุณาเลือก Fair Id ที่ต้องการ Re-Upload", FairNameList = fairs, ReserveBookList = bookList, FairId = fairId_i, BookIdList = bookId });
+                            return View("Index", new ReuploadDTO() { Message = "⚠️ กรุณาเลือก Fair Id ที่ต้องการ Re-Upload", FairNameList = fairs, FairNameListSearch = fairs, ReserveBookList = bookList, FairId = fairId_i, BookIdList = bookId });
                         }
                         else
                         {
-                            return View("Index", new ReuploadDTO() { Message = "⚠️ ไม่สามารถ Re-Upload ได้กรุณาตรวจสอบ", FairNameList = fairs, ReserveBookList = bookList, FairId = fairId_i, BookIdList = bookId });
+                            return View("Index", new ReuploadDTO() { Message = "⚠️ ไม่สามารถ Re-Upload ได้กรุณาตรวจสอบ", FairNameList = fairs, FairNameListSearch = fairs, ReserveBookList = bookList, FairId = fairId_i, BookIdList = bookId });
                         }
                         #endregion
                     }
@@ -120,7 +120,7 @@ namespace FairControlManagement.Controllers
                 {
                     var fairs = await _reuploadService.GetFairNamebyLastNYear(-3, "A") ?? new List<SelectListItem>();
                     var bookList = string.IsNullOrEmpty(fairId) ? new List<SelectListItem>() : await _reuploadService.GetListReserveBookByFairId(int.Parse(fairId)) ?? new List<SelectListItem>();
-                    return View("Index", new ReuploadDTO() { FairNameList = fairs, ReserveBookList = bookList, BookIdList = bookId, FairId = fairId_i });
+                    return View("Index", new ReuploadDTO() { FairNameList = fairs, FairNameListSearch = fairs, ReserveBookList = bookList, BookIdList = bookId, FairId = fairId_i });
                 }
 
             }
@@ -128,7 +128,7 @@ namespace FairControlManagement.Controllers
             {
                 var fairs = await _reuploadService.GetFairNamebyLastNYear(-3, "A") ?? new List<SelectListItem>();
                 var bookList = string.IsNullOrEmpty(fairId) ? new List<SelectListItem>() : await _reuploadService.GetListReserveBookByFairId(int.Parse(fairId)) ?? new List<SelectListItem>();
-                return View("Index", new ReuploadDTO() { Message = $"❌ {ex.Message}", FairNameList = fairs, ReserveBookList = bookList, FairId = string.IsNullOrEmpty(fairId) ? 0 : fairId_i, BookIdList = bookId });
+                return View("Index", new ReuploadDTO() { Message = $"❌ {ex.Message}", FairNameList = fairs, FairNameListSearch = fairs, ReserveBookList = bookList, FairId = string.IsNullOrEmpty(fairId) ? 0 : fairId_i, BookIdList = bookId });
             }
 
         }
@@ -144,12 +144,12 @@ namespace FairControlManagement.Controllers
                 var reportBook = await _reuploadService.GetReportBookDatabyFairId(fairId_i);
                 var reportProduct = await _reuploadService.GetReportProductDatabyFairId(fairId_i);
                 var fairs = await _reuploadService.GetFairNamebyLastNYear(-3, "A") ?? new List<SelectListItem>();
-                return View("Index", new ReuploadDTO() { Message = "", FairNameList = fairs, FairId = fairId_i, ReportBookHeader = reportBook, ReportProductHeader = reportProduct });
+                return View("Index", new ReuploadDTO() { Message = "", FairNameList = fairs, FairNameListSearch = fairs, FairIdSearch = fairId_i, ReportBookHeader = reportBook, ReportProductHeader = reportProduct });
             }
             catch (Exception ex)
             {
                 var fairs = await _reuploadService.GetFairNamebyLastNYear(-3, "A") ?? new List<SelectListItem>();
-                return View("Index", new ReuploadDTO() { Message = $"❌ {ex.Message}", FairNameList = fairs, FairId = string.IsNullOrEmpty(fairId) ? 0 : fairId_i });
+                return View("Index", new ReuploadDTO() { Message = $"❌ {ex.Message}", FairNameList = fairs, FairNameListSearch = fairs, FairIdSearch = string.IsNullOrEmpty(fairId) ? 0 : fairId_i });
 
             }
         }
@@ -195,14 +195,19 @@ namespace FairControlManagement.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> DownloadFromFTP(string filePath)
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> DownloadFromFTP(string filePathBook, string filePathProduct)
         {
             try
             {
-                string ftpPath = filePath;
-
-                Stream ftpStream = await _ftpService.DownloadFileFromFTP(ftpPath);
-                return File(ftpStream, "application/octet-stream", Path.GetFileName(ftpPath));
+                List<string> listFilePath = new List<string>()
+                {
+                    filePathBook,
+                    filePathProduct
+                };
+                byte[] zipBytes = await _ftpService.DownloadZipFilesFromFTP(listFilePath);
+                // Return ZIP file as a downloadable file
+                return File(zipBytes, "application/zip", "Report_Product_and_Book_data.zip");
             }
             catch (Exception ex)
             {
