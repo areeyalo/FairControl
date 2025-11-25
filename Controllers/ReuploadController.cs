@@ -196,7 +196,7 @@ namespace FairControlManagement.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> DownloadFromFTP(string filePathBook, string filePathProduct)
+        public async Task<IActionResult> DownloadFromFTP(string filePathBook, string filePathProduct, string bookId)
         {
             try
             {
@@ -207,7 +207,7 @@ namespace FairControlManagement.Controllers
                 };
                 byte[] zipBytes = await _ftpService.DownloadZipFilesFromFTP(listFilePath);
                 // Return ZIP file as a downloadable file
-                return File(zipBytes, "application/zip", "Report_Product_and_Book_data.zip");
+                return File(zipBytes, "application/zip", $"Report_PDF_Book_{bookId}.zip");
             }
             catch (Exception ex)
             {

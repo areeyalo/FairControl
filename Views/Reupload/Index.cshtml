@@ -291,8 +291,8 @@
                                                 <input type="hidden" name="filePath" value="@item.PATH_FILE" />
                                                 <a href="#" class="btn-download" style="font-size:20px;"
                                                     filePathBook="@item.PATH_FILE" filePathProduct="@filePathProduct"
-                                                    data-bs-toggle="tooltip" type="submit" data-bs-placement="top"
-                                                    title="Download PDF">
+                                                    bookId="@item.BOOK_ID" data-bs-toggle="tooltip" type="submit"
+                                                    data-bs-placement="top" title="Download PDF">
                                                     <i class="fa-solid fa-file-arrow-down"></i>
                                                 </a>
                                             </form>
@@ -558,6 +558,7 @@
             console.log("Start Click");
             var filePathBook = $(this).attr('filePathBook');
             var filePathProduct = $(this).attr('filePathProduct');
+            var bookId = $(this).attr('bookId');
             e.preventDefault();
             // ส่งข้อมูลด้วย AJAX
             $.ajax({
@@ -565,7 +566,8 @@
                 type: 'POST',
                 data: {
                     filePathBook: filePathBook,
-                    filePathProduct: filePathProduct
+                    filePathProduct: filePathProduct,
+                    bookId: bookId
                 }, // ส่งข้อมูลในแบบฟอร์ม
                 xhrFields: {
                     responseType: 'blob' // รับไฟล์เป็น binary
