@@ -167,6 +167,7 @@ namespace FairControlManagement.Controllers
             try
             {
                 var bookDetail = await _reuploadService.GetReportBookDetailByReportId(reportId_);
+                var bookCashier = await _reuploadService.GetReportBookCashierbyReportId(reportId_);
                 var productDetail = await _reuploadService.GetReportProductDetailByDataId(dataId_);
                 var response = new ResponseData()
                 {
@@ -174,7 +175,8 @@ namespace FairControlManagement.Controllers
                     Message = "",
                     StatusCode = 200,
                     BookDetail = bookDetail,
-                    ProductDetail = productDetail
+                    ProductDetail = productDetail,
+                    CashierDetail = bookCashier
                 };
                 return Json(response);
 
@@ -188,7 +190,8 @@ namespace FairControlManagement.Controllers
                     Message = "Error from get report detail: " + ex.Message,
                     StatusCode = 501,
                     BookDetail = null,
-                    ProductDetail = null
+                    ProductDetail = null,
+                    CashierDetail = null
                 };
                 return Json(response);
             }

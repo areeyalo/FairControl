@@ -255,5 +255,16 @@ namespace FairControlManagement.Services
             }
         }
 
+        public async Task<List<ReportBookCashier>> GetReportBookCashierbyReportId(int reportId)
+        {
+            try
+            {
+                return await _reuploadRepository.GetReportBookCashierByReportId(reportId);
+            }
+            catch (Exception ex)
+            {
+                throw new RepositoryException($"Failed from Get Report book cashier by report id: {ex.Message}", ex);
+            }
+        }
     }
 }

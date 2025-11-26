@@ -56,7 +56,9 @@ public partial class fairdatabaseContext : DbContext
 
     public DbSet<ReportBookDetail> ReportBookDetails { get; set; }
 
-    public DbSet<ReportProductDetail> ReportProductDetails {get;set;}
+    public DbSet<ReportProductDetail> ReportProductDetails { get; set; }
+
+    public DbSet<ReportBookCashier> ReportBookCashier { get; set; }
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
 
@@ -821,14 +823,14 @@ public partial class fairdatabaseContext : DbContext
             .HasColumnType("decimal(18,2)");
 
 
-            entity.Property(e => e.CASHIER_NAME)
-          .HasMaxLength(200);
+            //     entity.Property(e => e.CASHIER_NAME)
+            //   .HasMaxLength(200);
 
-            entity.Property(e => e.TOTAL_QTY)
-            .HasColumnType("decimal(18,0)");
+            //     entity.Property(e => e.TOTAL_QTY)
+            //     .HasColumnType("decimal(18,0)");
 
-            entity.Property(e => e.TOTAL_AMOUNT)
-            .HasColumnType("decimal(18,2)");
+            //     entity.Property(e => e.TOTAL_AMOUNT)
+            //     .HasColumnType("decimal(18,2)");
 
             entity.Property(e => e.TAX_TOTAL_BILL).HasColumnType("int");
 

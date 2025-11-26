@@ -403,23 +403,41 @@
 
                         </tfoot>
                     </table>
-
-                    <br /><br />
-
-                    <h6 class="text-primary">Report Book Detail</h5>
-                        <table id="table-report-book-detail" class="table table-responsive">
+                    <h6 class="text-primary">Cashier Product Detail</h5>
+                        <table id="table-report-cashier-detail" class="table table-responsive">
                             <thead>
                                 <tr>
-                                    <th>Bill Name</th>
+                                    <th>Cashier Name</th>
                                     <th class="text-end">Qty</th>
                                     <th class="text-end">Amount</th>
+                                    <th class="text-end">Bill Start</th>
+                                    <th class="text-end">Bill End</th>
                                 </tr>
                             </thead>
                             <tbody>
                                 <th>No Data Found</th>
                                 <!-- Data will be inserted here -->
                             </tbody>
+                            <tfoot>
+
+                            </tfoot>
                         </table>
+                        <br /><br />
+
+                        <h6 class="text-primary">Report Book Detail</h5>
+                            <table id="table-report-book-detail" class="table table-responsive">
+                                <thead>
+                                    <tr>
+                                        <th>Bill Name</th>
+                                        <th class="text-end">Qty</th>
+                                        <th class="text-end">Amount</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <th>No Data Found</th>
+                                    <!-- Data will be inserted here -->
+                                </tbody>
+                            </table>
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
@@ -502,6 +520,7 @@
 
                     $('#table-report-book-detail tbody').empty();
                     $('#table-report-product-detail tbody').empty();
+                    $('#table-report-cashier-detail tbody').empty();
 
                     // Loop through JSON array and add rows
                     if (response.bookDetail.length > 0) {
@@ -517,6 +536,21 @@
                         $('#table-report-book-detail tbody').append('<tr class="text-center"><th colspan="3" class="py-4 text-muted"> No Data Found </th></tr>');
                     }
 
+                    if (response.cashierDetail.length > 0) {
+                        $.each(response.cashierDetail, function (index, item) {
+                            var row = '<tr>' +
+                                '<td>' + item.cashieR_NAME + '</td>' +
+                                '<td class="text-end">' + item.qty + '</td>' +
+                                '<td class="text-end">' + item.amount + '</td>' +
+                                '<td class="text-end">' + item.bilL_START + '</td>' +
+                                '<td class="text-end">' + item.bilL_END + '</td>' +
+                                '</tr>';
+                            $('#table-report-cashier-detail tbody').append(row);
+                        });
+                    } else {
+                        $('#table-report-cashier-detail tbody').append('<tr class="text-center"><th colspan="5" class="py-4 text-muted"> No Data Found </th></tr>');
+
+                    }
                     var total_qty = 0;
                     var total_amount = 0;
                     // Loop through JSON array and add rows
@@ -559,6 +593,7 @@
             var filePathBook = $(this).attr('filePathBook');
             var filePathProduct = $(this).attr('filePathProduct');
             var bookId = $(this).attr('bookId');
+            var token = $('input[name="__RequestVerificationToken"]').val();
             e.preventDefault();
             // ส่งข้อมูลด้วย AJAX
             $.ajax({
@@ -571,6 +606,9 @@
                 }, // ส่งข้อมูลในแบบฟอร์ม
                 xhrFields: {
                     responseType: 'blob' // รับไฟล์เป็น binary
+                },
+                headers: {
+                    'RequestVerificationToken': token
                 },
                 success: function (data, status, xhr) {
                     // ดึงชื่อไฟล์จาก Content-Disposition header

@@ -172,5 +172,10 @@ namespace FairControlManagement.Repositories
         {
             return await _fairContext.ReportBookHeader.Where(t => t.REPORT_ID == reportId).ToListAsync();
         }
+
+        public async Task<List<ReportBookCashier>> GetReportBookCashierByReportId(int reportId)
+        {
+           return await _fairContext.ReportBookCashier.Where(t => t.REPORT_ID == reportId).ToListAsync();
+        }
     }
 }
