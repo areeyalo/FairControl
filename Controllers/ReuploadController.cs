@@ -30,6 +30,11 @@ namespace FairControlManagement.Controllers
         {
             try
             {
+                var userProfile = HttpContext.Session.GetString("UserProfile");
+                if (string.IsNullOrEmpty(userProfile))
+                {
+                    return RedirectToAction("Index", "Login");
+                }
                 var fairs = await _reuploadService.GetFairNamebyLastNYear(-3, "A") ?? new List<SelectListItem>();
                 return View("Index", new ReuploadDTO() { FairNameList = fairs, FairNameListSearch = fairs });
             }

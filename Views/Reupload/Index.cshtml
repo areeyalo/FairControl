@@ -410,8 +410,7 @@
                                     <th>Cashier Name</th>
                                     <th class="text-end">Qty</th>
                                     <th class="text-end">Amount</th>
-                                    <th class="text-end">Bill Start</th>
-                                    <th class="text-end">Bill End</th>
+                                    <th class="text-end">Bill</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -527,8 +526,8 @@
                         $.each(response.bookDetail, function (index, item) {
                             var row = '<tr>' +
                                 '<td>' + item.bilL_NAME + '</td>' +
-                                '<td class="text-end">' + item.qty + '</td>' +
-                                '<td class="text-end">' + item.amount + '</td>' +
+                                '<td class="text-end">' + item.qty.toLocaleString() + '</td>' +
+                                '<td class="text-end">' + item.amount.toLocaleString(undefined, { minimumFractionDigits: 2 }) + '</td>' +
                                 '</tr>';
                             $('#table-report-book-detail tbody').append(row);
                         });
@@ -540,15 +539,14 @@
                         $.each(response.cashierDetail, function (index, item) {
                             var row = '<tr>' +
                                 '<td>' + item.cashieR_NAME + '</td>' +
-                                '<td class="text-end">' + item.qty + '</td>' +
-                                '<td class="text-end">' + item.amount + '</td>' +
-                                '<td class="text-end">' + item.bilL_START + '</td>' +
-                                '<td class="text-end">' + item.bilL_END + '</td>' +
+                                '<td class="text-end">' + item.qty.toLocaleString() + '</td>' +
+                                '<td class="text-end">' + item.amount.toLocaleString(undefined, { minimumFractionDigits: 2 }) + '</td>' +
+                                '<td class="text-end">' + item.bilL_START.toLocaleString() + ' to ' + item.bilL_END.toLocaleString() + '</td>' +
                                 '</tr>';
                             $('#table-report-cashier-detail tbody').append(row);
                         });
                     } else {
-                        $('#table-report-cashier-detail tbody').append('<tr class="text-center"><th colspan="5" class="py-4 text-muted"> No Data Found </th></tr>');
+                        $('#table-report-cashier-detail tbody').append('<tr class="text-center"><th colspan="4" class="py-4 text-muted"> No Data Found </th></tr>');
 
                     }
                     var total_qty = 0;
