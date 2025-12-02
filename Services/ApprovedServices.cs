@@ -47,15 +47,23 @@ namespace FairControlManagement.Services
             DateTime? start = null;
             DateTime? end = null;
 
-            if (DateTime.TryParseExact(startDate, "dd/MM/yyyy",
-                CultureInfo.InvariantCulture, DateTimeStyles.None, out var startParsed))
-                start = startParsed;
+    
+            if (string.IsNullOrWhiteSpace(startDate) && string.IsNullOrWhiteSpace(endDate))
+            {
+                start = DateTime.Now.AddMonths(-1);
+                end = DateTime.Now;
+            }
+            else
+            {
+                if (DateTime.TryParseExact(startDate, "dd/MM/yyyy", CultureInfo.InvariantCulture, DateTimeStyles.None, out var startParsed))
+                    start = startParsed;
 
-            if (DateTime.TryParseExact(endDate, "dd/MM/yyyy",
-                CultureInfo.InvariantCulture, DateTimeStyles.None, out var endParsed))
-                end = endParsed;
+                if (DateTime.TryParseExact(endDate, "dd/MM/yyyy", CultureInfo.InvariantCulture, DateTimeStyles.None, out var endParsed))
+                    end = endParsed;
+            }
 
             var fairDataQuery = await _approvedRepository.SearchFairsAsync(start, end, fairDesc);
+
 
             var uploadsFiles = await _approvedRepository.GetUploadsFileAsync(fairId);
 
