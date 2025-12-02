@@ -147,5 +147,35 @@ namespace FairControlManagement.Repositories
                 throw new RepositoryException($"Failed To Flag Delete Old Report Product File: {ex.Message}", ex);
             }
         }
+
+        public async Task<List<ReportBookHeader>> GetReportBookHeaderByFairId(int fairId)
+        {
+            return await _fairContext.ReportBookHeader.Where(t => t.FAIR_ID == fairId && t.FLAG_DEL == false).ToListAsync();
+        }
+
+        public async Task<List<ReportProductHeader>> GetReportProductHeaderByFairId(int fariId)
+        {
+            return await _fairContext.ReportProductHeader.Where(t => t.FAIR_ID == fariId && (t.FLAG_DEL == false || t.FLAG_DEL == null)).ToListAsync();
+        }
+
+        public async Task<List<ReportBookDetail>> GetReportBookDetailByReportId(int reportId)
+        {
+           return await _fairContext.ReportBookDetails.Where(t => t.REPORT_ID == reportId).ToListAsync();
+        }
+
+        public async Task<List<ReportProductDetail>> GetReportProductDetailByDataId(int dataId)
+        {
+           return await _fairContext.ReportProductDetails.Where(t => t.DATA_ID == dataId).ToListAsync();
+        }
+
+        public async Task<List<ReportBookHeader>> GetReportBookHeaderByReportId(int reportId)
+        {
+            return await _fairContext.ReportBookHeader.Where(t => t.REPORT_ID == reportId).ToListAsync();
+        }
+
+        public async Task<List<ReportBookCashier>> GetReportBookCashierByReportId(int reportId)
+        {
+           return await _fairContext.ReportBookCashier.Where(t => t.REPORT_ID == reportId).ToListAsync();
+        }
     }
 }

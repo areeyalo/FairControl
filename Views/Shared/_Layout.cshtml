@@ -4,6 +4,7 @@
 <!DOCTYPE html>
 <html lang="en">
 
+
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -19,7 +20,8 @@
     <link rel="stylesheet" href="~/css/fontawesome/css/all.min.css" />
     <link rel="stylesheet" href="~/css/bootstrap-icons/font/bootstrap-icons.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
- 
+    <link rel="stylesheet" href="~/lib/datatables.net-dt/css/dataTables.bootstrap5.min.css" />
+
 </head>
 
 @{
@@ -79,14 +81,14 @@
                         Fair Control Management
                     </a>
 
-                <div class="d-flex align-items-center text-white ms-auto">
-                    <i class="bi bi-person-circle me-2" style="font-size: 24px;"></i>
-                    <div class="d-flex flex-column">
-                        <span class="mb-0 text-sm fw-bold">@fullName</span>
-                        <span class="text-white" style="font-size: 0.85rem;">@roleName</span>
+                    <div class="d-flex align-items-center text-white ms-auto">
+                        <i class="bi bi-person-circle me-2" style="font-size: 24px;"></i>
+                        <div class="d-flex flex-column">
+                            <span class="mb-0 text-sm fw-bold">@fullName</span>
+                            <span class="text-white" style="font-size: 0.85rem;">@roleName</span>
+                        </div>
                     </div>
                 </div>
-            </div>
             }
         </nav>
     </header>
@@ -199,7 +201,10 @@
     <script src="~/js/jquery-3.6.0.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/select2.min.js"></script>
-   
+
+    <script src="~/lib/datatables.net-dt/js/dataTables.min.js"></script>
+    <script src="~/lib//datatables.net-dt/js/dataTables.bootstrap5.min.js"></script>
+
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 

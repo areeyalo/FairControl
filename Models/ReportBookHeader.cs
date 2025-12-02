@@ -28,10 +28,10 @@ namespace FairControlManagement.Models
         public decimal TOTAL_QRCODE { get; set; }
         public decimal TOTAL_COUPON { get; set; }
 
-        public string CASHIER_NAME { get; set; }
+        // public string CASHIER_NAME { get; set; }
 
-        public decimal TOTAL_QTY { get; set; }
-        public decimal TOTAL_AMOUNT { get; set; }
+        // public decimal TOTAL_QTY { get; set; }
+        // public decimal TOTAL_AMOUNT { get; set; }
 
         public int TAX_TOTAL_BILL { get; set; }
         public decimal TAX_TOTAL_QTY { get; set; }

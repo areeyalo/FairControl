@@ -56,9 +56,14 @@ public partial class fairdatabaseContext : DbContext
 
     public DbSet<ReportProductHeader> ReportProductHeader { get; set; }
 
+    public DbSet<ReportBookDetail> ReportBookDetails { get; set; }
+
+    public DbSet<ReportProductDetail> ReportProductDetails { get; set; }
+
+    public DbSet<ReportBookCashier> ReportBookCashier { get; set; }
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
-       
+
         modelBuilder.Entity<FairData>(entity =>
         {
             entity.HasKey(e => e.FAIR_ID).HasName("PK_FairData");
@@ -156,7 +161,7 @@ public partial class fairdatabaseContext : DbContext
 
             entity.Property(e => e.FLAG_DEL)
         .HasColumnType("nvarchar(1)")
-        .HasDefaultValue("0");  
+        .HasDefaultValue("0");
 
             entity.Property(e => e.FAIR_STATEMENT_CODE)
                .HasMaxLength(20);
@@ -179,7 +184,7 @@ public partial class fairdatabaseContext : DbContext
          .HasForeignKey(e => e.FAIR_ID)
          .HasConstraintName("FK_FCM_TEMP_FILES_FAIR");
 
-      
+
         });
         modelBuilder.Entity<ImportTempTotalFile>(entity =>
         {
@@ -203,7 +208,7 @@ public partial class fairdatabaseContext : DbContext
             entity.Property(e => e.FLAG_DEL)
       .HasColumnType("nvarchar(1)")
       .HasDefaultValue("0");
-          
+
 
         });
 
@@ -228,7 +233,7 @@ public partial class fairdatabaseContext : DbContext
             entity.Property(e => e.FLAG_DEL)
       .HasColumnType("nvarchar(1)")
       .HasDefaultValue("0");
-          
+
 
         });
         modelBuilder.Entity<ImportTempTaxFile>(entity =>
@@ -253,7 +258,7 @@ public partial class fairdatabaseContext : DbContext
             entity.Property(e => e.FLAG_DEL)
       .HasColumnType("nvarchar(1)")
       .HasDefaultValue("0");
-           
+
 
         });
         modelBuilder.Entity<UploadsFile>(entity =>
@@ -340,7 +345,7 @@ public partial class fairdatabaseContext : DbContext
             {
                 entity.ToTable("FCM_ORDER_HEAD");
 
-              
+
                 entity.HasKey(e => e.ORD_HEAD_ID).HasName("FCM_ORDER_HEAD_FILES");
                 entity.Property(e => e.BOOK_NO).HasColumnType("nvarchar(50)");
                 entity.Property(e => e.BILL_NO).HasColumnType("nvarchar(50)");
@@ -368,65 +373,65 @@ public partial class fairdatabaseContext : DbContext
 
 
             });
-            modelBuilder.Entity<ImportOrderFile>(entity =>
-            {
-                entity.ToTable("FCM_ORDER_DETAIL");
+        modelBuilder.Entity<ImportOrderFile>(entity =>
+        {
+            entity.ToTable("FCM_ORDER_DETAIL");
 
-                entity.HasKey(e => e.ORD_DETAIL_ID).HasName("FCM_ORDER_DETAIL_FILES");
-                entity.Property(e => e.BOOK_NO).HasColumnType("nvarchar(50)");
-                entity.Property(e => e.BILL_NO).HasColumnType("nvarchar(50)");
-                entity.Property(e => e.BILL_DATE).HasColumnType("datetime");
-                entity.Property(e => e.ITEM_SKU).HasMaxLength(100);
-                entity.Property(e => e.EMP_ID).HasMaxLength(50);
-                entity.Property(e => e.DOCUMENT).HasMaxLength(255);
-                entity.Property(e => e.BILL_STATUS).HasMaxLength(50);
-                entity.Property(e => e.TOTAL_QTY).HasColumnType("int");
-                entity.Property(e => e.PRICE_BEF_DIS_INCVAT).HasColumnType("decimal(9,2)");
-                entity.Property(e => e.NETPRICE_INCVAT).HasColumnType("decimal(9,2)");
-                entity.Property(e => e.AMOUNT_INVAT).HasColumnType("decimal(9,2)");
-                entity.Property(e => e.DISCOUNT).HasColumnType("decimal(9,2)");
-                entity.Property(e => e.NETAMOUNT_INCVAT).HasColumnType("decimal(9,2)");
-                entity.Property(e => e.FILE_NAME)
-               .HasMaxLength(500);
-                entity.Property(e => e.FLAG_DEL)
-     .HasColumnType("nvarchar(1)")
-     .HasDefaultValue("0");
-                entity.HasOne(e => e.UploadsFile)
-     .WithMany()
-     .HasForeignKey(e => e.FILE_ID)
-     .HasConstraintName("FK_FCM_ORDER_HEAD_FILES");
+            entity.HasKey(e => e.ORD_DETAIL_ID).HasName("FCM_ORDER_DETAIL_FILES");
+            entity.Property(e => e.BOOK_NO).HasColumnType("nvarchar(50)");
+            entity.Property(e => e.BILL_NO).HasColumnType("nvarchar(50)");
+            entity.Property(e => e.BILL_DATE).HasColumnType("datetime");
+            entity.Property(e => e.ITEM_SKU).HasMaxLength(100);
+            entity.Property(e => e.EMP_ID).HasMaxLength(50);
+            entity.Property(e => e.DOCUMENT).HasMaxLength(255);
+            entity.Property(e => e.BILL_STATUS).HasMaxLength(50);
+            entity.Property(e => e.TOTAL_QTY).HasColumnType("int");
+            entity.Property(e => e.PRICE_BEF_DIS_INCVAT).HasColumnType("decimal(9,2)");
+            entity.Property(e => e.NETPRICE_INCVAT).HasColumnType("decimal(9,2)");
+            entity.Property(e => e.AMOUNT_INVAT).HasColumnType("decimal(9,2)");
+            entity.Property(e => e.DISCOUNT).HasColumnType("decimal(9,2)");
+            entity.Property(e => e.NETAMOUNT_INCVAT).HasColumnType("decimal(9,2)");
+            entity.Property(e => e.FILE_NAME)
+           .HasMaxLength(500);
+            entity.Property(e => e.FLAG_DEL)
+ .HasColumnType("nvarchar(1)")
+ .HasDefaultValue("0");
+            entity.HasOne(e => e.UploadsFile)
+ .WithMany()
+ .HasForeignKey(e => e.FILE_ID)
+ .HasConstraintName("FK_FCM_ORDER_HEAD_FILES");
 
-            });
-            modelBuilder.Entity<ImportTaxFile>(entity =>
-            {
-                entity.ToTable("FCM_ORDER_TAX");
+        });
+        modelBuilder.Entity<ImportTaxFile>(entity =>
+        {
+            entity.ToTable("FCM_ORDER_TAX");
 
-                entity.HasKey(e => e.ORD_TAX_ID).HasName("FCM_ORDER_TAX_FILES");
-                entity.Property(e => e.BOOK_NO).HasColumnType("nvarchar(50)");
-                entity.Property(e => e.BILL_NO).HasColumnType("nvarchar(50)");
-                entity.Property(e => e.BILL_DATE).HasColumnType("datetime");
-                entity.Property(e => e.BILL_TAX_ID).HasMaxLength(100);
-                entity.Property(e => e.CUSTOMER_ID_CARD).HasMaxLength(50);
-                entity.Property(e => e.EMP_ID).HasMaxLength(50);
-                entity.Property(e => e.CUST_TEL).HasMaxLength(20);
-                entity.Property(e => e.CUST_NAME).HasMaxLength(255);
-                entity.Property(e => e.CUST_ADDR).HasMaxLength(500);
-                entity.Property(e => e.CUST_POST).HasMaxLength(10);
-                entity.Property(e => e.TOTAL_NETAMT_INCVAT).HasColumnType("decimal(9,2)");
-                entity.Property(e => e.VAT_AMT).HasColumnType("decimal(9,2)");
-                entity.Property(e => e.TOTAL_NETAMT_EXCVAT).HasColumnType("decimal(9,2)");
-                entity.Property(e => e.TOTAL_QTY).HasColumnType("int");
-                entity.Property(e => e.FILE_NAME)
-               .HasMaxLength(500);
-                entity.Property(e => e.FLAG_DEL)
-     .HasColumnType("nvarchar(1)")
-     .HasDefaultValue("0");
-                entity.HasOne(e => e.UploadsFile)
-     .WithMany()
-     .HasForeignKey(e => e.FILE_ID)
-     .HasConstraintName("FK_FCM_ORDER_HEAD_FILES");
+            entity.HasKey(e => e.ORD_TAX_ID).HasName("FCM_ORDER_TAX_FILES");
+            entity.Property(e => e.BOOK_NO).HasColumnType("nvarchar(50)");
+            entity.Property(e => e.BILL_NO).HasColumnType("nvarchar(50)");
+            entity.Property(e => e.BILL_DATE).HasColumnType("datetime");
+            entity.Property(e => e.BILL_TAX_ID).HasMaxLength(100);
+            entity.Property(e => e.CUSTOMER_ID_CARD).HasMaxLength(50);
+            entity.Property(e => e.EMP_ID).HasMaxLength(50);
+            entity.Property(e => e.CUST_TEL).HasMaxLength(20);
+            entity.Property(e => e.CUST_NAME).HasMaxLength(255);
+            entity.Property(e => e.CUST_ADDR).HasMaxLength(500);
+            entity.Property(e => e.CUST_POST).HasMaxLength(10);
+            entity.Property(e => e.TOTAL_NETAMT_INCVAT).HasColumnType("decimal(9,2)");
+            entity.Property(e => e.VAT_AMT).HasColumnType("decimal(9,2)");
+            entity.Property(e => e.TOTAL_NETAMT_EXCVAT).HasColumnType("decimal(9,2)");
+            entity.Property(e => e.TOTAL_QTY).HasColumnType("int");
+            entity.Property(e => e.FILE_NAME)
+           .HasMaxLength(500);
+            entity.Property(e => e.FLAG_DEL)
+ .HasColumnType("nvarchar(1)")
+ .HasDefaultValue("0");
+            entity.HasOne(e => e.UploadsFile)
+ .WithMany()
+ .HasForeignKey(e => e.FILE_ID)
+ .HasConstraintName("FK_FCM_ORDER_HEAD_FILES");
 
-            });
+        });
         modelBuilder.Entity<UserRoles>(entity =>
         {
             entity.ToTable("MASTER_USER_ROLE");
@@ -437,12 +442,12 @@ public partial class fairdatabaseContext : DbContext
             entity.Property(e => e.ROLE).HasMaxLength(50);
             entity.Property(e => e.FLAG_DEL)
               .HasColumnType("bit")
-              .HasDefaultValue(false); 
-          
+              .HasDefaultValue(false);
+
 
 
         });
-      
+
 
 
         modelBuilder.Entity<MasterRoles>(entity =>
@@ -469,7 +474,7 @@ public partial class fairdatabaseContext : DbContext
             entity.Property(e => e.EMP_NAME).HasMaxLength(50);
             entity.Property(e => e.EMP_SURNAME).HasMaxLength(100);
             entity.Property(e => e.FLAG_DEL).HasMaxLength(10);
-          
+
 
 
 
@@ -582,7 +587,7 @@ public partial class fairdatabaseContext : DbContext
             entity.Property(e => e.DIVISION).HasMaxLength(50);
             entity.Property(e => e.SOLD_TO).HasMaxLength(50);
             entity.Property(e => e.PO_NUMBER).HasMaxLength(50);
-            entity.Property(e => e.DOC_DATE).HasColumnType("datetime");  
+            entity.Property(e => e.DOC_DATE).HasColumnType("datetime");
             entity.Property(e => e.TOT_REQ_QTY).HasColumnType("float");
             entity.Property(e => e.TOT_DELIVERY_QTY).HasColumnType("float");
             entity.Property(e => e.TOT_NET_VALUE).HasColumnType("float");
@@ -600,7 +605,7 @@ public partial class fairdatabaseContext : DbContext
             entity.Property(e => e.FAIR_ID).HasColumnType("int");
 
 
-           
+
 
         });
 
@@ -608,7 +613,7 @@ public partial class fairdatabaseContext : DbContext
         {
             entity.ToTable("FCM_SALES_CONSIGN_PRINT_ITEM");
 
-            entity.HasKey(e => new { e.SALES_NO, e.SALES_ITEM,e.DELIVERY_NO }).HasName("PK_SALES_CONSIGN_PRINT_ITEM");
+            entity.HasKey(e => new { e.SALES_NO, e.SALES_ITEM, e.DELIVERY_NO }).HasName("PK_SALES_CONSIGN_PRINT_ITEM");
             entity.Property(e => e.SALES_NO)
                   .HasMaxLength(50);
             entity.Property(e => e.MATERIAL)
@@ -820,14 +825,14 @@ public partial class fairdatabaseContext : DbContext
             .HasColumnType("decimal(18,2)");
 
 
-            entity.Property(e => e.CASHIER_NAME)
-          .HasMaxLength(200);
+            //     entity.Property(e => e.CASHIER_NAME)
+            //   .HasMaxLength(200);
 
-            entity.Property(e => e.TOTAL_QTY)
-            .HasColumnType("decimal(18,0)");
+            //     entity.Property(e => e.TOTAL_QTY)
+            //     .HasColumnType("decimal(18,0)");
 
-            entity.Property(e => e.TOTAL_AMOUNT)
-            .HasColumnType("decimal(18,2)");
+            //     entity.Property(e => e.TOTAL_AMOUNT)
+            //     .HasColumnType("decimal(18,2)");
 
             entity.Property(e => e.TAX_TOTAL_BILL).HasColumnType("int");
 
@@ -876,7 +881,7 @@ public partial class fairdatabaseContext : DbContext
         modelBuilder.Entity<FairBookDTO>().HasNoKey();
 
         OnModelCreatingPartial(modelBuilder);
-        }
+    }
 
 
     partial void OnModelCreatingPartial(ModelBuilder modelBuilder);

@@ -192,5 +192,79 @@ namespace FairControlManagement.Services
 
         }
 
+        public async Task<List<ReportBookHeader>> GetReportBookDatabyFairId(int fairId)
+        {
+            try
+            {
+                return await _reuploadRepository.GetReportBookHeaderByFairId(fairId);
+            }
+            catch (Exception ex)
+            {
+                throw new RepositoryException($"Failed from Get Report Book Data by Fair Id: {ex.Message}", ex);
+            }
+        }
+
+        public async Task<List<ReportProductHeader>> GetReportProductDatabyFairId(int fairId)
+        {
+            try
+            {
+                return await _reuploadRepository.GetReportProductHeaderByFairId(fairId);
+            }
+            catch (Exception ex)
+            {
+                throw new RepositoryException($"Failed from Get Report Product Data by Fair Id: {ex.Message}", ex);
+            }
+        }
+
+        public async Task<List<ReportBookDetail>> GetReportBookDetailByReportId(int reportId)
+        {
+            try
+            {
+                return await _reuploadRepository.GetReportBookDetailByReportId(reportId);
+
+            }
+            catch (Exception ex)
+            {
+                throw new RepositoryException($"Failed from Get Report Book Data by report Id {ex.Message}", ex);
+            }
+        }
+
+        public async Task<List<ReportProductDetail>> GetReportProductDetailByDataId(int dataId)
+        {
+            try
+            {
+                return await _reuploadRepository.GetReportProductDetailByDataId(dataId);
+
+            }
+            catch (Exception ex)
+            {
+                throw new RepositoryException($"Failed from Get Report product Data by data id: {ex.Message}", ex);
+            }
+        }
+
+        public async Task<List<ReportBookHeader>> GetReportBookHeaderByReportId(int reportId)
+        {
+            try
+            {
+                return await _reuploadRepository.GetReportBookHeaderByReportId(reportId);
+
+            }
+            catch (Exception ex)
+            {
+                throw new RepositoryException($"Failed from Get Report book header by report id: {ex.Message}", ex);
+            }
+        }
+
+        public async Task<List<ReportBookCashier>> GetReportBookCashierbyReportId(int reportId)
+        {
+            try
+            {
+                return await _reuploadRepository.GetReportBookCashierByReportId(reportId);
+            }
+            catch (Exception ex)
+            {
+                throw new RepositoryException($"Failed from Get Report book cashier by report id: {ex.Message}", ex);
+            }
+        }
     }
 }
