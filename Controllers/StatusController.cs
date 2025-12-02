@@ -122,31 +122,46 @@ namespace FairControlManagement.Controllers
             ).ToList()
             .ToDictionary(x => x.FILE_ID, x => x);
 
+            var uploads =
+                (from f in _context.UploadsFile
+                 join fair in _context.FairData on f.FAIR_ID equals fair.FAIR_ID
 
-            var uploads = (
-                from f in _context.UploadsFile
-                join fair in _context.FairData on f.FAIR_ID equals fair.FAIR_ID
-                join emp in _context.UsersName on f.CREATED_BY equals emp.EMP_ID into empGroup
-                from emp in empGroup.DefaultIfEmpty()
-                where 
-                      f.FILE_STATUS != "E"
-                      && f.FAIR_ID.HasValue
-                      && fair.FAIR_START_DATE <= endDate
-                      && fair.FAIR_END_DATE >= startDate
-                select new
-                {
-                    File = f,
-                    Fair = fair,
-                    Emp = emp
-                }
-            ).AsNoTracking().ToList();
 
-           
+                 join createdEmp in _context.UsersName
+                    on f.CREATED_BY equals createdEmp.EMP_ID into createdEmpGroup
+                 from createdEmp in createdEmpGroup.DefaultIfEmpty()
+
+
+                 join approvedEmp in _context.UsersName
+                    on f.APPROVED_BY equals approvedEmp.EMP_ID into approvedEmpGroup
+                 from approvedEmp in approvedEmpGroup.DefaultIfEmpty()
+
+
+                 join rejectedEmp in _context.UsersName
+                    on f.REJECTED_BY equals rejectedEmp.EMP_ID into rejectedEmpGroup
+                 from rejectedEmp in rejectedEmpGroup.DefaultIfEmpty()
+
+                 where
+                    f.FILE_STATUS != "E"
+                    && f.FAIR_ID.HasValue
+                    && fair.FAIR_START_DATE <= endDate
+                    && fair.FAIR_END_DATE >= startDate
+
+                 select new
+                 {
+                     File = f,
+                     Fair = fair,
+                     CreatedEmp = createdEmp,
+                     ApprovedEmp = approvedEmp,
+                     RejectedEmp = rejectedEmp
+                 }
+                ).AsNoTracking().ToList();
+
+
             var fairDataTable = uploads.Select(x =>
             {
                 var f = x.File;
                 var fair = x.Fair;
-                var emp = x.Emp;
 
                 orderItemSummary.TryGetValue(f.FILE_ID, out var summary);
 
@@ -159,9 +174,9 @@ namespace FairControlManagement.Controllers
                     ? $"{f.CUSTID} - {customersDict[f.CUSTID]}"
                     : f.CUSTID ?? "-";
 
-                string empName = emp != null
-                    ? $"{emp.EMP_NAME} {emp.EMP_SURNAME}"
-                    : string.Empty;
+                string createdName = x.CreatedEmp != null ? $"{x.CreatedEmp.EMP_NAME} {x.CreatedEmp.EMP_SURNAME}" : "";
+                string approvedName = x.ApprovedEmp != null ? $"{x.ApprovedEmp.EMP_NAME} {x.ApprovedEmp.EMP_SURNAME}" : "";
+                string rejectedName = x.RejectedEmp != null ? $"{x.RejectedEmp.EMP_NAME} {x.RejectedEmp.EMP_SURNAME}" : "";
 
                 return new FairDataDTO
                 {
@@ -170,12 +185,12 @@ namespace FairControlManagement.Controllers
                     FILE_NAME = f.FILE_NAME ?? "-",
                     FAIR_STATEMENT_CODE = fairName,
                     CUST_NAME = custName,
-                    APPROVED_BY = f.APPROVED_BY ?? "-",
+                    APPROVED_BY = $"{f.APPROVED_BY} - {approvedName}",
                     APPROVED_ON = f.APPROVED_ON,
                     BOOK_ID = f.BOOK_NO ?? "-",
-                    CREATED_BY = $"{f.CREATED_BY} - {empName}",
+                    CREATED_BY = $"{f.CREATED_BY} - {createdName}",
                     CREATED_ON = f.CREATED_ON,
-                    REJECTED_BY = $"{f.REJECTED_BY} - {empName}",
+                    REJECTED_BY = $"{f.REJECTED_BY} - {rejectedName}",
                     REJECTED_ON = f.REJECTED_ON,
                     REJECTED_RESULT = f.REJECTED_RESULT ?? "-",
                     BILL_DATE = f.BILL_DATE,
@@ -192,7 +207,8 @@ namespace FairControlManagement.Controllers
             .ThenBy(x => x.BILL_DATE)
             .ToList();
 
-         
+
+
             UploadFairData response = new UploadFairData
             {
                 selectFairItems = fairs,
@@ -466,67 +482,94 @@ namespace FairControlManagement.Controllers
               ).ToDictionary(x => x.FILE_ID, x => x);
 
                 var uploads = (
-                    from u in uploadQuery
-                    join f in _context.FairData on u.FAIR_ID equals f.FAIR_ID into fairGroup
-                    from f in fairGroup.DefaultIfEmpty()
-                    join emp in _context.UsersName on u.CREATED_BY equals emp.EMP_ID into empGroup
-                    from emp in empGroup.DefaultIfEmpty()
-                    select new { u, f, emp }
-                ).ToList();
+                  from u in uploadQuery
+                  join f in _context.FairData on u.FAIR_ID equals f.FAIR_ID into fairGroup
+                  from f in fairGroup.DefaultIfEmpty()
+
+                  join createdEmp in _context.UsersName
+                      on u.CREATED_BY equals createdEmp.EMP_ID into createdGroup
+                  from createdEmp in createdGroup.DefaultIfEmpty()
+
+                  join approvedEmp in _context.UsersName
+                      on u.APPROVED_BY equals approvedEmp.EMP_ID into approvedGroup
+                  from approvedEmp in approvedGroup.DefaultIfEmpty()
+
+                  join rejectedEmp in _context.UsersName
+                      on u.REJECTED_BY equals rejectedEmp.EMP_ID into rejectedGroup
+                  from rejectedEmp in rejectedGroup.DefaultIfEmpty()
+
+                  select new
+                  {
+                      u,
+                      f,
+                      createdEmp,
+                      approvedEmp,
+                      rejectedEmp
+                  }
+              ).ToList();
 
                 var customersDict = _masterDataServices.GetCustomersDict();         
-                var statementDict = _masterDataServices.GetStatementDict();          
+                var statementDict = _masterDataServices.GetStatementDict();
 
                 var fairDataTable = uploads
-                  .Select(x =>
-                  {
-                      orderItemSummary.TryGetValue(x.u.FILE_ID, out var sum);
+                 .Select(x =>
+                 {
+                     orderItemSummary.TryGetValue(x.u.FILE_ID, out var sum);
 
-                      var fairCode = (x.u.FAIR_STATEMENT_CODE ?? "").Trim().ToLower();
-                      string fairStatementName = statementDict.ContainsKey(fairCode)
-                          ? $"{fairCode} - {statementDict[fairCode]}"
-                          : x.u.FAIR_STATEMENT_CODE ?? "-";
+                     var fairCode = (x.u.FAIR_STATEMENT_CODE ?? "").Trim().ToLower();
+                     string fairStatementName = statementDict.ContainsKey(fairCode)
+                         ? $"{fairCode} - {statementDict[fairCode]}"
+                         : x.u.FAIR_STATEMENT_CODE ?? "-";
 
-                      string custName = customersDict.ContainsKey(x.u.CUSTID)
-                          ? $"{x.u.CUSTID} - {customersDict[x.u.CUSTID]}"
-                          : x.u.CUSTID ?? "-";
+                     string custName = customersDict.ContainsKey(x.u.CUSTID)
+                         ? $"{x.u.CUSTID} - {customersDict[x.u.CUSTID]}"
+                         : x.u.CUSTID ?? "-";
 
-                      return new FairDataDTO
-                      {
-                          FILE_ID = x.u.FILE_ID,
-                          FAIR_ID = x.u.FAIR_ID ?? 0,
-                          FILE_NAME = x.u.FILE_NAME ?? "-",
-                          FAIR_STATEMENT_CODE = fairStatementName,
-                          CUST_NAME = custName,
-                          APPROVED_BY = x.emp != null
-                              ? $"{x.u.APPROVED_BY} - {x.emp.EMP_NAME} {x.emp.EMP_SURNAME}"
-                              : x.u.APPROVED_BY,
-                          APPROVED_ON = x.u.APPROVED_ON,
-                          BOOK_ID = x.u.BOOK_NO ?? "-",
-                          CREATED_BY = x.emp != null
-                              ? $"{x.u.CREATED_BY} - {x.emp.EMP_NAME} {x.emp.EMP_SURNAME}"
-                              : x.u.CREATED_BY,
-                          CREATED_ON = x.u.CREATED_ON,
-                          REJECTED_BY = x.emp != null
-                              ? $"{x.u.REJECTED_BY} - {x.emp.EMP_NAME} {x.emp.EMP_SURNAME}"
-                              : x.u.REJECTED_BY,
-                          REJECTED_ON = x.u.REJECTED_ON,
-                          REJECTED_RESULT = x.u.REJECTED_RESULT ?? "-",
-                          BILL_DATE = x.u.BILL_DATE,
-                          STEP_ID = x.u.STEP_ID,
-                          FAIR_DESC = x.f != null ? x.f.FAIR_DESC ?? "-" : "-",
-                          SUM_QTY = sum?.SUM_QTY ?? 0,
-                          SUM_NETPRICE_INCVAT = sum?.SUM_NETPRICE_INCVAT ?? 0,
-                          SUM_NEW_VAT_AMT = sum?.SUM_NEW_VAT_AMT ?? 0,
-                          SUM_NEW_NET_PRICE_EXCVAT = sum?.SUM_NEW_NET_PRICE_EXCVAT ?? 0,
-                          NEW_TOTAL_BILL = sum?.TOTAL_BILL ?? 0
-                      };
-                  })
+                     string createdName = x.createdEmp != null
+                         ? $"{x.createdEmp.EMP_NAME} {x.createdEmp.EMP_SURNAME}"
+                         : "";
+
+                     string approvedName = x.approvedEmp != null
+                         ? $"{x.approvedEmp.EMP_NAME} {x.approvedEmp.EMP_SURNAME}"
+                         : "";
+
+                     string rejectedName = x.rejectedEmp != null
+                         ? $"{x.rejectedEmp.EMP_NAME} {x.rejectedEmp.EMP_SURNAME}"
+                         : "";
+
+                     return new FairDataDTO
+                     {
+                         FILE_ID = x.u.FILE_ID,
+                         FAIR_ID = x.u.FAIR_ID ?? 0,
+                         FILE_NAME = x.u.FILE_NAME ?? "-",
+                         FAIR_STATEMENT_CODE = fairStatementName,
+                         CUST_NAME = custName,
+
+                         CREATED_BY = $"{x.u.CREATED_BY} - {createdName}",
+                         CREATED_ON = x.u.CREATED_ON,
+
+                         APPROVED_BY = $"{x.u.APPROVED_BY} - {approvedName}",
+                         APPROVED_ON = x.u.APPROVED_ON,
+
+                         REJECTED_BY = $"{x.u.REJECTED_BY} - {rejectedName}",
+                         REJECTED_ON = x.u.REJECTED_ON,
+                         REJECTED_RESULT = x.u.REJECTED_RESULT ?? "-",
+
+                         BOOK_ID = x.u.BOOK_NO ?? "-",
+                         BILL_DATE = x.u.BILL_DATE,
+                         STEP_ID = x.u.STEP_ID,
+                         FAIR_DESC = x.f != null ? x.f.FAIR_DESC ?? "-" : "-",
+
+                         SUM_QTY = sum?.SUM_QTY ?? 0,
+                         SUM_NETPRICE_INCVAT = sum?.SUM_NETPRICE_INCVAT ?? 0,
+                         SUM_NEW_VAT_AMT = sum?.SUM_NEW_VAT_AMT ?? 0,
+                         SUM_NEW_NET_PRICE_EXCVAT = sum?.SUM_NEW_NET_PRICE_EXCVAT ?? 0,
+                         NEW_TOTAL_BILL = sum?.TOTAL_BILL ?? 0
+                     };
+                 })
                  .OrderBy(x => x.BILL_DATE == null)
                  .ThenBy(x => x.BILL_DATE)
                  .ToList();
-
-
 
                 var uploadBooks = uploads
                  .Select(u => new
@@ -535,7 +578,6 @@ namespace FairControlManagement.Controllers
                      StepId = u.u.STEP_ID ?? 0
                  })
                  .ToList();
-
 
                 ViewBag.TotalBook = uploadBooks.Select(b => b.BookNo).Distinct().Count();
                 ViewBag.TotalBookImport = uploadBooks.Where(b => b.StepId == 10).Select(b => b.BookNo).Distinct().Count();
@@ -551,15 +593,11 @@ namespace FairControlManagement.Controllers
                                  Value = f.FAIR_ID.ToString(),
                                  Text = $"{f.FAIR_ID} - {f.FAIR_DESC} - (" +
                         (
-
                             (billStartDate.HasValue || billEndDate.HasValue)
                                 ? (b != null && b.BILL_MIN != null && b.BILL_MAX != null
                                     ? $"{b.BILL_MIN:dd/MM/yyyy} - {b.BILL_MAX:dd/MM/yyyy}"
                                     : "-")
-
-                                : $"{f.FAIR_START_DATE:dd/MM/yyyy} - {f.FAIR_END_DATE:dd/MM/yyyy}"
-                        ) +
-                        ")"
+                                : $"{f.FAIR_START_DATE:dd/MM/yyyy} - {f.FAIR_END_DATE:dd/MM/yyyy}") +")"
                              })
              .ToList();
 
