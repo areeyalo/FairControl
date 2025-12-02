@@ -55,6 +55,29 @@ namespace FairControlManagement.DTO
 
         public string? selectedCustId { get; set; }
         public int SelectCompanyId { get; set; }
+        public int TotalBook { get; set; }
+        public int TotalBookImport { get; set; }
+        public int TotalBookApproved { get; set; }
+        public int TotalBookRejected { get; set; }
+        public bool SelectedBillDate { get; set; }
+        public bool SelectedFairDate { get; set; }
+
+        public decimal TotalBill { get; set; }
+        public decimal TotalQty { get; set; }
+        public decimal TotalAmount { get; set; }
+        public decimal TotalBillTax { get; set; }
+
+        public int TempFilesCountBefore { get; set; }
+        public int TempFilesCountAfter { get; set; }
+        public int TempTotalFilesCountBefore { get; set; }
+        public int TempTotalFilesCountAfter { get; set; }
+        public int TempOrderFilesCountBefore { get; set; }
+        public int TempOrderFilesCountAfter { get; set; }
+        public int TempTaxFilesCountBefore { get; set; }
+        public int TempTaxFilesCountAfter { get; set; }
+
+        public string SaveSuccessMessage { get; set; }
+
     }
 
 }

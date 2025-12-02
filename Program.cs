@@ -44,6 +44,12 @@ builder.Services.Configure<FTPBillSetting>(
     builder.Configuration.GetSection($"FTPBillConnection:{environment}")
 );
 
+//Sap Connection
+var SapEnvironment = builder.Configuration["SapEnvironment"];
+builder.Services.Configure<SapFairPrintSetting>(
+    builder.Configuration.GetSection($"SapBapiFairPrintConnection:{SapEnvironment}")
+);
+
 
 builder.Services.AddScoped<AuthenServices, AuthenServices>();
 builder.Services.AddScoped<RoleEntitiesServices, RoleEntitiesServices>();
@@ -53,9 +59,31 @@ builder.Services.AddScoped<IDocumentRepository, DocumentRepository>();
 builder.Services.AddScoped<IReuploadRepository, ReuploadRepository>();
 builder.Services.AddScoped<IReuploadService, ReuploadService>();
 builder.Services.AddScoped<IFtpService, FtpService>();
-
 builder.Services.AddScoped<LoadDataServices, LoadDataServices>();
+builder.Services.AddScoped<IMasterDataRepository, MasterDataRepository>();
 builder.Services.AddScoped<IMasterDataServices, MasterDataServices>();
+builder.Services.AddScoped<ITrackStatusRepository, TrackStatusRepository>();
+builder.Services.AddScoped<ITrackStatusServices, TrackStatusServices>();
+builder.Services.AddScoped<IApprovedServices, ApprovedServices>();
+builder.Services.AddScoped<IApprovedRepository, ApprovedRepository>();
+builder.Services.AddScoped<IImportServices, ImportServices>();
+builder.Services.AddScoped<IImportRepository, ImportRepository>();
+builder.Services.AddScoped<IImportSaveServices, ImportSaveServices>();
+builder.Services.AddScoped<IImportSaveRepository, ImportSaveRepository>();
+builder.Services.AddScoped<IDownloadServices, DownloadServices>();
+builder.Services.AddScoped<IDownloadRepository, DownloadRepository>();
+builder.Services.AddScoped<IFairStatementServices, FairStatementServices>();
+builder.Services.AddScoped<IFairStatementRepository, FairStatementRepository>();
+builder.Services.AddScoped<IFairPrintServices, FairPrintServices>();
+builder.Services.AddScoped<IFairPrintRepository, FairPrintRepository>();
+builder.Services.AddScoped<IShortageMatchingServices, ShortageMatchingServices>();
+builder.Services.AddScoped<SapFairPrintService, SapFairPrintService>();
+builder.Services.AddScoped<IImportBookServices, ImportBookServices>();
+builder.Services.AddScoped<IImportBookRepository, ImportBookRepository>();
+builder.Services.AddScoped<IAuthenServices, AuthenServices>();
+builder.Services.AddScoped<IAuthenRepository, AuthenRepository>();
+builder.Services.AddScoped<APIService>();
+
 
 
 var app = builder.Build();

@@ -1,4 +1,4 @@
-﻿using faircontrolmanagement.DTO;
+using faircontrolmanagement.DTO;
 using FairControlManagement.Data;
 using FairControlManagement.DTO;
 using FairControlManagement.Interfaces;

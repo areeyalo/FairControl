@@ -5,7 +5,9 @@ using System.Collections.Generic;
 using faircontrolmanagement.Models;
 using FairControlManagement.DTO;
 using Microsoft.EntityFrameworkCore;
-using static FairControlManagement.Models.ImportTempOrderFile;
+using FairControlManagement.Models;
+
+
 
 namespace FairControlManagement.Models;
 
@@ -39,7 +41,7 @@ public partial class fairdatabaseContext : DbContext
     public DbSet<ImportOrderItem> ImportOrderItem { get; set; }
     public DbSet<SalesConsignPrintHeader> SalesConsignPrintHeader { get; set; }
     public DbSet<SalesConsignPrintItems> SalesConsignPrintItems { get; set; }
-    public DbSet<Sheetsalesheader> Sheetsalesheader { get; set; }
+    public DbSet<SheetSalesHeader> SheetSalesHeader { get; set; }
     public DbSet<SalesConsignHeader> SalesConsignHeader { get; set; }
 
     public DbSet<BookDataHeader> BookDataHeaders { get; set; }
@@ -674,7 +676,7 @@ public partial class fairdatabaseContext : DbContext
                  .HasMaxLength(25);
         });
 
-        modelBuilder.Entity<Sheetsalesheader>(entity =>
+        modelBuilder.Entity<SheetSalesHeader>(entity =>
         {
             entity.ToTable("SHEET_SALES_HEADER");
 
