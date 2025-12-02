@@ -1,12 +1,14 @@
 ﻿using System.Data;
 using System.Text;
+using System.Text.RegularExpressions;
 using FairControlManagement.DTO;
+using FairControlManagement.Interfaces;
 using FairControlManagement.Models;
 using FairControlManagement.Services;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
-using Newtonsoft.Json.Linq;
 using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
 
 namespace FairControlManagement.Controllers
 {
@@ -15,7 +17,7 @@ namespace FairControlManagement.Controllers
         private readonly IWebHostEnvironment _env;
         private readonly ILogger<LoginController> _logger;
         private readonly fairdatabaseContext _context;
-        private readonly AuthenServices _authenService;
+        private readonly IAuthenServices _authenService;
         private readonly RoleEntitiesServices _roleEntitiesServices;
         private readonly IHttpClientFactory _httpClientFactory;
         public LoginController(ILogger<LoginController> logger, fairdatabaseContext context,
@@ -28,6 +30,7 @@ namespace FairControlManagement.Controllers
             _httpClientFactory = httpClientFactory;
             _roleEntitiesServices = roleEntitiesService;
         }
+
 
         public async Task<IActionResult> Index(string empid, string emp_id, string login_id)
         {
@@ -125,7 +128,7 @@ namespace FairControlManagement.Controllers
                                 var empName = jData["msDS-PhoneticFirstName"]?.ToString();
                                 var empSurname = jData["msDS-PhoneticLastName"]?.ToString();
 
-                              
+
                                 var userProfile = new UserName
                                 {
                                     EMP_ID = empId,
@@ -209,6 +212,9 @@ namespace FairControlManagement.Controllers
                 ViewBag.WarningMessage = globalErrMsg;
                 return View("Index");
             }
+
+
+
         }
 
 
@@ -247,10 +253,10 @@ namespace FairControlManagement.Controllers
 
                     if (!string.IsNullOrEmpty(pageLink))
                     {
-                      
+
                         HttpContext.Session.SetString("SelectedRole", userRoleIds[0].ToString());
 
-                        var selectedRow = dtRole.Rows[0]; 
+                        var selectedRow = dtRole.Rows[0];
                         string roleName = selectedRow["ROLE"]?.ToString()?.Trim() ?? "";
                         HttpContext.Session.SetString("SelectedRoleName", roleName);
                         if (!pageLink.StartsWith("http"))
@@ -265,7 +271,7 @@ namespace FairControlManagement.Controllers
 
                 else
                 {
-                    return RedirectToAction("Index","Role");
+                    return RedirectToAction("Index", "Role");
                 }
             }
             warningMessage = "ไม่พบหน้าเว็บสำหรับเข้าใช้งาน กรุณาตรวจสอบ";

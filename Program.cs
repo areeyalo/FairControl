@@ -80,7 +80,8 @@ builder.Services.AddScoped<IShortageMatchingServices, ShortageMatchingServices>(
 builder.Services.AddScoped<SapFairPrintService, SapFairPrintService>();
 builder.Services.AddScoped<IImportBookServices, ImportBookServices>();
 builder.Services.AddScoped<IImportBookRepository, ImportBookRepository>();
-builder.Services.AddHttpClient<APIService>();
+builder.Services.AddScoped<IAuthenServices, AuthenServices>();
+builder.Services.AddScoped<IAuthenRepository, AuthenRepository>();
 builder.Services.AddScoped<APIService>();
 
 
