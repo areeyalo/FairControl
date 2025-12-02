@@ -304,7 +304,7 @@ namespace FairControlManagement.Repositories
         public List<SelectListItem> GetFairListForSave(DateTime start, DateTime end)
         {
             return _context.FairData
-                .Where(f => f.FAIR_START_DATE <= end && f.FAIR_END_DATE >= start)
+                .Where(f => f.FAIR_START_DATE <= end && f.FAIR_END_DATE >= start && f.FAIR_STATUS != "D")
                 .OrderByDescending(f => f.FAIR_ID)
                 .Select(f => new SelectListItem
                 {
