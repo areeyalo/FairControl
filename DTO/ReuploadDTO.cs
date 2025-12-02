@@ -1,0 +1,14 @@
+﻿using Microsoft.AspNetCore.Mvc.Rendering;
+
+namespace FairControlManagement.DTO
+{
+    public class ReuploadDTO
+    {
+        public int? FairId { get; set; }
+
+        public List<string>? BookIdList { get; set; }
+        public List<SelectListItem>? ReserveBookList { get; set; }
+        public List<SelectListItem>? FairNameList { get; set; }
+        public string? Message { get; set; } = string.Empty;
+    }
+}

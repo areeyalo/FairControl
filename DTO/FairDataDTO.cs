@@ -9,7 +9,8 @@ namespace FairControlManagement.DTO
 
         public int FILE_ID { get; set; }
         public int FAIR_ID { get; set; }
-
+        public DateTime? FAIR_START_DATE { get; set; }
+        public DateTime? FAIR_END_DATE { get; set; }
         public string FILE_NAME { get; set; }
         public string FILE_STATUS { get; set; }
         public DateTime? CREATED_ON { get; set; }

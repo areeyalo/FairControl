@@ -1,29 +1,26 @@
+﻿
 ﻿using System;
+using FairControlManagement.Interfaces;
 using FairControlManagement.Models;
-
 namespace FairControlManagement.Services
 {
     public class MasterDataServices : IMasterDataServices
     {
-        private readonly fairexpensedatabaseContext _dbcontext;
+        private readonly IMasterDataRepository _masterDataRepository;
 
-        public MasterDataServices(fairexpensedatabaseContext dbcontext)
+        public MasterDataServices(IMasterDataRepository masterDataRepository)
         {
-            _dbcontext = dbcontext;
+            _masterDataRepository = masterDataRepository;
         }
+
         public Dictionary<string, string> GetCustomersDict()
         {
-            return _dbcontext.MasCust
-                .Where(c => c.FLAG_STATUS == "A")
-                .ToDictionary(c => c.CUST_ID, c => c.CUST_NAME);
+            return _masterDataRepository.GetActiveCustomers() ?? new Dictionary<string, string>();
         }
 
         public Dictionary<string, string> GetStatementDict()
         {
-            return _dbcontext.MasFair
-                .Where(c => c.FLAG_STATUS == "A")
-                .ToDictionary(c => c.FAIR_CODE.Trim().ToLower(), c => c.FAIR_NAME);
+            return _masterDataRepository.GetActiveFairs() ?? new Dictionary<string, string>();
         }
     }
-
 }

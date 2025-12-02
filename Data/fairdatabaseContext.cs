@@ -2,9 +2,12 @@
 #nullable disable
 using System;
 using System.Collections.Generic;
+using faircontrolmanagement.Models;
 using FairControlManagement.DTO;
 using Microsoft.EntityFrameworkCore;
-using static FairControlManagement.Models.ImportTempOrderFile;
+using FairControlManagement.Models;
+
+
 
 namespace FairControlManagement.Models;
 
@@ -38,13 +41,20 @@ public partial class fairdatabaseContext : DbContext
     public DbSet<ImportOrderItem> ImportOrderItem { get; set; }
     public DbSet<SalesConsignPrintHeader> SalesConsignPrintHeader { get; set; }
     public DbSet<SalesConsignPrintItems> SalesConsignPrintItems { get; set; }
-    public DbSet<Sheetsalesheader> Sheetsalesheader { get; set; }
+    public DbSet<SheetSalesHeader> SheetSalesHeader { get; set; }
     public DbSet<SalesConsignHeader> SalesConsignHeader { get; set; }
 
+    public DbSet<BookDataHeader> BookDataHeaders { get; set; }
+
+    public DbSet<BookDataDetail> BookDataDetails { get; set; }
     public DbSet<DownloadSalesHeader> DownloadSalesHeader { get; set; }
 
     public DbSet<DownloadSalesItem> DownloadSalesItem { get; set; }
     public DbSet<ReportBookHeader> ReportBookHeader { get; set; }
+
+    public DbSet<FairBookDTO> FairBookDTO { get; set; }
+
+    public DbSet<ReportProductHeader> ReportProductHeader { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -661,7 +671,7 @@ public partial class fairdatabaseContext : DbContext
                  .HasMaxLength(25);
         });
 
-        modelBuilder.Entity<Sheetsalesheader>(entity =>
+        modelBuilder.Entity<SheetSalesHeader>(entity =>
         {
             entity.ToTable("SHEET_SALES_HEADER");
 
@@ -862,6 +872,8 @@ public partial class fairdatabaseContext : DbContext
 
 
         });
+
+        modelBuilder.Entity<FairBookDTO>().HasNoKey();
 
         OnModelCreatingPartial(modelBuilder);
         }

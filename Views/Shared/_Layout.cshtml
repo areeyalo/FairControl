@@ -3,6 +3,7 @@
 
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -39,8 +40,8 @@
 
     bool hideNavbar =
     string.IsNullOrEmpty(userProfileJson) ||
-    string.IsNullOrEmpty(roleId) || 
-    !isAllowedRole ||  
+    string.IsNullOrEmpty(roleId) ||
+    !isAllowedRole ||
     (currentController == "role" && currentAction == "index") ||
     (currentController == "login" && currentAction == "index") ||
     (currentController == "logout") ||
@@ -52,15 +53,17 @@
 
 <body style="background-color: #F8F9FE;">
     <header>
-        <nav id="navbar" class="navbar navbar-expand-sm navbar-light border-bottom box-shadow" style="background-color: #5e72e4; height: 80px; padding: 5px 20px;">
+    
+        <nav id="navbar" class="navbar navbar-expand-sm navbar-light border-bottom box-shadow"
+            style="background-color: #5e72e4; height: 80px; padding: 5px 20px;">
             @if (showNavbar)
             {
-     
-            <div class="container-fluid">
-                <i id="toggleSidebar" class="fas fa-bars" style="font-size: 30px; cursor: pointer; color: white;"></i>
+
+                <div class="container-fluid">
+                    <i id="toggleSidebar" class="fas fa-bars" style="font-size: 30px; cursor: pointer; color: white;"></i>
 
                     @{
-                        string targetUrl = "/FCM"; 
+                        string targetUrl = "/FCM";
                         if (roleId == "4")
                         {
                             targetUrl = "/FCM/Approved";
@@ -71,9 +74,8 @@
                         }
                     }
 
-                    <a class="navbar-brand text-white nav-link ms-4"
-                       href="@targetUrl"
-                       style="font-size: 24px; font-weight: bold;">
+                    <a class="navbar-brand text-white nav-link ms-4" href="@targetUrl"
+                        style="font-size: 20px; font-weight: bold;">
                         Fair Control Management
                     </a>
 
@@ -105,7 +107,7 @@
                 </a>
 
             }
-          
+
 
             <ul class="sidebar-menu">
                 @if (roleId == "1")
@@ -130,7 +132,7 @@
                             <i class="fa fa-download"></i> Download Files
                         </a>
                     </li>
-                  
+
                 }
                 else if (roleId == "9")
                 {
@@ -149,7 +151,7 @@
                             <i class="fa fa-download"></i> Download files
                         </a>
                     </li>
-                 
+
                 }
 
                 else if (roleId == "4")
@@ -164,8 +166,17 @@
                             <i class="fas fa-check-square me-1"></i> Approved Files
                         </a>
                     </li>
-             
+
                 }
+                <li class="nav-item ms-2 mt-2">
+                    <a class="nav-link" href="/FCM/Reupload">
+                        <i class="fa-solid fa-file-pdf me-1"></i> Reupload PDF
+                    </a>
+                </li>
+
+            </ul>
+
+            <ul class="nav flex-column mt-auto">
                 <li class="nav-item ms-2 mt-2">
                     <a class="nav-link" href="@Url.Action("Index", "Logout")">
                         <i class="fas fa-sign-out-alt  me-1"></i> LogOut
@@ -184,8 +195,6 @@
     </div>
 
     <footer class="border-top footer text-muted"></footer>
-    @* <script src="https://wacoalui.wacoal.co.th/wacoalUi/js/RU4q9f3q3wfP"></script> *@
-    <!-- <script src="~/js/wacoalui.js"></script> -->
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/js/jquery-3.6.0.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
@@ -193,4 +202,5 @@
    
     @await RenderSectionAsync("Scripts", required: false)
 </body>
+
 </html>

@@ -209,9 +209,6 @@ namespace FairControlManagement.Controllers
                 ViewBag.WarningMessage = globalErrMsg;
                 return View("Index");
             }
-         
-        
-
         }
 
 
