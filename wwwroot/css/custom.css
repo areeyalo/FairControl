@@ -134,3 +134,30 @@ th {
         margin-left: 220px; 
     }
 }
+.btn-reject {
+    background: linear-gradient(135deg, #e63946, #d90429);
+    border: none;
+    border-radius: 8px;
+    box-shadow: 0 3px 6px rgba(0, 0, 0, 0.15);
+    transition: all 0.2s ease-in-out;
+}
+
+.btn-reject:hover {
+    background: linear-gradient(135deg, #ff4d6d, #ef233c);
+    transform: translateY(-2px);
+}
+
+.btn-approve {
+    background-color: #2dce89;
+    border: none;
+    border-radius: 8px;
+    box-shadow: 0 3px 6px rgba(0, 0, 0, 0.15);
+    transition: all 0.2s ease-in-out;
+}
+
+.btn-approve:hover {
+   background-color: #35e39b;
+   transform: translateY(-2px);
+}
+
+

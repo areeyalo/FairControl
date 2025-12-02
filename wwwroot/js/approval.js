@@ -4,49 +4,111 @@
     let endDate = document.querySelector("#FAIR_END_DATE");
     let previousStartDate = startDate ? startDate.value : "";
     let previousEndDate = endDate ? endDate.value : "";
-    var saveModalEl = document.getElementById("saveModal");
-    var saveModal = new bootstrap.Modal(saveModalEl);
+    const approveButton = document.querySelector('#approveButton'); 
+    const saveForm = document.querySelector('#saveForm');
+    const saveModalEl = document.getElementById('saveModal');
+    const saveModal = bootstrap.Modal.getOrCreateInstance(saveModalEl);
+    const rejectButton = document.querySelector('#btnReject');
+    const rejectModalElement = document.getElementById('rejectModal');
+    const rejectModal = bootstrap.Modal.getOrCreateInstance(rejectModalElement);
     let modalLoading = new bootstrap.Modal(document.getElementById("modal-loading"));
     var modalMessage = document.getElementById("modalMessage");
     var warningModalEl = document.getElementById("warningModal");
     var warningModal = new bootstrap.Modal(warningModalEl);
     let searchButton = document.getElementById("searchButton");
+    const selectAll = document.querySelector('#selectAllCheckbox');
 
-    
-    document.querySelector('#saveModal').addEventListener('click', function () {
-        var selectedBooks = [];
 
-        document.querySelectorAll('.row-checkbox:checked').forEach(function (checkbox) {
-            selectedBooks.push(checkbox.value);
-        });
+    function getSelectedBooks() {
+        return Array.from(document.querySelectorAll('.row-checkbox:checked'))
+            .map(cb => cb.value);
+    }
 
-        if (selectedBooks.length > 0) {
-            document.getElementById('selectedBookIds').value = selectedBooks.join(',');
-            saveModal.show();
-        } else {
+    approveButton?.addEventListener('click', function () {
+        const selectedBooks = getSelectedBooks();
+        if (selectedBooks.length === 0) {
             showWarningModal('Please select files to approve');
+            return;
         }
+
+
+        const incorrectSelected = Array.from(document.querySelectorAll('.row-checkbox:checked'))
+            .filter(cb => cb.dataset.incorrect === 'true')
+            .map(cb => ({
+                id: cb.value,
+                bookNo: cb.dataset.bookno || cb.value
+            }));
+
+
+        document.getElementById('selectedBookIds').value = selectedBooks.join(',');
+        document.getElementById('incorrectBookIds').value = incorrectSelected.map(x => x.id).join(',');
+
+
+        const noteSection = document.getElementById('noteSection');
+        const incorrectWarning = document.getElementById('incorrectWarning');
+        const normalApproveText = document.getElementById('normalApproveText');
+        const noteInput = document.getElementById('ApprovedNote');
+        const incorrectBookList = document.getElementById('incorrectBookList');
+
+        noteSection.classList.add('d-none');
+        incorrectWarning.classList.add('d-none');
+        normalApproveText.classList.add('d-none');
+
+        if (incorrectSelected.length > 0) {
+
+            const bookNos = incorrectSelected.map(x => x.bookNo).join(', ');
+            incorrectBookList.textContent = bookNos;
+
+            noteSection.classList.remove('d-none');
+            incorrectWarning.classList.remove('d-none');
+            noteInput?.setAttribute('required', 'required');
+        } else {
+            normalApproveText.classList.remove('d-none');
+            noteInput?.removeAttribute('required');
+        }
+
+        saveModal.show();
     });
 
-    document.querySelector('#ConfirmSave').addEventListener('click', function (e) {
+
+    saveForm?.addEventListener('submit', function (e) {
         const selected = document.querySelectorAll('.row-checkbox:checked');
         if (selected.length === 0) {
             e.preventDefault();
-            saveModal.hide();
             showWarningModal('Please select files to approve');
+            return;
+        }
+
+        const noteInput = document.querySelector('#ApprovedNote');
+        if (noteInput && noteInput.hasAttribute('required') && !noteInput.value.trim()) {
+            e.preventDefault();
+            showWarningModal('กรุณากรอกหมายเหตุ');
+            return;
+        }
+
+        hideModalAndShowLoading(e, "Saving...");
+        saveModal.hide();
+    });
+
+    rejectButton?.addEventListener('click', function () {
+        const selectedBooks = getSelectedBooks();
+
+        if (selectedBooks.length > 0) {
+            document.getElementById('selectedBookIdsReject').value = selectedBooks.join(',');
+            rejectModal.show();
         } else {
-            hideModalAndShowLoading(e, "Saving...");
+            showWarningModal('Please select files to reject');
         }
     });
 
-    document.querySelector('#selectAllCheckbox').addEventListener("change", function () {
+
+    selectAll?.addEventListener("change", function () {
         const checked = this.checked;
-        var rowCheckboxes = document.querySelectorAll('.row-checkbox');
-        rowCheckboxes.forEach(function (checkbox) {
-            checkbox.checked = checked;
+        document.querySelectorAll('.row-checkbox').forEach(cb => {
+            cb.checked = checked;
         });
-        setTimeout(() => modalLoading.hide(), 500);
     });
+
 
     function showWarningModal(message) {
         if (modalMessage) {

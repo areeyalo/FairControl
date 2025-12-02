@@ -3,20 +3,23 @@
 
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="Fair Control Management System" />
     <meta name="author" content="TWC" />
     <title>Fair Control Management</title>
-
+    @* <link href="https://wacoalui.wacoal.co.th/wacoalUi/css/RU4q9f3q3wfP" rel="stylesheet"> *@  
+    <!-- <link rel="stylesheet" href="~/css/wacoalui.css" asp-append-version="true" /> -->
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
-    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/FairControlManagement.styles.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/select2.min.css" />
     <link rel="stylesheet" href="~/css/custom.css" />
     <link rel="stylesheet" href="~/css/fontawesome/css/all.min.css" />
     <link rel="stylesheet" href="~/css/bootstrap-icons/font/bootstrap-icons.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+ 
 </head>
 
 @{
@@ -33,12 +36,12 @@
         var user = JsonConvert.DeserializeObject<UserName>(userProfileJson);
         fullName = $"{user.EMP_NAME} {user.EMP_SURNAME}";
     }
-    bool isAllowedRole = roleId == "1" || roleId == "2" || roleId == "4";
+    bool isAllowedRole = roleId == "1" || roleId == "4" || roleId == "9";
 
     bool hideNavbar =
     string.IsNullOrEmpty(userProfileJson) ||
-    string.IsNullOrEmpty(roleId) || 
-    !isAllowedRole ||  
+    string.IsNullOrEmpty(roleId) ||
+    !isAllowedRole ||
     (currentController == "role" && currentAction == "index") ||
     (currentController == "login" && currentAction == "index") ||
     (currentController == "logout") ||
@@ -50,28 +53,29 @@
 
 <body style="background-color: #F8F9FE;">
     <header>
-        <nav id="navbar" class="navbar navbar-expand-sm navbar-light border-bottom box-shadow" style="background-color: #5e72e4; height: 80px; padding: 5px 20px;">
+    
+        <nav id="navbar" class="navbar navbar-expand-sm navbar-light border-bottom box-shadow"
+            style="background-color: #5e72e4; height: 80px; padding: 5px 20px;">
             @if (showNavbar)
             {
-     
-            <div class="container-fluid">
-                <i id="toggleSidebar" class="fas fa-bars" style="font-size: 30px; cursor: pointer; color: white;"></i>
+
+                <div class="container-fluid">
+                    <i id="toggleSidebar" class="fas fa-bars" style="font-size: 30px; cursor: pointer; color: white;"></i>
 
                     @{
-                        string targetUrl = "/FCM"; 
+                        string targetUrl = "/FCM";
                         if (roleId == "4")
                         {
                             targetUrl = "/FCM/Approved";
                         }
-                        else if (roleId == "1" || roleId == "2")
+                        else if (roleId == "1" || roleId == "9")
                         {
                             targetUrl = "/FCM/Import";
                         }
                     }
 
-                    <a class="navbar-brand text-white nav-link ms-4"
-                       href="@targetUrl"
-                       style="font-size: 24px; font-weight: bold;">
+                    <a class="navbar-brand text-white nav-link ms-4" href="@targetUrl"
+                        style="font-size: 20px; font-weight: bold;">
                         Fair Control Management
                     </a>
 
@@ -83,15 +87,13 @@
                     </div>
                 </div>
             </div>
-        
             }
-
         </nav>
     </header>
 
     <div class="d-flex">
         <nav id="sidebar" class="sidebar">
-            @if (roleId == "1" || roleId == "2")
+            @if (roleId == "1" || roleId == "9")
             {
                 <a href="/FCM/Import" class="text-decoration-none text-dark">
                     <h5 class="mb-0 ms-4">Fair Control Management</h5>
@@ -105,9 +107,9 @@
                 </a>
 
             }
-          
 
-            <ul class="nav flex-column">
+
+            <ul class="sidebar-menu">
                 @if (roleId == "1")
                 {
                     <li class="nav-item ms-2 mt-2">
@@ -125,9 +127,14 @@
                             <i class="fas fa-check-square me-1"></i> Approved Files
                         </a>
                     </li>
-                  
+                    <li class="nav-item ms-2 mt-2">
+                        <a class="nav-link" href="/FCM/Download">
+                            <i class="fa fa-download"></i> Download Files
+                        </a>
+                    </li>
+
                 }
-                else if (roleId == "2")
+                else if (roleId == "9")
                 {
                     <li class="nav-item ms-2 mt-2">
                         <a class="nav-link" href="/FCM/Status">
@@ -139,7 +146,12 @@
                             <i class="fas fa-file-import me-1"></i> Import files
                         </a>
                     </li>
-                 
+                    <li class="nav-item ms-2 mt-2">
+                        <a class="nav-link" href="/FCM/Download">
+                            <i class="fa fa-download"></i> Download files
+                        </a>
+                    </li>
+
                 }
 
                 else if (roleId == "4")
@@ -154,8 +166,14 @@
                             <i class="fas fa-check-square me-1"></i> Approved Files
                         </a>
                     </li>
-             
+
                 }
+                <li class="nav-item ms-2 mt-2">
+                    <a class="nav-link" href="/FCM/Reupload">
+                        <i class="fa-solid fa-file-pdf me-1"></i> Reupload PDF
+                    </a>
+                </li>
+
             </ul>
 
             <ul class="nav flex-column mt-auto">
@@ -165,6 +183,7 @@
                     </a>
                 </li>
             </ul>
+
         </nav>
 
 
@@ -176,13 +195,12 @@
     </div>
 
     <footer class="border-top footer text-muted"></footer>
-
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/js/jquery-3.6.0.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/select2.min.js"></script>
-
-
+   
     @await RenderSectionAsync("Scripts", required: false)
 </body>
+
 </html>

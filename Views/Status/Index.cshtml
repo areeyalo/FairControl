@@ -13,18 +13,20 @@
 
         <h6 class="text-uppercase text-muted ls-1 mb-1">Track Status</h6>
         <h2 class="fw-bold pt-2" style="font-size: 24px;">ติดตามสถานะ</h2>
-        <br />
+        <hr style="solid #000; width: 100%;">
 
        <div class="container-fluid">
     <div class="row gx-3">
-        <div class="col-12 col-md-4">
-            <div class="card text-center shadow-lg p-3" style="background-color:#EFCFD4; border-radius: 15px; border: 1px solid #dee2e6;">
-                <div class="card-body">
-                    <h5 class="card-title fw-bold" style="color: #000000;">Total Book</h5>
-                    <h3 id="TotalBook" style="color: #000000;">@ViewBag.TotalBook</h3>
+                <div class="col-12 col-md-4">
+                    <div class="card text-center shadow-lg p-3"
+                         style="background-color: #E3D4F5; border-radius: 15px; border: 1px solid #dee2e6;">
+                        <div class="card-body">
+                            <h5 class="card-title fw-bold" style="color: #000000;">Total Book</h5>
+                            <h3 id="TotalBook" style="color: #000000;">@ViewBag.TotalBook</h3>
+                        </div>
+                    </div>
                 </div>
-            </div>
-        </div>
+
 
         <div class="col-12 col-md-4">
             <div class="card text-center shadow-lg p-3" style="background-color: #CDEBC5; border-radius: 15px; border: 1px solid #dee2e6;">
@@ -43,63 +45,139 @@
                 </div>
             </div>
         </div>
+             
+
+
     </div>
 </div>
 
+        <div class="container mt-4">
+            <form asp-action="SearchFairDate" method="get" id="formFair">
+                <div class="row align-items-center mb-3">
+                    <div class="col-md-5 d-flex align-items-center">
+                        <input type="checkbox" id="selectFairDate" name="selectFairDate"
+                               class="me-2 form-check-input toggle-form"
+                               data-target="#formFair"
+                               @(ViewBag.SelectedFairDate == true ? "checked" : "") />
 
-         
-      
-        <form asp-action="Search" method="get">
-            <div class="row mt-4">
-                <div class="col-md-5">
-                    <label for="FAIR_START_DATE">Fair Start Date</label>
-                    <input id="FAIR_START_DATE" name="startDate" type="date" class="form-control"
-                    value="@(ViewBag.StartDate != null ? DateTime.ParseExact(ViewBag.StartDate, "dd/MM/yyyy", null).ToString("yyyy-MM-dd") : DateTime.Now.AddMonths(-1).ToString("yyyy-MM-dd"))" />
+                        <div class="w-100">
+                            <label for="FAIR_START_DATE" class="form-label fw-bold">Fair Start Date</label>
+                            <input id="FAIR_START_DATE" name="startDate" type="date" class="form-control"
+                                   value="@(ViewBag.StartDate != null
+                                                               ? DateTime.ParseExact(ViewBag.StartDate, "dd/MM/yyyy", null).ToString("yyyy-MM-dd")
+                                                               : DateTime.Now.AddMonths(-1).ToString("yyyy-MM-dd"))" />
+                        </div>
+                    </div>
+
+                    <div class="col-md-5">
+                        <label for="FAIR_END_DATE" class="form-label fw-bold">Fair End Date</label>
+                        <input id="FAIR_END_DATE" name="endDate" type="date" class="form-control"
+                               value="@(ViewBag.EndDate != null
+                                                       ? DateTime.ParseExact(ViewBag.EndDate, "dd/MM/yyyy", null).ToString("yyyy-MM-dd")
+                                                       : DateTime.Now.ToString("yyyy-MM-dd"))" />
+                    </div>
+
+                    <div class="col-md-2 text-center mt-4">
+                        <button type="submit" class="btn w-100 fw-bold text-white"
+                                style="background-color: #5e72e4; border-radius: 20px; border: none;">
+                            Search
+                        </button>
+                    </div>
                 </div>
+            </form>
 
+            <hr />
 
-                <div class="col-md-5">
-                    <label for="FAIR_END_DATE">Fair End Date</label>
-                    <input id="FAIR_END_DATE" name="endDate" type="date" class="form-control"
-                    value="@(ViewBag.EndDate != null ? DateTime.ParseExact(ViewBag.EndDate, "dd/MM/yyyy", null).ToString("yyyy-MM-dd") : DateTime.Now.ToString("yyyy-MM-dd"))" />
+        
+            <form asp-action="SearchBillDate" method="get" id="formBill">
+                <div class="row align-items-center mt-4">
+                    <div class="col-md-5 d-flex align-items-center">
+                        <input type="checkbox" id="selectBillDate" name="selectedBillDate"
+                               class="me-2 form-check-input toggle-form"
+                               data-target="#formBill"
+                               @(ViewBag.SelectedBillDate == true ? "checked" : "") />
+
+                        <div class="w-100">
+                            <label for="BILL_START_DATE" class="form-label fw-bold">Bill Start Date</label>
+                            <input id="BILL_START_DATE" name="billStart" type="date" class="form-control"
+                                   value="@(ViewBag.billStart != null
+                                                               ? DateTime.ParseExact(ViewBag.billStart, "dd/MM/yyyy", null).ToString("yyyy-MM-dd")
+                                                               : DateTime.Now.AddMonths(-1).ToString("yyyy-MM-dd"))" />
+                        </div>
+                    </div>
+
+                    <div class="col-md-5">
+                        <label for="BILL_END_DATE" class="form-label fw-bold">Bill End Date</label>
+                        <input id="BILL_END_DATE" name="billEnd" type="date" class="form-control"
+                               value="@(ViewBag.billEnd != null
+                                                       ? DateTime.ParseExact(ViewBag.billEnd, "dd/MM/yyyy", null).ToString("yyyy-MM-dd")
+                                                       : DateTime.Now.ToString("yyyy-MM-dd"))" />
+                    </div>
+
+                    <div class="col-md-2 text-center mt-4">
+                        <button type="submit" class="btn w-100 fw-bold text-white"
+                                style="background-color: #5e72e4; border-radius: 20px; border: none;">
+                            Search
+                        </button>
+                    </div>
                 </div>
-                <div class="col-md-2 mt-4 text-center">
-                    <button type="submit" id="searchButton" class="btn w-100 fw-bold text-white" style="background-color: #5e72e4; border-radius: 20px; border: none;">
-                        Search
-                    </button>
-                </div>
+            </form>
+        </div>
 
+
+        <div class="row mt-2 align-items-end">
+            <div class="col-md-5">
+                <form asp-action="SelectFairData" method="get" class="d-flex align-items-end gap-2 w-100">
+
+                    <input type="hidden" name="startDate" value="@ViewBag.StartDate" />
+                    <input type="hidden" name="endDate" value="@ViewBag.EndDate" />
+                    <input type="hidden" name="billStart" value="@ViewBag.billStart" />
+                    <input type="hidden" name="billEnd" value="@ViewBag.billEnd" />
+                    <input type="hidden" name="fairDesc" value="@ViewBag.SelectedFairDesc" />
+                    <input type="hidden" name="selectedBillDate" value="@(ViewBag.SelectedBillDate == true ? "true" : "false")" />
+                    <input type="hidden" name="selectedFairDate" value="@(ViewBag.SelectedFairDate == true ? "true" : "false")" />
+
+                    <div class="flex-grow-1">
+                        <label for="SelectFairId" class="form-label">Fair Name:</label>
+                        <select class="form-select select2" id="SelectFairId" name="fairId"
+                                onchange="this.form.submit()"
+                                asp-for="SelectFairId" asp-items="Model.selectFairItems">
+                            <option value="">Select Fair Name</option>
+                        </select>
+                    </div>
+                </form>
             </div>
-
-        </form>
-
-
-
-
-
-        <form asp-action="SelectFairData" method="get">
-
-            <input type="hidden" name="startDate" value="@ViewBag.StartDate" />
-            <input type="hidden" name="endDate" value="@ViewBag.EndDate" />
-            <input type="hidden" name="fairDesc" value="@ViewBag.SelectedFairDesc" />
-
-
-            <div class="row mt-2">
-                <div class="col-md-5 mt-2">
-                    <label for="FAIR_DESC" class="form-label">Fair Name:</label>
-                    <select class="form-select select2" id="SelectFairId" name="fairId" onchange="this.form.submit()"
-                    asp-for="SelectFairId" asp-items="Model.selectFairItems">
-                        <option value="">Select Fair Name</option>
-                    </select>
-                </div>
-            </div>
-        </form>
-
+        </div>
         </<div>
+        <h4 class="fw-bold mt-5">ข้อมูลแสดงสถานะ</h4>
 
-            <h4 class="fw-bold mt-5">ข้อมูลแสดงสถานะ</h4>
-            <br />
-            <div class="table-responsive " style="font-size : 14px;">
+        <div class="d-flex justify-content-end mb-2">
+            <form method="get" asp-action="FilterByStatus" class="d-flex align-items-center gap-2">
+
+                    <input type="hidden" name="startDate" value="@ViewBag.StartDate" />
+                    <input type="hidden" name="endDate" value="@ViewBag.EndDate" />
+                    <input type="hidden" name="billStart" value="@ViewBag.billStart" />
+                    <input type="hidden" name="billEnd" value="@ViewBag.billEnd" />
+                    <input type="hidden" name="fairDesc" value="@ViewBag.SelectedFairDesc" />
+                    <input type="hidden" name="selectedBillDate" value="@(ViewBag.SelectedBillDate == true ? "true" : "false")" />
+                    <input type="hidden" name="selectedFairDate" value="@(ViewBag.SelectedFairDate == true ? "true" : "false")" />
+                    <input type="hidden" name="fairId" value="@ViewBag.SelectedFairId" />
+
+                    <div class="d-flex flex-column mb-2" style="width: 180px;">
+                        <label for="statusSelect" class="form-label small text-muted">Filter by Step</label>
+                        <select id="statusSelect" class="form-select" name="status"
+                                onchange="this.form.submit()"
+                                @(ViewBag.SelectedFairId == null || ViewBag.SelectedFairId == 0 ? "disabled" : "")>
+                            <option value="">All Steps</option> 
+                            <option value="10" selected="@(ViewBag.SelectedStatus == 10)">Import</option>
+                            <option value="20" selected="@(ViewBag.SelectedStatus == 20)">Approved</option>
+                            <option value="30" selected="@(ViewBag.SelectedStatus == 30)">Rejected</option>
+                        </select>
+                    </div>
+            </form>
+        </div>
+
+            <div class="table-responsive" style="font-size : 14px;">
                 <table class="table">
                     <thead class="text-center">
                         <tr>
@@ -111,126 +189,149 @@
                             <th rowspan="3">Statement Code</th>
                             <th rowspan="3">Cust No</th>
                             <th rowspan="3">Bill Date</th>
-                            @* <th rowspan="3">CreatedBy</th> *@
                             <th rowspan="3">CreatedOn</th>
-
                             <th rowspan="3">Import</th>
                             <th rowspan="3">Approved</th>
                             <th rowspan="3">Files Total</th>
                             <th rowspan="3">Files Order</th>
                             <th rowspan="3">Files Tax</th>
+                            <th rowspan="3" style="background-color : #9DCAEB">Total Bill</th>
+                            <th rowspan="3" style="background-color : #9DCAEB">Qty</th>
+                            <th rowspan="3" style="background-color : #9DCAEB">Sum Vat</th>
+                            <th rowspan="3" style="background-color : #9DCAEB">Sum Price Excvat</th>
+                            <th rowspan="3" style="background-color : #9DCAEB">Sum Price Incvat</th>
                         </tr>
-
-
                     </thead>
-
-
                     <tbody id="fairDataTable">
                         @if (Model.FairData != null && Model.FairData.Any())
                         {
                             var groupedData = Model.FairData
-
                             .GroupBy(f => f.BOOK_ID);
 
                             int rowIndex = 1;
+
                             foreach (var group in groupedData)
                             {
-                                var fairGroups = group.GroupBy(f => f.FAIR_ID);
-                                bool firstBookRow = true;
+                               
+                                var fairGroups = group
+                                .GroupBy(f => new { f.FAIR_ID, f.STEP_ID })
+                                .OrderBy(fg => fg.Key.FAIR_ID)
+                                .ThenBy(fg => fg.Key.STEP_ID)
+                                .ToList();
+
 
                                 foreach (var fairGroup in fairGroups)
                                 {
-
                                     var totalFile = fairGroup.FirstOrDefault(f => f.FILE_NAME.Contains("TOTAL") || f.FILE_NAME.Contains("STOT"));
+                                    var orderFile = fairGroup.FirstOrDefault(f => f.FILE_NAME.Contains("ORDER") || f.FILE_NAME.Contains("SORD"));
+                                    var taxFile = fairGroup.FirstOrDefault(f => f.FILE_NAME.Contains("TAX") || f.FILE_NAME.Contains("STAX"));
 
-                                    if (totalFile == null) continue;
 
-                                    bool firstFairRow = true;
+                                    if (totalFile == null && orderFile == null) continue;
 
-                                    var fileList = new List<FairDataDTO> { totalFile }
+                                    var fileList = new List<FairDataDTO> { totalFile, orderFile }
                                     .Where(f => f != null)
                                     .ToList();
+
+                                    bool firstFairRow = true;
+                                    bool firstBookRowForStep = true;
+                                    int rowspanForStep = fileList.Count;
+                              
+                                    var sumQty = orderFile?.SUM_QTY ?? 0;
+                                    var sumVat = orderFile?.SUM_NEW_VAT_AMT ?? 0;
+                                    var sumNetExc = orderFile?.SUM_NEW_NET_PRICE_EXCVAT ?? 0;
+                                    var sumNetInc = orderFile?.SUM_NETPRICE_INCVAT ?? 0;
+                                    var totalBill = orderFile?.NEW_TOTAL_BILL ?? 0;
 
                                     foreach (var item in fileList)
                                     {
                                         <tr>
 
-
-                                            @if (firstBookRow)
+                                            @if (firstBookRowForStep)
                                             {
-                                                <td rowspan="@fileList.Count" class="text-end">@rowIndex</td>
-                                                <td rowspan="@fileList.Count" class="text-end">@item.FAIR_ID</td>
-                                                <td rowspan="@fileList.Count" class="text-end">@item.FAIR_DESC</td>              
-                                                <td rowspan="@fileList.Count" class="text-end">@group.Key</td>
-                                                firstBookRow = false;
+                                                <td rowspan="@rowspanForStep" class="text-end">@rowIndex</td>
+                                                <td rowspan="@rowspanForStep" class="text-end">@item.FAIR_ID</td>
+                                                <td rowspan="@rowspanForStep" class="text-end">@item.FAIR_DESC</td>
+                                                <td rowspan="@rowspanForStep" class="text-end">@group.Key</td>
+                                                <td rowspan="@rowspanForStep" class="text-end">@item.FAIR_STATEMENT_CODE</td>
+                                                <td rowspan="@rowspanForStep" class="text-end">@item.CUST_NAME</td>
+                                                <td rowspan="@rowspanForStep" class="text-end">@item.BILL_DATE?.ToString("dd/MM/yyyy")</td>
+
+                                                firstBookRowForStep = false;
                                             }
 
                                             @if (firstFairRow)
                                             {
 
-                                                <td rowspan="@fileList.Count" class="text-end">@item.FAIR_STATEMENT_CODE</td>
-                                                <td rowspan="@fileList.Count" class="text-end">@item.CUST_NAME</td>
-                                                <td rowspan="@fileList.Count" class="text-end">
-                                                    @(item.BILL_DATE?.ToString("dd/MM/yyyy"))
-                                                </td>
-                                                @* <td rowspan="@fileList.Count" class="text-end">@item.CREATED_BY</td> *@
-                                                <td rowspan="@fileList.Count" class="text-end">
-                                                    @item.CREATED_ON?.ToString("dd/MM/yyyy HH:mm:ss")
+                                                
+                                                <td class="text-end">@item.CREATED_ON?.ToString("dd/MM/yyyy HH:mm:ss")</td>
 
-                                                </td>
+                                             
                                                 <td class="text-center">
                                                     @if (item.STEP_ID >= 10)
                                                     {
-                                                        var createdBy = @item.CREATED_BY;
-
-                                                        var createdOn = @item.CREATED_ON?.ToString("dd/MM/yyyy HH:mm:ss");
-                                                        var tooltip = $"สร้างโดย: {createdBy} วันที่: {createdOn}";
+                                                        var createdBy = item.CREATED_BY;
+                                                        var createdOn = item.CREATED_ON?.ToString("dd/MM/yyyy HH:mm:ss");
                                                         <i class="fas fa-check-circle"
-                                                           style="color: #4DC247; font-size: 2rem;"
+                                                           style="color:#4DC247;font-size:2rem;"
                                                            data-bs-toggle="tooltip"
-                                                           data-bs-placement="top"
                                                            title="สร้างโดย: @createdBy&#10;วันที่: @createdOn"></i>
-
                                                     }
                                                     else
                                                     {
-                                                        <i class="fas fa-times-circle" style="color: #FF4D4D; font-size: 2rem;"></i>
+                                                        <i class="fas fa-times-circle" style="color:#FF4D4D;font-size:2rem;"></i>
                                                     }
                                                 </td>
-                                                <td class="text-center">
-                                                    @if (item.STEP_ID >= 20)
-                                                    {
-                                                        var approvedBy = @item.APPROVED_BY;
 
-                                                        var approvedOn = @item.APPROVED_ON?.ToString("dd/MM/yyyy HH:mm:ss");
-                                                        var tooltip = $"อนุมัติโดย: {approvedBy} วันที่: {approvedOn}";
-                                                        <i class="fas fa-check-circle"
-                                                           style="color: #4DC247; font-size: 2rem;"
+                                            
+                                                <td class="text-center">
+                                                    @if (item.STEP_ID >= 30)
+                                                    {
+                                                        var rejectedBy = item.REJECTED_BY;
+                                                        var rejectedOn = item.REJECTED_ON?.ToString("dd/MM/yyyy HH:mm:ss");
+                                                        var note = item.REJECTED_RESULT;
+
+                                                        <i class="fa fa-warning"
+                                                           style="color:#FF4D4D;font-size:2rem;"
                                                            data-bs-toggle="tooltip"
-                                                           data-bs-placement="top"
-                                                         title="อนุมัติโดย: @approvedBy&#10;วันที่: @approvedOn"></i>
+                                                           title="ปฏิเสธโดย: @rejectedBy&#10;วันที่: @rejectedOn&#10;หมายเหตุ: @note"></i>
+                                                    }
+                                                    else if (item.STEP_ID >= 20)
+                                                    {
+                                                        var approvedBy = item.APPROVED_BY;
+                                                        var approvedOn = item.APPROVED_ON?.ToString("dd/MM/yyyy HH:mm:ss");
 
+                                                        <i class="fas fa-check-circle"
+                                                           style="color:#4DC247;font-size:2rem;"
+                                                           data-bs-toggle="tooltip"
+                                                           title="อนุมัติโดย: @approvedBy&#10;วันที่: @approvedOn"></i>
                                                     }
                                                     else
                                                     {
-                                                        <i class="fas fa-times-circle" style="color: #FF4D4D; font-size: 2rem;"></i>
+                                                        <i class="far fa-circle"
+                                                           style="color:#8FA3B0;font-size:2rem;opacity:0.8;"
+                                                           data-bs-toggle="tooltip"
+                                                           title="รออนุมัติ"></i>
+
                                                     }
                                                 </td>
 
+                                         
                                                 <td class="text-center">
-                                                    <button type="button" class="btn btn-light btn-sm open-modal"
-                                                            data-fileid="@item.FILE_ID"
-                                                            data-filename="@item.FILE_NAME"
+                                                    <button type="button"
+                                                            class="btn btn-light btn-sm open-modal"
+                                                            data-fileid="@(totalFile?.FILE_ID ?? 0)"
+                                                            data-filename="@(totalFile?.FILE_NAME ?? "-")"
                                                             data-bookid="@item.BOOK_ID"
                                                             data-filetype="TOTAL">
                                                         🔍
                                                     </button>
                                                 </td>
-
                                                 <td class="text-center">
-                                                    <button type="button" class="btn btn-light btn-sm open-modal"
-                                                            data-fileid="@item.FILE_ID"
-                                                            data-filename="@item.FILE_NAME"
+                                                    <button type="button"
+                                                            class="btn btn-light btn-sm open-modal"
+                                                            data-fileid="@(orderFile?.FILE_ID ?? 0)"
+                                                            data-filename="@(orderFile?.FILE_NAME ?? "-")"
                                                             data-bookid="@item.BOOK_ID"
                                                             data-filetype="ORDER">
                                                         🔍
@@ -238,26 +339,30 @@
                                                 </td>
 
                                                 <td class="text-center">
-                                                    <button type="button" class="btn btn-light btn-sm open-modal"
-                                                            data-fileid="@item.FILE_ID"
-                                                            data-filename="@item.FILE_NAME"
+                                                    <button type="button"
+                                                            class="btn btn-light btn-sm open-modal"
+                                                            data-fileid="@(taxFile?.FILE_ID ?? 0)"
+                                                            data-filename="@(taxFile?.FILE_NAME ?? "-")"
                                                             data-bookid="@item.BOOK_ID"
                                                             data-filetype="TAX">
-
                                                         🔍
                                                     </button>
                                                 </td>
 
-                                             
+                                                <td class="text-end" style="background-color:#C3EEFA;">@(totalBill.ToString("N0"))</td>
+                                                <td class="text-end" style="background-color:#C3EEFA;">@(sumQty.ToString("N0"))</td>
+                                                <td class="text-end" style="background-color:#C3EEFA;">@(sumVat.ToString("N2"))</td>
+                                                <td class="text-end" style="background-color:#C3EEFA;">@(sumNetExc.ToString("N2"))</td>
+                                                <td class="text-end" style="background-color:#C3EEFA;">@(sumNetInc.ToString("N2"))</td>
+
                                                 firstFairRow = false;
                                             }
-
-                                           
-
                                         </tr>
                                     }
+                                     rowIndex++;
                                 }
-                                rowIndex++;
+
+                               
                             }
                         }
                         else
@@ -267,10 +372,11 @@
                             </tr>
                         }
                     </tbody>
+
                 </table>
     </div>
         </div>
-
+        </div>
 </div>
 <div class="modal fade" id="fileDetailModal" tabindex="-1" aria-labelledby="fileDetailModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-xl">

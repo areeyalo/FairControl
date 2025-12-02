@@ -1,0 +1,437 @@
+﻿@using FairControlManagement.DTO
+@{
+    ViewData["Title"] = "Index";
+}
+
+
+@model FairControlManagement.DTO.UploadFairData
+
+<div class="container-fluid mt-4">
+    <h2 class="fw-bold pt-2 ms-2" style="font-size: 24px;">Download Files</h2>
+    <br />
+    <div class="card shadow-lg p-3 mb-4 bg-white rounded">
+        <h6 class="text-uppercase text-muted ls-1 mb-1">Download Files</h6>
+        <h2 class="fw-bold pt-2" style="font-size: 24px;">ดาวน์โหลดไฟล์ </h2>
+        <hr style="solid #000; width: 100%;">
+        <form asp-action="Search" method="get"> 
+            <div class="row mt-1">
+                <div class="col-md-5">
+                    <label for="FAIR_START_DATE">Bill Start Date</label>
+                    <input id="FAIR_START_DATE" name="startDate" type="date" class="form-control"
+                           value="@(ViewBag.StartDate != null ? DateTime.ParseExact(ViewBag.StartDate, "dd/MM/yyyy", null).ToString("yyyy-MM-dd") : DateTime.Now.AddMonths(-1).ToString("yyyy-MM-dd"))" />
+                </div>
+
+
+                <div class="col-md-5">
+                    <label for="FAIR_END_DATE">Bill End Date</label>
+                    <input id="FAIR_END_DATE" name="endDate" type="date" class="form-control"
+                           value="@(ViewBag.EndDate != null ? DateTime.ParseExact(ViewBag.EndDate, "dd/MM/yyyy", null).ToString("yyyy-MM-dd") : DateTime.Now.ToString("yyyy-MM-dd"))" />
+                </div>
+                <div class="col-md-2 mt-4 text-center">
+                    <button type="submit" id="searchButton" class="btn w-100 fw-bold text-white" style="background-color: #5e72e4; border-radius: 20px; border: none;">
+                        Search
+                    </button>
+                </div>
+
+            </div>
+        </form>
+        <form asp-action="SelectFairStatementCode" method="get">
+
+            <input type="hidden" name="startDate" value="@ViewBag.StartDate" /> 
+            <input type="hidden" name="endDate" value="@ViewBag.EndDate" />
+            <input type="hidden" name="fairDesc" value="@ViewBag.SelectedFairCode" />
+
+
+            <div class="row mt-2"> 
+                 <div class="col-md-5 mt-2">
+                <label for="FAIR_STATEMENTCODE" class="form-label">Fair Statement Code</label>
+                    <select class="form-select select2" id="SelectFairStatementCode" name="fairStatementCode" onchange="this.form.submit()"
+                            asp-for="SelectFairStatementCode" asp-items="Model.selectFairItems">
+                        <option value="">Select Fair Statement Code</option> 
+                    </select> 
+                 </div> 
+             </div>
+        </form>  
+
+        </<div>
+            <h4 class="fw-bold mt-4">ข้อมูลการขายทั้งหมด</h4>
+            <br />
+
+            <div class="table-responsive" style="font-size : 14px;">
+                <table class="table">
+                    <thead class="text-end">
+                        <tr>
+                            <th class="text-center" rowspan="3">
+                                <input type="checkbox" id="selectAllCheckbox" name="selectedAllFaircode">
+                            </th>
+                            <th class="text-center">#</th>
+                            <th class="text-center">Bill Date</th>
+                            <th class="text-center">Statement Code</th>
+                            <th class="text-center">Cust No</th>
+                            <th class="text-center">Fair Name</th>
+                            <th class="text-center" style="background-color: #DDF2D1; color: black;">Book ที่อนุมัติแล้ว</th>
+                            <th class="text-center" style="background-color: #ffb3b3; color: black;">
+                                Book ที่ยังไม่อนุมัติ
+                            </th>
+                            <th class="text-center">Download Count</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model.FairData != null && Model.FairData.Any())
+                        {
+                            var groupedData = Model.FairData
+                            .OrderBy(f => f.CUSTID)
+                            .GroupBy(f => new { f.FAIR_STATEMENT_CODE, f.CUSTID,f.BILL_DATE });
+
+                            int rowIndex = 1;
+                            foreach (var group in groupedData)
+                            {
+                                var fairList = group
+                                .Select(f => new FairDataDTO
+                    {
+                        FAIR_ID = f.FAIR_ID,
+                        FAIR_DESC = f.FAIR_DESC,
+                        BOOK_NO_STEP10 = f.BOOK_NO_STEP10,
+                        BOOK_NO_STEP20 = f.BOOK_NO_STEP20,
+                        DOWNLOAD_LOGS = f.DOWNLOAD_LOGS,
+                        DOWNLOADCOUNT = f.DOWNLOADCOUNT,
+                        BILL_DATE = f.BILL_DATE
+                        })
+                                .Distinct()
+                                .ToList();
+
+                                var fairIdsValue = string.Join(",", fairList.Select(f => f.FAIR_ID));
+                                int fairCount = fairList.Count;
+                                bool firstRow = true;
+
+                                foreach (var fair in fairList)
+                                {
+                                    <tr>
+                                        @if (firstRow)
+                                        {
+                                            <td class="text-center" rowspan="@fairCount">
+                                                @{
+                                                    bool hasBook10 = !string.IsNullOrEmpty(fair.BOOK_NO_STEP10) && fair.BOOK_NO_STEP10 != "-";
+                                                    bool hasBook20 = !string.IsNullOrEmpty(fair.BOOK_NO_STEP20) && fair.BOOK_NO_STEP20 != "-";
+
+                                                    bool isUnapproved =
+                                                    string.IsNullOrEmpty(fair.BOOK_NO_STEP20) ||
+                                                    fair.BOOK_NO_STEP20 == "-" ||
+                                                    (hasBook10 && hasBook20);
+                                                }
+                                                <input type="checkbox"
+                                                       class="row-checkbox"
+                                                       name="selectedFairId"
+                                                       value="@($"{fair.FAIR_ID}|{fair.BOOK_NO_STEP20}")"
+                                                       data-statement="@group.Key.FAIR_STATEMENT_CODE"
+                                                       data-billdate="@group.Key.BILL_DATE?.ToString("dd/MM/yyyy")"
+                                                       @(isUnapproved ? "disabled" : "") />
+                                            </td>
+                                            <td class="text-center" rowspan="@fairCount">@rowIndex</td>
+                                            <td class="text-center" rowspan="@fairCount">@group.Key.BILL_DATE?.ToString("dd/MM/yyyy")</td>
+                                            <td class="text-center" rowspan="@fairCount">@group.Key.FAIR_STATEMENT_CODE</td>
+                                            <td class="text-center" rowspan="@fairCount">@group.Key.CUSTID</td>
+                                        }
+                                        <td class="text-center">@fair.FAIR_DESC</td>
+                                        <td class="text-center" style="background-color: #DDF2D1; color: black;">@fair.BOOK_NO_STEP20</td>
+                                        <td class="text-center" style="background-color: #ffe6e6; color: black;">@fair.BOOK_NO_STEP10</td>
+                                        @{
+                                            var billDateStr = fair.BILL_DATE?.ToString("dd/MM/yyyy") ?? "-";
+                                            var logsJson = System.Text.Json.JsonSerializer.Serialize(fair.DOWNLOAD_LOGS ?? new List<DownloadLog>());
+
+                                        }
+                                        <td class="text-center">
+                                            @if (firstRow)
+                                            {
+                                                if (fair.DOWNLOADCOUNT > 0)
+                                                {
+                                                    <a href="javascript:void(0)"
+                                                       class="text-decoration-none download-count"
+                                                       style="color: #5c6bc0; font-weight: bold;"
+                                                       data-logs='@Html.Raw(logsJson)'
+                                                       data-billdate="@billDateStr">
+                                                        @fair.DOWNLOADCOUNT
+                                                    </a>
+                                                }
+                                                else
+                                                {
+                                                    @fair.DOWNLOADCOUNT
+                                                }
+                                            }
+                                        </td>
+
+                                    </tr>
+
+                                    firstRow = false;
+                                }
+
+                                rowIndex++;
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="20" class="text-center">🚨 No data found!</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            @{
+                bool hasSelectable = false;
+
+                if (Model.FairData != null && Model.FairData.Any())
+                {
+                    var groupedData = Model.FairData
+                    .GroupBy(f => new { f.FAIR_STATEMENT_CODE,f.BILL_DATE });
+
+                    hasSelectable = groupedData.Any(group =>
+                    group.All(f => f.BOOK_NO_STEP20 != "-" &&
+                    !(!string.IsNullOrEmpty(f.BOOK_NO_STEP10) && f.BOOK_NO_STEP10 != "-"
+                    && !string.IsNullOrEmpty(f.BOOK_NO_STEP20) && f.BOOK_NO_STEP20 != "-")
+                    )
+                    );
+                }
+            }
+            @if (hasSelectable)
+            {
+                <div class="d-flex justify-content-end w-100 mt-3">
+                    <button type="button" class="btn fw-bold text-white px-4"
+                            data-bs-toggle="modal" data-bs-target="#saveModal"
+                            style="background-color: #2dce89;">
+                        Download
+                    </button>
+                </div>
+            }
+        </div>
+</div>
+
+<div class="modal" id="modal-loading" data-backdrop="static">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-body text-center">
+                <div class="loading-spinner mb-2"></div>
+                <div id="loading-text">Loading...</div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="modal fade" id="warningModal" tabindex="-1" aria-labelledby="warningModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header bg-warning text-black">
+                <h5 class="modal-title w-100 text-center" id="warningModalLabel">แจ้งเตือน</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p id="modalMessage"></p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+    @{
+  
+        TempData.Keep("ErrorTable");
+    }
+    <div class="modal fade" id="errorModal" tabindex="-1" aria-labelledby="errorModalLabel" aria-hidden="true">
+        <div class="modal-dialog @(TempData["ErrorTable"] != null || TempData["ErrorMessage"] != null ? "modal-lg" : "")">
+
+            <div class="modal-content">
+                <div class="modal-header bg-danger text-white">
+                    <h5 class="modal-title" id="errorModalLabel">เกิดข้อผิดพลาด</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="ปิด"></button>
+                </div>
+
+                <div class="modal-body" style="max-height:80vh; overflow:auto;">
+                    @if (TempData["ErrorTable"] != null)
+                    {
+                        <div class="table-responsive" style="max-height:80vh; overflow:auto;">
+                            @Html.Raw(TempData["ErrorTable"])
+                        </div>
+                    }
+                    else if (TempData["ErrorMessage"] != null)
+                    {
+                        <pre style="white-space: pre-wrap;">@Html.Raw(TempData["ErrorMessage"])</pre>
+                    }
+                </div>
+
+
+                <div class="modal-footer">
+                    @if (TempData["ErrorTable"] != null)
+                    {
+                        <form method="post" asp-action="ExportErrorTableToExcel">
+                            <button type="submit" class="btn btn-success">
+                                <i class="bi bi-file-earmark-excel"></i> Export Excel
+                            </button>
+                        </form>
+                    }
+
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">ปิด</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+<div class="modal fade" id="saveModal" tabindex="-1" aria-labelledby="saveModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="saveModalLabel">ยืนยันการดาวน์โหลด</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                    <form id="saveForm" asp-action="DownloadFiles" asp-controller="Download" method="post">
+                    <input type="hidden" name="SaveForm" value="Save" />
+                        <input type="hidden" name="selectedFairId" id="selectedFairId" />
+                    <p>คุณต้องการจะดาวน์โหลดไฟล์ใช่ไหม?</p>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+
+                <button type="submit" id="ConfirmSave" form="saveForm" data-bs-dismiss="modal" class="btn fw-bold text-white " style="background-color: #00802b;">Save</button>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="modal fade" id="saveSuccessModal" tabindex="-1" aria-labelledby="saveSuccessLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-m">
+        <div class="modal-content">
+            <div class="modal-header">
+
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+
+            <div class="modal-body text-center">
+                <i class="bi bi-check-circle-fill text-success" style="font-size: 3rem;"></i>
+                <h5 class="mt-3" id="saveSuccessLabel"></h5>
+                <p class="text-muted">@ViewBag.WarningMessage</p>
+            </div>
+
+            <div class="modal-footer justify-content-end">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+    <div class="modal fade" id="downloadLogsModal" tabindex="-1" aria-labelledby="downloadLogsModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header bg-primary text-white">
+                    <h5 class="modal-title" id="downloadLogsModalLabel">ข้อมูลการดาวน์โหลด</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <table class="table table-bordered table-striped">
+                        <thead class="table-light">
+                            <tr>
+                                <th class="text-center">#</th>
+                                <th>DOWNLOAD_BY</th>
+                                <th>DOWNLOAD_TIME</th>
+                               
+                            </tr>
+                        </thead>
+                        <tbody id="downloadLogsTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+   <div id="modalData"
+         data-warning-message="@ViewBag.WarningMessage"
+         data-show-upload-button="@((ViewBag.ShowUploadButton != null && (bool)ViewBag.ShowUploadButton) ? " true" : "false")">
+    </div>
+    <div id="modalData"
+         data-warning-message="@Html.Raw(TempData["warningMessage"])"
+         data-show-upload-button="@TempData["ShowUploadButton"]">
+    </div>
+
+
+
+
+<script src="~/js/Download.js"></script>
+@if (TempData["SaveSuccess"] != null)
+{
+    var downloadFiles = TempData["DownloadFiles"]?.ToString()?.Split(',') ?? Array.Empty<string>();
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+           
+            var modal = new bootstrap.Modal(document.getElementById("saveSuccessModal"));
+            modal.show();
+            document.getElementById("saveSuccessLabel").textContent = '@TempData["SaveSuccess"]';
+
+            
+            const files = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(downloadFiles));
+            files.forEach((url, index) => {
+                setTimeout(() => {
+                    const link = document.createElement('a');
+                    link.href = url;
+                    link.download = url.split('/').pop();
+                    document.body.appendChild(link);
+                    link.click();
+                    document.body.removeChild(link);
+                }, index * 1000);
+            });
+        });
+    </script>
+}
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            var hasErrorTable = @Html.Raw(TempData["ErrorTable"] != null ? "true" : "false");
+            var hasErrorMessage = @Html.Raw(TempData["ErrorMessage"] != null ? "true" : "false");
+
+            if (hasErrorTable || hasErrorMessage) {
+                var modal = new bootstrap.Modal(document.getElementById('errorModal'));
+                modal.show();
+            }
+        });
+    </script>
+    <script>
+        document.addEventListener("click", function(e) {
+            if(e.target.matches('.download-count')) {
+                const logsData = e.target.getAttribute('data-logs');
+                const billDate = e.target.getAttribute('data-billdate');
+                let logs = [];
+                try { logs = JSON.parse(logsData); } catch (err) { console.error(err); }
+
+                const tbody = document.getElementById("downloadLogsTableBody");
+                tbody.innerHTML = "";
+
+                if (!logs || logs.length === 0) {
+                    tbody.innerHTML = `<tr><td colspan="3" class="text-center text-muted">No logs available</td></tr>`;
+                } else {
+                    logs.forEach((log, index) => {
+                               const createdOn = log.CREATED_ON ? new Date(log.CREATED_ON).toLocaleString('th-TH', { hour12: false }) : "-";
+                               const createdBy = log.CREATED_BY || "-";
+                               const empName = log.EMP_NAME || "";
+                               const empSurname = log.EMP_SURNAME || "";
+
+
+
+                        tbody.innerHTML += `
+                            <tr>
+                                <td class="text-center">${index + 1}</td>
+                                 <td>${createdBy} ${empName} ${empSurname}</td>
+                                <td>${createdOn}</td>
+                            </tr>`;
+                    });
+                }
+
+                const modal = new bootstrap.Modal(document.getElementById('downloadLogsModal'));
+                modal.show();
+            }
+        });
+    </script>
+
+
+}
+
