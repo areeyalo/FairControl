@@ -161,30 +161,45 @@ namespace FairControlManagement.Repositories
         {
             try
             {
-                var fairDataWithDates = _context.FairData
-                    .Where(f => _context.UploadsFile.Any(u => u.FAIR_ID == f.FAIR_ID))
+                var query = _context.FairData.AsQueryable();
+
+
+                if (billStart.HasValue && billEnd.HasValue)
+                {
+                    query = query.Where(f =>
+                        _context.UploadsFile.Any(u =>
+                            u.FAIR_ID == f.FAIR_ID &&
+                            u.BILL_DATE >= billStart.Value &&
+                            u.BILL_DATE <= billEnd.Value
+                        )
+                    );
+                }
+
+                if (!string.IsNullOrEmpty(fairDesc))
+                {
+                    query = query.Where(f => f.FAIR_DESC.Contains(fairDesc));
+                }
+
+                var fairList = query
                     .Select(f => new
                     {
                         f.FAIR_ID,
                         f.FAIR_DESC,
-                        BillStart = _context.UploadsFile.Where(u => u.FAIR_ID == f.FAIR_ID).Min(u => (DateTime?)u.BILL_DATE),
-                        BillEnd = _context.UploadsFile.Where(u => u.FAIR_ID == f.FAIR_ID).Max(u => (DateTime?)u.BILL_DATE)
-                    });
-
-                if (billStart.HasValue)
-                    fairDataWithDates = fairDataWithDates.Where(f => f.BillEnd >= billStart.Value);
-                if (billEnd.HasValue)
-                    fairDataWithDates = fairDataWithDates.Where(f => f.BillStart <= billEnd.Value);
-                if (!string.IsNullOrEmpty(fairDesc))
-                    fairDataWithDates = fairDataWithDates.Where(f => f.FAIR_DESC.Contains(fairDesc));
-
-                return fairDataWithDates
+                        BillStart = _context.UploadsFile
+                            .Where(u => u.FAIR_ID == f.FAIR_ID)
+                            .Min(u => (DateTime?)u.BILL_DATE),
+                        BillEnd = _context.UploadsFile
+                            .Where(u => u.FAIR_ID == f.FAIR_ID)
+                            .Max(u => (DateTime?)u.BILL_DATE)
+                    })
                     .OrderByDescending(f => f.FAIR_ID)
-                    .Select(f => new SelectListItem
-                    {
-                        Value = f.FAIR_ID.ToString(),
-                        Text = $"{f.FAIR_ID} - {f.FAIR_DESC} - ({f.BillStart:dd/MM/yyyy} - {f.BillEnd:dd/MM/yyyy})"
-                    }).ToList();
+                    .ToList();
+
+                return fairList.Select(f => new SelectListItem
+                {
+                    Value = f.FAIR_ID.ToString(),
+                    Text = $"{f.FAIR_ID} - {f.FAIR_DESC} - ({f.BillStart:dd/MM/yyyy} - {f.BillEnd:dd/MM/yyyy})"
+                }).ToList();
             }
             catch (Exception ex)
             {
