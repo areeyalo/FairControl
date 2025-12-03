@@ -124,9 +124,31 @@ namespace FairControlManagement.Controllers
                             var jData = json["data"] as JObject;
                             if (jData != null)
                             {
-                                var empId = jData["cn"]?.ToString();
-                                var empName = jData["msDS-PhoneticFirstName"]?.ToString();
-                                var empSurname = jData["msDS-PhoneticLastName"]?.ToString();
+                                string empId = "";
+                                string empName = "";
+                                string empSurname = "";
+
+                                // CASE 1: LDAP
+                                if (jData["uid"] != null)
+                                {
+                                    empId = jData["uid"]?.ToString();
+                                    empName = jData["empNameTh"]?.ToString();
+                                    empSurname = jData["empSurnameTh"]?.ToString();
+                                }
+                                // CASE 2: AD
+                                else if (jData["cn"] != null)
+                                {
+                                    empId = jData["cn"]?.ToString();
+                                    empName = jData["msDS-PhoneticFirstName"]?.ToString();
+                                    empSurname = jData["msDS-PhoneticLastName"]?.ToString();
+                                }
+                                else
+                                {
+                                    globalErrMsg = "รูปแบบข้อมูลไม่ถูกต้อง";
+                                    ViewBag.WarningMessage = globalErrMsg;
+                                    return View("Index");
+                                }
+
 
 
                                 var userProfile = new UserName
@@ -196,14 +218,16 @@ namespace FairControlManagement.Controllers
                     {
                         EMP_ID = jData["uid"]?.ToString(),
                         EMP_NAME = jData["empNameTh"]?.ToString(),
-                        EMP_SURNAME = jData["sn"]?.ToString()
+                        EMP_SURNAME = jData["empSurnameTh"]?.ToString()
                     };
+
 
                     HttpContext.Session.SetString("UserProfile", JsonConvert.SerializeObject(userProfile));
 
                     await _authenService.SaveLogsUserLoginAsync(userProfile.EMP_ID, userProfile.EMP_NAME, userProfile.EMP_SURNAME);
 
-                    return RedirectToAction("CheckRedirectPage", new { empId = userProfile.EMP_ID });
+                    return RedirectToAction("CheckRedirectPage", new { empId = empId });
+
                 }
             }
             catch (Exception ex)

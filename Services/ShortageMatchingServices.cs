@@ -550,6 +550,6 @@ namespace FairControlManagement.Services
                 };
             }
         }
-        }
+    }
 }
 

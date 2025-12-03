@@ -201,6 +201,7 @@ namespace FairControlManagement.Controllers
             }
 
         }
+
         [HttpPost]
         public IActionResult ExportErrorTableToExcel()
         {
