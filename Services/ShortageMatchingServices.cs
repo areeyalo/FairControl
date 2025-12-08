@@ -43,7 +43,7 @@ namespace FairControlManagement.Services
                 foreach (var order in orderDetails)
                 {
                     float requireQty = Convert.ToSingle(order.QTY ?? 0);
-
+                    string lastUsedSoKey = null;
 
                     if (!allocDict.TryGetValue(order.ITEM_SKU, out var allocs) || !allocs.Any())
                     {
@@ -64,6 +64,8 @@ namespace FairControlManagement.Services
 
                         float qtyToAssign = Math.Min(requireQty, alloc.QTY ?? 0);
 
+                        lastUsedSoKey = $"{alloc.SALES_NO}|{alloc.SALES_ITEM}|{alloc.PLANT}|{alloc.STGE_LOC}";
+
                         updatedOrderDetails.Add(new
                         {
                             order.BOOK_NO,
@@ -82,23 +84,22 @@ namespace FairControlManagement.Services
                             PLANT = alloc.PLANT,
                             STGE_LOC = alloc.STGE_LOC
                         });
-
+                      
                         requireQty -= qtyToAssign; // ลดจำนวน orderdetail(ขายจริง)
                         alloc.QTY -= qtyToAssign; //ลดจำนวน remain (คงเหลือ)
                     }
 
-
                     if (requireQty > 0)
                     {
-                        var lastAlloc = allocs.LastOrDefault();
 
-                        string key = $"{order.ITEM_SKU}|{lastAlloc?.SALES_NO ?? "Unknown"}|{(lastAlloc?.SALES_ITEM != null ? lastAlloc.SALES_ITEM.ToString() : "Unknown")}|{lastAlloc?.PLANT ?? "Unknown"}|{lastAlloc?.STGE_LOC ?? "Unknown"}";
+                        string soKey = $"{order.ITEM_SKU}|{lastUsedSoKey ?? "Unknown|Unknown|Unknown|Unknown"}";
 
-                        if (!errorDict.ContainsKey(key))
-                            errorDict[key] = new List<float>();
+                        if (!errorDict.ContainsKey(soKey))
+                            errorDict[soKey] = new List<float>();
 
-                        errorDict[key].Add(requireQty);
+                        errorDict[soKey].Add(requireQty);
                     }
+
                 }
 
 
