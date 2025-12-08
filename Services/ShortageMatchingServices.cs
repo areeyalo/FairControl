@@ -43,7 +43,7 @@ namespace FairControlManagement.Services
                 foreach (var order in orderDetails)
                 {
                     float requireQty = Convert.ToSingle(order.QTY ?? 0);
-                    string lastUsedSoKey = null;
+
 
                     if (!allocDict.TryGetValue(order.ITEM_SKU, out var allocs) || !allocs.Any())
                     {
@@ -64,8 +64,6 @@ namespace FairControlManagement.Services
 
                         float qtyToAssign = Math.Min(requireQty, alloc.QTY ?? 0);
 
-                        lastUsedSoKey = $"{alloc.SALES_NO}|{alloc.SALES_ITEM}|{alloc.PLANT}|{alloc.STGE_LOC}";
-
                         updatedOrderDetails.Add(new
                         {
                             order.BOOK_NO,
@@ -84,22 +82,23 @@ namespace FairControlManagement.Services
                             PLANT = alloc.PLANT,
                             STGE_LOC = alloc.STGE_LOC
                         });
-                      
+
                         requireQty -= qtyToAssign; // ลดจำนวน orderdetail(ขายจริง)
                         alloc.QTY -= qtyToAssign; //ลดจำนวน remain (คงเหลือ)
                     }
 
+
                     if (requireQty > 0)
                     {
+                        var lastAlloc = allocs.LastOrDefault();
 
-                        string soKey = $"{order.ITEM_SKU}|{lastUsedSoKey ?? "Unknown|Unknown|Unknown|Unknown"}";
+                        string key = $"{order.ITEM_SKU}|{lastAlloc?.SALES_NO ?? "Unknown"}|{(lastAlloc?.SALES_ITEM != null ? lastAlloc.SALES_ITEM.ToString() : "Unknown")}|{lastAlloc?.PLANT ?? "Unknown"}|{lastAlloc?.STGE_LOC ?? "Unknown"}";
 
-                        if (!errorDict.ContainsKey(soKey))
-                            errorDict[soKey] = new List<float>();
+                        if (!errorDict.ContainsKey(key))
+                            errorDict[key] = new List<float>();
 
-                        errorDict[soKey].Add(requireQty);
+                        errorDict[key].Add(requireQty);
                     }
-
                 }
 
 
@@ -108,8 +107,13 @@ namespace FairControlManagement.Services
                 var groupedWithSale = errorDict.Select(kv =>
                 {
                     var parts = kv.Key.Split('|');
+                    //จำนวนที่ shortage
                     float requireQty = kv.Value.Sum();
+
+                    //จำนวนที่ขายจริง
                     float soldQty = orderDetails.Where(o => o.ITEM_SKU == parts[0]).Sum(o => (float)(o.QTY ?? 0));
+
+                    //จำนวนที่ตัดได้จริง
                     var pickQty = soldQty - requireQty;
 
                     return new
