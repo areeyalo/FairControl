@@ -91,7 +91,8 @@ namespace FairControlManagement.Repositories
         {
             foreach (var bapiHeader in headers)
             {
-                var sql = @"
+              
+                    var sql = @"
                 INSERT INTO FCM_SALES_CONSIGN_PRINT_HEADER 
                 (SALES_NO, DELIVERY_NO, SALES_ORG, DISTR_CHAN, DIVISION, SOLD_TO, PO_NUMBER, DOC_DATE,
                 TOT_REQ_QTY, TOT_NET_VALUE, TOT_VAT_VALUE, MMTYPE, MOV_PR, CREATE_ON, CREATE_BY, FAIR_ID, TOT_DLV_QTY, FAIR_NAME, TOT_ISSUE_QTY, TOT_BAL_QTY, TOT_PICKUP_QTY)
@@ -126,6 +127,7 @@ namespace FairControlManagement.Repositories
 
                 await cmd.ExecuteNonQueryAsync();
             }
+
         }
 
         public async Task InsertItemsAsync(IEnumerable<SalesConsignPrintItems> items,
@@ -133,7 +135,8 @@ namespace FairControlManagement.Repositories
         {
             foreach (var bapiItem in items)
             {
-                var sql = @"
+               
+                    var sql = @"
                 INSERT INTO FCM_SALES_CONSIGN_PRINT_ITEM 
                 (SALES_NO, SALES_ITEM, DELIVERY_NO, MATERIAL, REQ_QTY, NET_PRICE, NET_VALUE, VAT_VALUE, 
                 MMTYPE, MOV_PR, PLANT, SHIP_POINT, STGE_LOC, DLV_QTY, 
@@ -182,6 +185,7 @@ namespace FairControlManagement.Repositories
 
                 await cmd.ExecuteNonQueryAsync();
             }
+              
         }
 
         public async Task<List<Allocation>> GetAllocationAsync(List<string> selectedBooks, List<int> fairsIds)

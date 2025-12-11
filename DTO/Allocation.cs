@@ -9,5 +9,7 @@
         public int SALES_ITEM { get; set; }
         public float? QTY { get; set; }
 
+        public float RemainQty { get; set; }
+
     }
 }

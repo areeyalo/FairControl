@@ -44,7 +44,6 @@ namespace FairControlManagement.Services
                 {
                     float requireQty = Convert.ToSingle(order.QTY ?? 0);
 
-
                     if (!allocDict.TryGetValue(order.ITEM_SKU, out var allocs) || !allocs.Any())
                     {
                         string key = order.ITEM_SKU;
@@ -57,6 +56,8 @@ namespace FairControlManagement.Services
                         continue;
                     }
 
+
+                    dynamic lastUsedAlloc = null;
 
                     foreach (var alloc in allocs.Where(a => (a.QTY ?? 0) > 0))
                     {
@@ -85,109 +86,118 @@ namespace FairControlManagement.Services
 
                         requireQty -= qtyToAssign; // ลดจำนวน orderdetail(ขายจริง)
                         alloc.QTY -= qtyToAssign; //ลดจำนวน remain (คงเหลือ)
+
+                        //เก็บ sales สุดท้ายที่ตัด
+                        lastUsedAlloc = alloc;
                     }
 
 
-                    if (requireQty > 0)
-                    {
-                        var lastAlloc = allocs.LastOrDefault();
+                    //if (requireQty > 0)
+                    //{
 
-                        string key = $"{order.ITEM_SKU}|{lastAlloc?.SALES_NO ?? "Unknown"}|{(lastAlloc?.SALES_ITEM != null ? lastAlloc.SALES_ITEM.ToString() : "Unknown")}|{lastAlloc?.PLANT ?? "Unknown"}|{lastAlloc?.STGE_LOC ?? "Unknown"}";
+                    //    var lastAlloc = lastUsedAlloc ?? allocs.First();
 
-                        if (!errorDict.ContainsKey(key))
-                            errorDict[key] = new List<float>();
+                    //    string key =
+                    //        $"{order.ITEM_SKU}|" +
+                    //        $"{lastAlloc?.SALES_NO ?? "Unknown"}|" +
+                    //        $"{(lastAlloc?.SALES_ITEM != null ? lastAlloc.SALES_ITEM.ToString() : "Unknown")}|" +
+                    //        $"{lastAlloc?.PLANT ?? "Unknown"}|" +
+                    //        $"{lastAlloc?.STGE_LOC ?? "Unknown"}";
 
-                        errorDict[key].Add(requireQty);
-                    }
+                    //    if (!errorDict.ContainsKey(key))
+                    //        errorDict[key] = new List<float>();
+
+                    //    errorDict[key].Add(requireQty);
+                    //}
                 }
 
 
-                var tb = new System.Text.StringBuilder();
+                //var tb = new System.Text.StringBuilder();
 
-                var groupedWithSale = errorDict.Select(kv =>
-                {
-                    var parts = kv.Key.Split('|');
-                    //จำนวนที่ shortage
-                    float requireQty = kv.Value.Sum();
+                //var groupedWithSale = errorDict.Select(kv =>
+                //{
+                //    var parts = kv.Key.Split('|');
+                //    //จำนวนที่ shortage
+                //    float requireQty = kv.Value.Sum();
 
-                    //จำนวนที่ขายจริง
-                    float soldQty = orderDetails.Where(o => o.ITEM_SKU == parts[0]).Sum(o => (float)(o.QTY ?? 0));
+                //    //จำนวนที่ขายจริง
+                //    float soldQty = orderDetails.Where(o => o.ITEM_SKU == parts[0]).Sum(o => (float)(o.QTY ?? 0));
 
-                    //จำนวนที่ตัดได้จริง
-                    var pickQty = soldQty - requireQty;
+                //    //จำนวนที่ตัดได้จริง
+                //    var pickQty = soldQty - requireQty;
 
-                    return new
-                    {
-                        Item = parts[0],
-                        PickQty = pickQty,
-                        SoldQty = soldQty,
-                        RequireQty = requireQty,
-                        SalesNo = parts[1],
-                        SalesItem = parts[2],
-                        Plant = parts[3],
-                        StgeLoc = parts[4]
-                    };
-                }).ToList();
+                //    return new
+                //    {
+                //        Item = parts[0],
+                //        PickQty = pickQty,
+                //        SoldQty = soldQty,
+                //        RequireQty = requireQty,
+                //        SalesNo = parts[1],
+                //        SalesItem = parts[2],
+                //        Plant = parts[3],
+                //        StgeLoc = parts[4]
+                //    };
+                //}).ToList();
 
-                if (groupedWithSale.Any())
-                {
-                    tb.Append("<h5>Material Shortage</h5>");
-                    tb.Append("<table class='table table-bordered table-striped'>");
-                    tb.Append("<thead class='table-danger'><tr>");
-                    tb.Append("<th>Material</th><th>Sold_Qty</th><th>Remain_Qty</th><th style='color:red'>Shortage</th><th>SaleOrder</th><th>Sales_Item</th><th>Plant</th><th>Stge_Loc</th>");
-                    tb.Append("</tr></thead><tbody>");
-                    foreach (var g in groupedWithSale)
-                    {
-                        tb.Append("<tr>");
-                        tb.Append($"<td>{g.Item}</td>");
-                        tb.Append($"<td>{g.SoldQty}</td>");
-                        tb.Append($"<td>{g.PickQty}</td>");
-                        tb.Append($"<td style='color:red'>{g.RequireQty}</td>");
-                        tb.Append($"<td>{g.SalesNo}</td>");
-                        tb.Append($"<td>{g.SalesItem}</td>");
-                        tb.Append($"<td>{g.Plant}</td>");
-                        tb.Append($"<td>{g.StgeLoc}</td>");
-                        tb.Append("</tr>");
-                    }
-                    tb.Append("</tbody></table>");
-                }
+                //if (groupedWithSale.Any())
+                //{
+                //    tb.Append("<h5>Material Shortage</h5>");
+                //    tb.Append("<table class='table table-bordered table-striped'>");
+                //    tb.Append("<thead class='table-danger'><tr>");
+                //    tb.Append("<th>Material</th><th>Sold_Qty</th><th>Remain_Qty</th><th style='color:red'>Shortage</th><th>SaleOrder</th><th>Sales_Item</th><th>Plant</th><th>Stge_Loc</th>");
+                //    tb.Append("</tr></thead><tbody>");
+                //    foreach (var g in groupedWithSale)
+                //    {
+                //        tb.Append("<tr>");
+                //        tb.Append($"<td>{g.Item}</td>");
+                //        tb.Append($"<td>{g.SoldQty}</td>");
+                //        tb.Append($"<td>{g.PickQty}</td>");
+                //        tb.Append($"<td style='color:red'>{g.RequireQty}</td>");
+                //        tb.Append($"<td>{g.SalesNo}</td>");
+                //        tb.Append($"<td>{g.SalesItem}</td>");
+                //        tb.Append($"<td>{g.Plant}</td>");
+                //        tb.Append($"<td>{g.StgeLoc}</td>");
+                //        tb.Append("</tr>");
+                //    }
+                //    tb.Append("</tbody></table>");
+                //}
 
-                // SKU ไม่มี SALE_ORDER
-                var groupedNoSale = errorNoSaleOrder
-                    .GroupBy(kv => kv.Key.Split('|')[0])
-                    .Select(g => new { Item = g.Key, MissingQty = g.Sum(x => x.Value) });
+                //// SKU ไม่มี SALE_ORDER
+                //var groupedNoSale = errorNoSaleOrder
+                //    .GroupBy(kv => kv.Key.Split('|')[0])
+                //    .Select(g => new { Item = g.Key, MissingQty = g.Sum(x => x.Value) });
 
-                if (groupedNoSale.Any())
-                {
-                    tb.Append("<h5>ไม่พบ Material ที่เปิด Sales Order </h5>");
-                    tb.Append("<table class='table table-bordered table-striped'>");
-                    tb.Append("<thead class='table-danger'><tr>");
-                    tb.Append("<th>Material</th><th>Sold_Qty</th>");
-                    tb.Append("</tr></thead><tbody>");
-                    foreach (var g in groupedNoSale)
-                    {
-                        tb.Append("<tr>");
-                        tb.Append($"<td>{g.Item}</td>");
-                        tb.Append($"<td>{g.MissingQty}</td>");
-                        tb.Append("</tr>");
-                    }
-                    tb.Append("</tbody></table>");
-                }
+                //if (groupedNoSale.Any())
+                //{
+                //    tb.Append("<h5>ไม่พบ Material ที่เปิด Sales Order </h5>");
+                //    tb.Append("<table class='table table-bordered table-striped'>");
+                //    tb.Append("<thead class='table-danger'><tr>");
+                //    tb.Append("<th>Material</th><th>Sold_Qty</th>");
+                //    tb.Append("</tr></thead><tbody>");
+                //    foreach (var g in groupedNoSale)
+                //    {
+                //        tb.Append("<tr>");
+                //        tb.Append($"<td>{g.Item}</td>");
+                //        tb.Append($"<td>{g.MissingQty}</td>");
+                //        tb.Append("</tr>");
+                //    }
+                //    tb.Append("</tbody></table>");
+                //}
 
 
-                if (groupedWithSale.Any() || groupedNoSale.Any())
-                {
-                    return new ShortageCheckResult
-                    {
-                        HasError = true,
-                        ErrorType = "SALE_ERROR",
-                        ErrorWithSale = errorDict,
-                        ErrorNoSaleOrder = errorNoSaleOrder,
-                        ErrorTableHtml = tb.ToString(),
-                        OrderDetails = orderDetails,
-                        UpdatedOrderDetails = updatedOrderDetails
-                    };
-                }
+                //if (groupedWithSale.Any() || groupedNoSale.Any())
+                //{
+                //    return new ShortageCheckResult
+                //    {
+                //        HasError = true,
+                //        ErrorType = "SALE_ERROR",
+                //        ErrorWithSale = errorDict,
+                //        ErrorNoSaleOrder = errorNoSaleOrder,
+                //        ErrorTableHtml = tb.ToString(),
+                //        OrderDetails = orderDetails,
+                //        UpdatedOrderDetails = updatedOrderDetails
+                //    };
+                //}
 
 
                 // Export tempfiles
@@ -530,18 +540,22 @@ namespace FairControlManagement.Services
 
                 sb.Append("</table>");
 
-                await _fairprintRepository.SaveDownloadTextAsync(updatedOrderDetails, fairsIds, empId, totalQtyTempAll, totalNetPriceExcvatTempAll, totalNetPriceIncvatTempAll, totalVatTempAll, conn, tran);
-
+            
                 return new ShortageCheckResult
                 {
                     HasError = true,
                     ErrorType = "SUM_ERROR",
-                    ErrorTableHtml = sb.ToString(),
+                    ErrorMessage = sb.ToString(),
                     OrderDetails = orderDetails,
                     UpdatedOrderDetails = updatedOrderDetails,
                     GeneratedFilePathsTemp = generatedFilePathsTemp,
-                    GeneratedFilePathsTax = generatedFilePathsTax
+                    GeneratedFilePathsTax = generatedFilePathsTax,
+                    TotalQtyAll = totalQtyTempAll,
+                    TotalNetPriceExcvatAll = totalNetPriceExcvatTempAll,
+                    TotalNetPriceIncvatAll = totalNetPriceIncvatTempAll,
+                    TotalVatAll = totalVatTempAll
                 };
+
 
             }
             catch (Exception ex)
