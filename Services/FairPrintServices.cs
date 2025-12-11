@@ -85,7 +85,7 @@ namespace FairControlManagement.Services
             // Call Webservices
             var sapResponse = _loadDataServices.GetDataFairPrint(sapConfig.Host, sapConfig.Username, password, saleConsigns.Select(x => x.SALES_NO).ToList(), saleConsigns, ref error);
 
-            if (sapResponse == null || sapResponse.OrderHeaders == null || !sapResponse.OrderHeaders.Any())
+            if (sapResponse == null || sapResponse.OrderHeaders == null || !sapResponse.OrderHeaders.Any() || sapResponse.OrderItems == null || !sapResponse.OrderItems.Any())
             {
                 return DownloadFairPrintResult.Error("ไม่พบข้อมูลจาก BAPI");
             }
@@ -162,10 +162,18 @@ namespace FairControlManagement.Services
                     PRD_BUS_DESC = i.PRD_BUS_DESC
                 }).ToList();
 
-                await _fairprintRepository.InsertHeadersAsync(headers, empId, conn, tran);
-                await _fairprintRepository.InsertItemsAsync(items, conn, tran);
+                try
+                {
+                    await _fairprintRepository.InsertHeadersAsync(headers, empId, conn, tran);
+                    await _fairprintRepository.InsertItemsAsync(items, conn, tran);
 
-                await tran.CommitAsync();
+                    await tran.CommitAsync();
+                }
+                catch (Exception ex)
+                {
+                    await tran.RollbackAsync();
+                    return DownloadFairPrintResult.Error("เกิดข้อผิดพลาดระหว่างบันทึกข้อมูล: " + ex.Message);
+                }
 
                 var check = await _shortageMatchingServices
                     .MatchingAndShortageCheckAsync(selectedBooks, fairIds, empId, conn, tran);
@@ -184,11 +192,15 @@ namespace FairControlManagement.Services
                                 File.Delete(file.FileName);
                         }
 
-                        //แสดง error
-                        return DownloadFairPrintResult.ErrorWithTable(
-                            check.ErrorTableHtml,
-                            check.OrderDetails.FirstOrDefault()?.FAIR_STATEMENT_CODE ?? "FAIR"
-                        );
+                     
+                        return new DownloadFairPrintResult
+                        {
+                            IsSuccess = false,
+                            IsMessageError = true,
+                            ErrorType = "SUM_ERROR",
+                            ErrorMessage = check.ErrorMessage
+                        };
+
                     }
 
 
@@ -201,7 +213,7 @@ namespace FairControlManagement.Services
                     }
                 }
 
-
+                await _fairprintRepository.SaveDownloadTextAsync(check.UpdatedOrderDetails,fairIds,empId,check.TotalQtyAll,check.TotalNetPriceExcvatAll,check.TotalNetPriceIncvatAll,check.TotalVatAll,conn,tran);
 
                 return new DownloadFairPrintResult
                 {

@@ -15,9 +15,16 @@ namespace FairControlManagement.DTO
         public List<dynamic> UpdatedOrderDetails { get; set; }
 
         public string ErrorTableHtml { get; set; }
+        public string ErrorMessage { get; set; }
 
         public List<GeneratedFile> GeneratedFilePathsTemp { get; set; }
         public List<GeneratedFile> GeneratedFilePathsTax { get; set; }
+
+        public decimal TotalQtyAll { get; set; }
+        public decimal TotalNetPriceExcvatAll { get; set; }
+        public decimal TotalNetPriceIncvatAll { get; set; }
+        public decimal TotalVatAll { get; set; }
+
 
 
     }

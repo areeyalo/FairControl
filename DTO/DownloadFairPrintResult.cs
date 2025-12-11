@@ -9,7 +9,7 @@ namespace FairControlManagement.DTO
         public string ErrorMessage { get; set; }
         public string ErrorTableHtml { get; set; }
         public string FairStatementCode { get; set; }
-
+        public string ErrorType { get; set; }
         public List<dynamic> UpdatedOrderDetails { get; set; } = new();
         public List<GeneratedFile> GeneratedFilePathsTemp { get; set; } = new();
         public List<GeneratedFile> GeneratedFilePathsTax { get; set; } = new();

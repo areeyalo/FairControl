@@ -146,6 +146,12 @@ namespace FairControlManagement.Controllers
 
                 if (!result.IsSuccess)
                 {
+                    if (result.ErrorType == "SUM_ERROR")
+                    {
+                        TempData["ErrorMessage"] = result.ErrorMessage;
+                        return RedirectToAction("Index");
+                    }
+
                     if (result.IsTableError)
                     {
                         TempData["ErrorTable"] = result.ErrorTableHtml;
@@ -155,10 +161,11 @@ namespace FairControlManagement.Controllers
 
                     if (result.IsMessageError)
                     {
-                        TempData["Error"] = result.ErrorMessage;
+                        TempData["ErrorMessage"] = result.ErrorMessage;
                         return RedirectToAction("Index");
                     }
                 }
+
 
                 var downloadFileUrls = new List<string>();
                 string exportDir = Path.Combine(_env.WebRootPath, "TempFiles");
