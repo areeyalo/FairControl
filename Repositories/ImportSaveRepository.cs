@@ -229,7 +229,7 @@ namespace FairControlManagement.Repositories
                         firstNonFreeItem.NEW_ADJUST_VAT = -diff;
                         firstNonFreeItem.NEW_VAT_AMT = firstNonFreeItem.VAT_AMT + diff;
                         firstNonFreeItem.NEW_NET_PRICE_EXCVAT = firstNonFreeItem.NET_PRICE_EXCVAT - diff;
-                        if (Math.Abs(diff) > 0.1m)
+                        if (diff > 0.1m)
                         {
                             vatErrorMessage += $"BOOK_NO: {firstNonFreeItem.BOOK_NO}, BILL_NO: {firstNonFreeItem.BILL_NO}<br>" +
                                         $"<span style='color: orange;'>มีค่า ADJUST_VAT = {diff:F2}</span><br>" +
