@@ -540,21 +540,42 @@ namespace FairControlManagement.Services
 
                 sb.Append("</table>");
 
-            
-                return new ShortageCheckResult
+
+                if (hasError)
                 {
-                    HasError = true,
-                    ErrorType = "SUM_ERROR",
-                    ErrorMessage = sb.ToString(),
-                    OrderDetails = orderDetails,
-                    UpdatedOrderDetails = updatedOrderDetails,
-                    GeneratedFilePathsTemp = generatedFilePathsTemp,
-                    GeneratedFilePathsTax = generatedFilePathsTax,
-                    TotalQtyAll = totalQtyTempAll,
-                    TotalNetPriceExcvatAll = totalNetPriceExcvatTempAll,
-                    TotalNetPriceIncvatAll = totalNetPriceIncvatTempAll,
-                    TotalVatAll = totalVatTempAll
-                };
+                    return new ShortageCheckResult
+                    {
+                        HasError = true,
+                        ErrorType = "SUM_ERROR",
+                        ErrorMessage = sb.ToString(),
+                        OrderDetails = orderDetails,
+                        UpdatedOrderDetails = updatedOrderDetails,
+                        GeneratedFilePathsTemp = generatedFilePathsTemp,
+                        GeneratedFilePathsTax = generatedFilePathsTax,
+                        TotalQtyAll = totalQtyTempAll,
+                        TotalNetPriceExcvatAll = totalNetPriceExcvatTempAll,
+                        TotalNetPriceIncvatAll = totalNetPriceIncvatTempAll,
+                        TotalVatAll = totalVatTempAll
+                    };
+                }
+                else
+                {
+                    return new ShortageCheckResult
+                    {
+                        HasError = false,
+                        ErrorType = null,
+                        ErrorMessage = null,
+                        OrderDetails = orderDetails,
+                        UpdatedOrderDetails = updatedOrderDetails,
+                        GeneratedFilePathsTemp = generatedFilePathsTemp,
+                        GeneratedFilePathsTax = generatedFilePathsTax,
+                        TotalQtyAll = totalQtyTempAll,
+                        TotalNetPriceExcvatAll = totalNetPriceExcvatTempAll,
+                        TotalNetPriceIncvatAll = totalNetPriceIncvatTempAll,
+                        TotalVatAll = totalVatTempAll
+                    };
+                }
+
 
 
             }
