@@ -114,6 +114,7 @@ namespace FairControlManagement.Repositories
         public async Task<Dictionary<string, ReportBookHeaderDTO>> GetReportBookHeaderDictAsync()
         {
             var list = await _context.ReportBookHeader
+               .Where(r => !r.FLAG_DEL)
                 .Select(r => new ReportBookHeaderDTO
                 {
                     BOOK_ID = r.BOOK_ID,
@@ -132,8 +133,6 @@ namespace FairControlManagement.Repositories
                 .GroupBy(r => r.BOOK_ID)
                 .ToDictionary(g => g.Key, g => g.First());
         }
-
-
 
         public async Task<Dictionary<string, decimal>> GetOrderItemSummaryAsync()
         {

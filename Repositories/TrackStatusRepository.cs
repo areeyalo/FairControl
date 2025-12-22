@@ -25,8 +25,14 @@ namespace FairControlManagement.Repositories
             _logger = logger;
         }
 
-        public List<FairDataDTO> GetFairData(DateTime startDate, DateTime endDate)
+        public List<FairDataDTO> GetFairData(DateTime startDate, DateTime endDate,out int totalSUM_QTY,
+            out decimal totalSUM_NEW_VAT_AMT,out decimal totalSUM_NEW_NET_PRICE_EXCVAT,out decimal totalSUM_NETPRICE_INCVAT,out int totalNEW_TOTAL_BILL)
         {
+            totalSUM_QTY = 0;
+            totalSUM_NEW_VAT_AMT = 0;
+            totalSUM_NEW_NET_PRICE_EXCVAT = 0;
+            totalSUM_NETPRICE_INCVAT = 0;
+            totalNEW_TOTAL_BILL = 0;
             try
             {
                 var customersDict = _masterDataServices.GetCustomersDict();
@@ -107,16 +113,22 @@ namespace FairControlManagement.Repositories
                         SUM_NEW_VAT_AMT = summary?.SUM_NEW_VAT_AMT ?? 0,
                         SUM_NEW_NET_PRICE_EXCVAT = summary?.SUM_NEW_NET_PRICE_EXCVAT ?? 0,
                         SUM_NETPRICE_INCVAT = summary?.SUM_NEW_NET_PRICE_INCVAT ?? 0,
-                        NEW_TOTAL_BILL = summary?.NEW_TOTAL_BILL ?? 0
+                        NEW_TOTAL_BILL = summary?.NEW_TOTAL_BILL ?? 0,
+
                     };
                 })
                     .OrderBy(x => x.BILL_DATE == null)
                     .ThenBy(x => x.BILL_DATE)
                     .ThenBy(x =>
                     {
-
                         return int.TryParse(x.BOOK_ID?.Trim(), out var n) ? n : int.MaxValue;
                     }).ToList();
+
+                totalSUM_QTY = fairDataTable.Sum(x => (int?)x.SUM_QTY) ?? 0;
+                totalSUM_NEW_VAT_AMT = fairDataTable.Sum(x => (decimal?)x.SUM_NEW_VAT_AMT) ?? 0;
+                totalSUM_NEW_NET_PRICE_EXCVAT = fairDataTable.Sum(x => (decimal?)x.SUM_NEW_NET_PRICE_EXCVAT) ?? 0;
+                totalSUM_NETPRICE_INCVAT = fairDataTable.Sum(x => (decimal?)x.SUM_NETPRICE_INCVAT) ?? 0;
+                totalNEW_TOTAL_BILL = fairDataTable.Sum(x => (int?)x.NEW_TOTAL_BILL) ?? 0;
 
                 return fairDataTable;
             }
@@ -258,8 +270,14 @@ namespace FairControlManagement.Repositories
 
 
 
-        public UploadFairData SelectFairData(int? fairId, string startDate, string endDate, string billStart, string billEnd, string fairDesc, bool selectedBillDate, bool selectedFairDate)
+        public UploadFairData SelectFairData(int? fairId, string startDate, string endDate, string billStart, string billEnd, string fairDesc, bool selectedBillDate, 
+            bool selectedFairDate,out int totalSUM_QTY,out decimal totalSUM_NEW_VAT_AMT, out decimal totalSUM_NEW_NET_PRICE_EXCVAT, out decimal totalSUM_NETPRICE_INCVAT, out int totalNEW_TOTAL_BILL)
         {
+            totalSUM_QTY = 0;
+            totalSUM_NEW_VAT_AMT = 0;
+            totalSUM_NEW_NET_PRICE_EXCVAT = 0;
+            totalSUM_NETPRICE_INCVAT = 0;
+            totalNEW_TOTAL_BILL = 0;
             try
             {
                 int selectedFairId = fairId ?? 0;
@@ -451,6 +469,12 @@ namespace FairControlManagement.Repositories
                     })
                     .ToList();
 
+                totalSUM_QTY = fairDataTable.Sum(x => (int?)x.SUM_QTY) ?? 0;
+                totalSUM_NEW_VAT_AMT = fairDataTable.Sum(x => (decimal?)x.SUM_NEW_VAT_AMT) ?? 0;
+                totalSUM_NEW_NET_PRICE_EXCVAT = fairDataTable.Sum(x => (decimal?)x.SUM_NEW_NET_PRICE_EXCVAT) ?? 0;
+                totalSUM_NETPRICE_INCVAT = fairDataTable.Sum(x => (decimal?)x.SUM_NETPRICE_INCVAT) ?? 0;
+                totalNEW_TOTAL_BILL = fairDataTable.Sum(x => (int?)x.NEW_TOTAL_BILL) ?? 0;
+
                 List<(string BookNo, int StepId)> uploadBooks = uploads
                     .Select(u => ((string)(u.u.BOOK_NO ?? "").Trim().ToLower(), (int)(u.u.STEP_ID ?? 0)))
                     .Select(t => (BookNo: t.Item1, StepId: t.Item2))
@@ -480,7 +504,13 @@ namespace FairControlManagement.Repositories
                     TotalBookImport = CountTotalBookImport(uploadBooks),
                     TotalBookApproved = CountTotalBookApproved(uploadBooks),
                     SelectedBillDate = selectedBillDate,
-                    SelectedFairDate = selectedFairDate
+                    SelectedFairDate = selectedFairDate,
+                    TotalSUM_QTY = totalSUM_QTY,
+                    TotalSUM_NEW_VAT_AMT = totalSUM_NEW_VAT_AMT,
+                    TotalSUM_NEW_NET_PRICE_EXCVAT = totalSUM_NEW_NET_PRICE_EXCVAT,
+                    TotalSUM_NETPRICE_INCVAT = totalSUM_NETPRICE_INCVAT,
+                    TotalNEW_TOTAL_BILL = totalNEW_TOTAL_BILL
+
                 };
             }
             catch (Exception ex)

@@ -28,11 +28,6 @@ namespace FairControlManagement.Models
         public decimal TOTAL_QRCODE { get; set; }
         public decimal TOTAL_COUPON { get; set; }
 
-        // public string CASHIER_NAME { get; set; }
-
-        // public decimal TOTAL_QTY { get; set; }
-        // public decimal TOTAL_AMOUNT { get; set; }
-
         public int TAX_TOTAL_BILL { get; set; }
         public decimal TAX_TOTAL_QTY { get; set; }
         public decimal TAX_TOTAL_AMOUNT { get; set; }
@@ -41,7 +36,7 @@ namespace FairControlManagement.Models
 
         public string CREATED_BY { get; set; }
         public DateTime CREATED_ON { get; set; }
-        public bool? FLAG_DEL { get; set; }
+        public bool FLAG_DEL { get; set; }
 
         public string PATH_FILE { get; set; }
 
