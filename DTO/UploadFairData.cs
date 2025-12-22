@@ -78,6 +78,12 @@ namespace FairControlManagement.DTO
 
         public string SaveSuccessMessage { get; set; }
 
+        public int TotalSUM_QTY { get; set; }
+        public int TotalNEW_TOTAL_BILL { get; set; }
+        public decimal TotalSUM_NEW_VAT_AMT { get; set; }
+        public decimal TotalSUM_NEW_NET_PRICE_EXCVAT { get; set; }
+        public decimal TotalSUM_NETPRICE_INCVAT { get; set; }
+
     }
 
 }

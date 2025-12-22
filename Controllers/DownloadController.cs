@@ -182,14 +182,7 @@ namespace FairControlManagement.Controllers
 
                     string fileUrl = Url.Content($"~/TempFiles/{file.FileName}");
                     downloadFileUrls.Add(fileUrl);
-
-                    // ลบไฟล์ออกจาก server หลัง 60 วิ
-                    _ = Task.Run(async () =>
-                    {
-                        await Task.Delay(60000);
-                        if (System.IO.File.Exists(filePath))
-                            System.IO.File.Delete(filePath);
-                    });
+          
                 }
 
                 await _fairPrintServices.LogDownloadAsync(result.UpdatedOrderDetails, result.FairsIds, empId, url, ip);
@@ -237,8 +230,6 @@ namespace FairControlManagement.Controllers
                 return RedirectToAction("Index");
             }
         }
-
-
 
     }
 }

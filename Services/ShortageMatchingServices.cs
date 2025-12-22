@@ -38,7 +38,7 @@ namespace FairControlManagement.Services
                 var updatedOrderDetails = new List<dynamic>();
                 var errorDict = new Dictionary<string, List<float>>();
                 var errorNoSaleOrder = new Dictionary<string, float>();
-
+                var lastUsedAllocBySku = new Dictionary<string, dynamic>();
                 //orderDetails จับคู่กับ consignMatches ตาม SKU
                 foreach (var order in orderDetails)
                 {
@@ -57,8 +57,7 @@ namespace FairControlManagement.Services
                     }
 
 
-                    dynamic lastUsedAlloc = null;
-
+                
                     foreach (var alloc in allocs.Where(a => (a.QTY ?? 0) > 0))
                     {
                         if (requireQty <= 0) break;
@@ -88,21 +87,32 @@ namespace FairControlManagement.Services
                         alloc.QTY -= qtyToAssign; //ลดจำนวน remain (คงเหลือ)
 
                         //เก็บ sales สุดท้ายที่ตัด
-                        lastUsedAlloc = alloc;
+                        lastUsedAllocBySku[order.ITEM_SKU] = alloc;
                     }
 
 
                     if (requireQty > 0)
                     {
 
-                        var lastAlloc = lastUsedAlloc ?? allocs.First();
+                        dynamic errorAlloc;
 
+                        //เคยตัดแล้ว
+                        if (lastUsedAllocBySku.TryGetValue(order.ITEM_SKU, out var lastUsed))
+                        {
+                            errorAlloc = lastUsed;
+                        }
+                        //ไม่เคยตัด
+                        else
+                        {
+
+                            errorAlloc = allocs.First();
+                        }
                         string key =
                             $"{order.ITEM_SKU}|" +
-                            $"{lastAlloc?.SALES_NO ?? "Unknown"}|" +
-                            $"{(lastAlloc?.SALES_ITEM != null ? lastAlloc.SALES_ITEM.ToString() : "Unknown")}|" +
-                            $"{lastAlloc?.PLANT ?? "Unknown"}|" +
-                            $"{lastAlloc?.STGE_LOC ?? "Unknown"}";
+                            $"{errorAlloc?.SALES_NO ?? "Unknown"}|" +
+                            $"{(errorAlloc?.SALES_ITEM != null ? errorAlloc.SALES_ITEM.ToString() : "Unknown")}|" +
+                            $"{errorAlloc?.PLANT ?? "Unknown"}|" +
+                            $"{errorAlloc?.STGE_LOC ?? "Unknown"}";
 
                         if (!errorDict.ContainsKey(key))
                             errorDict[key] = new List<float>();
@@ -563,8 +573,6 @@ namespace FairControlManagement.Services
                     return new ShortageCheckResult
                     {
                         HasError = false,
-                        ErrorType = null,
-                        ErrorMessage = null,
                         OrderDetails = orderDetails,
                         UpdatedOrderDetails = updatedOrderDetails,
                         GeneratedFilePathsTemp = generatedFilePathsTemp,
@@ -575,9 +583,6 @@ namespace FairControlManagement.Services
                         TotalVatAll = totalVatTempAll
                     };
                 }
-
-
-
             }
             catch (Exception ex)
             {

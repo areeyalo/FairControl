@@ -373,6 +373,23 @@
                         }
                     </tbody>
 
+                    <tfoot>
+                         @if (Model.FairData != null && Model.FairData.Any())
+                        {
+                            
+                            <tr style="font-weight: bold; background-color: #f8f9fa;">
+                                <td class="text-center" colspan="13">รวม</td>
+                                <td class="text-end" style="background-color: #9DD9F3">@(((int)ViewBag.TotalNEW_TOTAL_BILL).ToString("N0"))</td>
+                                <td class="text-end" style="background-color: #9DD9F3">@(((int)ViewBag.TotalSUM_QTY).ToString("N0"))</td>
+                                <td class="text-end" style="background-color: #9DD9F3">@(((decimal)ViewBag.TotalSUM_NEW_VAT_AMT).ToString("N2"))</td>
+                                <td class="text-end" style="background-color: #9DD9F3">@(((decimal)ViewBag.TotalSUM_NEW_NET_PRICE_EXCVAT).ToString("N2"))</td>
+                                <td class="text-end" style="background-color: #9DD9F3">@(((decimal)ViewBag.TotalSUM_NETPRICE_INCVAT).ToString("N2"))</td>
+                                <td colspan="3"></td>
+                            </tr>
+                        }
+                    </tfoot>
+
+
                 </table>
     </div>
         </div>

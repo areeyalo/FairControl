@@ -63,7 +63,26 @@ namespace FairControlManagement.Controllers
                 var endDate = DateTime.Now;
 
                 var fairs = _trackStatusServices.GetFairs(startDate, endDate);
-                var fairDataTable = _trackStatusServices.GetFairData(startDate, endDate);
+
+                int totalSUM_QTY, totalNEW_TOTAL_BILL;
+                decimal totalSUM_NEW_VAT_AMT, totalSUM_NEW_NET_PRICE_EXCVAT, totalSUM_NETPRICE_INCVAT;
+
+                var fairDataTable = _trackStatusServices.GetFairData(
+                    startDate,
+                    endDate,
+                    out totalSUM_QTY,
+                    out totalSUM_NEW_VAT_AMT,
+                    out totalSUM_NEW_NET_PRICE_EXCVAT,
+                    out totalSUM_NETPRICE_INCVAT,
+                    out totalNEW_TOTAL_BILL
+                );
+
+                //sum total
+                ViewBag.TotalSUM_QTY = totalSUM_QTY;
+                ViewBag.TotalSUM_NEW_VAT_AMT = totalSUM_NEW_VAT_AMT;
+                ViewBag.TotalSUM_NEW_NET_PRICE_EXCVAT = totalSUM_NEW_NET_PRICE_EXCVAT;
+                ViewBag.TotalSUM_NETPRICE_INCVAT = totalSUM_NETPRICE_INCVAT;
+                ViewBag.TotalNEW_TOTAL_BILL = totalNEW_TOTAL_BILL;
 
                 ViewBag.TotalBook = _trackStatusServices.GetTotalBookIndex(startDate, endDate);
                 ViewBag.TotalBookImport = _trackStatusServices.GetTotalBookImportIndex(startDate, endDate);
@@ -169,15 +188,17 @@ namespace FairControlManagement.Controllers
             }
         }
 
-
-
         public ActionResult SelectFairData(int? fairId, string startDate = null, string endDate = null, string billStart = null, string billEnd = null, string fairDesc = "", bool selectedBillDate = false, bool selectedFairDate = false)
         {
             try
             {
-          
+                int totalSUM_QTY, totalNEW_TOTAL_BILL;
+                decimal totalSUM_NEW_VAT_AMT, totalSUM_NEW_NET_PRICE_EXCVAT, totalSUM_NETPRICE_INCVAT;
+
                 var response = _trackStatusServices.SelectFairData(
-                    fairId, startDate, endDate, billStart, billEnd, fairDesc, selectedBillDate, selectedFairDate);
+                    fairId, startDate, endDate, billStart, billEnd, fairDesc, selectedBillDate, selectedFairDate, out totalSUM_QTY,out totalSUM_NEW_VAT_AMT,out totalSUM_NEW_NET_PRICE_EXCVAT,
+                    out totalSUM_NETPRICE_INCVAT,
+                    out totalNEW_TOTAL_BILL);
 
                 ViewBag.TotalBook = response.TotalBook;
                 ViewBag.TotalBookImport = response.TotalBookImport;
@@ -190,6 +211,14 @@ namespace FairControlManagement.Controllers
                 ViewBag.billEnd = billEnd;
                 ViewBag.SelectedFairDesc = fairDesc;
                 ViewBag.SelectedFairId = fairId;
+
+                //sum total
+                ViewBag.TotalSUM_QTY = totalSUM_QTY;
+                ViewBag.TotalSUM_NEW_VAT_AMT = totalSUM_NEW_VAT_AMT;
+                ViewBag.TotalSUM_NEW_NET_PRICE_EXCVAT = totalSUM_NEW_NET_PRICE_EXCVAT;
+                ViewBag.TotalSUM_NETPRICE_INCVAT = totalSUM_NETPRICE_INCVAT;
+                ViewBag.TotalNEW_TOTAL_BILL = totalNEW_TOTAL_BILL;
+
 
 
 
@@ -235,7 +264,12 @@ namespace FairControlManagement.Controllers
             if (string.IsNullOrEmpty(endDate))
                 endDate = DateTime.Now.ToString("dd/MM/yyyy");
 
-            var data = _trackStatusServices.SelectFairData(fairId, startDate, endDate, billStart, billEnd, fairDesc, selectedBillDate, selectedFairDate);
+            int totalSUM_QTY, totalNEW_TOTAL_BILL;
+            decimal totalSUM_NEW_VAT_AMT, totalSUM_NEW_NET_PRICE_EXCVAT, totalSUM_NETPRICE_INCVAT;
+
+            var data = _trackStatusServices.SelectFairData(fairId, startDate, endDate, billStart, billEnd, fairDesc, selectedBillDate, selectedFairDate, out totalSUM_QTY, out totalSUM_NEW_VAT_AMT, out totalSUM_NEW_NET_PRICE_EXCVAT,
+                    out totalSUM_NETPRICE_INCVAT,
+                    out totalNEW_TOTAL_BILL);
 
           
             data = _trackStatusServices.FilterFairDataByStatus(data, status, fairId);
@@ -254,6 +288,14 @@ namespace FairControlManagement.Controllers
             ViewBag.SelectedStatus = status;
             ViewBag.SelectedFairId = fairId;
             ViewBag.FairList = data.selectFairItems;
+
+            //sum total 
+            ViewBag.TotalSUM_QTY = data.FairData.Sum(x => x.SUM_QTY);
+            ViewBag.TotalSUM_NEW_VAT_AMT = data.FairData.Sum(x => x.SUM_NEW_VAT_AMT);
+            ViewBag.TotalSUM_NEW_NET_PRICE_EXCVAT = data.FairData.Sum(x => x.SUM_NEW_NET_PRICE_EXCVAT);
+            ViewBag.TotalSUM_NETPRICE_INCVAT = data.FairData.Sum(x => x.SUM_NETPRICE_INCVAT);
+            ViewBag.TotalNEW_TOTAL_BILL = data.FairData.Sum(x => x.NEW_TOTAL_BILL);
+
 
             return View("Index", data);
         }

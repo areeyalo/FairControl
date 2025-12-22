@@ -17,8 +17,20 @@ namespace FairControlManagement.Services
             _trackStatusRepository = repository;
         }
 
-        public List<FairDataDTO> GetFairData(DateTime startDate, DateTime endDate) =>
-            _trackStatusRepository.GetFairData(startDate, endDate);
+        public List<FairDataDTO> GetFairData(DateTime startDate,DateTime endDate,out int totalSUM_QTY,out decimal totalSUM_NEW_VAT_AMT,
+            out decimal totalSUM_NEW_NET_PRICE_EXCVAT,out decimal totalSUM_NETPRICE_INCVAT,out int totalNEW_TOTAL_BILL)
+        {
+            return _trackStatusRepository.GetFairData(
+                startDate,
+                endDate,
+                out totalSUM_QTY,
+                out totalSUM_NEW_VAT_AMT,
+                out totalSUM_NEW_NET_PRICE_EXCVAT,
+                out totalSUM_NETPRICE_INCVAT,
+                out totalNEW_TOTAL_BILL
+            );
+        }
+
 
         public List<SelectListItem> GetFairs(DateTime? startDate = null, DateTime? endDate = null, string fairDesc = "") =>
             _trackStatusRepository.GetFairs(startDate, endDate, fairDesc);
@@ -46,15 +58,21 @@ namespace FairControlManagement.Services
 
 
 
-        public UploadFairData SelectFairData(int? fairId, string startDate, string endDate,string billStart, string billEnd, string fairDesc,bool selectedBillDate, bool selectedFairDate)
+        public UploadFairData SelectFairData(int? fairId, string startDate, string endDate,string billStart, string billEnd, string fairDesc,bool selectedBillDate, bool selectedFairDate, out int totalSUM_QTY, out decimal totalSUM_NEW_VAT_AMT,
+          out decimal totalSUM_NEW_NET_PRICE_EXCVAT, out decimal totalSUM_NETPRICE_INCVAT, out int totalNEW_TOTAL_BILL)
         {
             return _trackStatusRepository.SelectFairData(
                 fairId, startDate, endDate,
                 billStart, billEnd, fairDesc,
-                selectedBillDate, selectedFairDate
+                selectedBillDate, selectedFairDate,
+                out totalSUM_QTY,
+                out totalSUM_NEW_VAT_AMT,
+                out totalSUM_NEW_NET_PRICE_EXCVAT,
+                out totalSUM_NETPRICE_INCVAT,
+                out totalNEW_TOTAL_BILL
             );
         }
-
+   
         public UploadFairData FilterFairDataByStatus(UploadFairData data, int? status, int fairId)
         {
             if (data == null || data.FairData == null) return data;
