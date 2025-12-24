@@ -154,8 +154,13 @@ namespace FairControlManagement.Controllers
 
                     if (result.IsTableError)
                     {
-                        TempData["ErrorTable"] = result.ErrorTableHtml;
-                        TempData["FairStatementCode"] = result.FairStatementCode;
+                        //TempData["ErrorTable"] = result.ErrorTableHtml;
+                        //TempData["FairStatementCode"] = result.FairStatementCode;
+                        HttpContext.Session.SetString("ERROR_TABLE_HTML", result.ErrorTableHtml);
+                        HttpContext.Session.SetString("ERROR_FAIR_CODE",result.FairStatementCode);
+
+                        TempData["HasErrorTable"] = true;
+
                         return RedirectToAction("Index");
                     }
 
@@ -207,21 +212,19 @@ namespace FairControlManagement.Controllers
         {
             try
             {
-                if (TempData["ErrorTable"] == null)
+                var htmlTable = HttpContext.Session.GetString("ERROR_TABLE_HTML");
+                var fairCode = HttpContext.Session.GetString("ERROR_FAIR_CODE") ?? "FAIR";
+
+                if (string.IsNullOrEmpty(htmlTable))
                 {
                     TempData["ErrorMessage"] = "ไม่มีข้อมูล ErrorTable สำหรับ Export";
                     return RedirectToAction("Index");
                 }
 
-                string htmlTable = TempData["ErrorTable"].ToString();
-                string fairCode = TempData["FairStatementCode"]?.ToString() ?? "FAIR";
-
                 var fileBytes = _downloadServices.ExportErrorTableToExcel(htmlTable, fairCode);
-                string fileName = $"{fairCode}_{DateTime.Now:ddMMyyyy}.xlsx";
-
                 return File(fileBytes,
                     "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-                    fileName);
+                    $"{fairCode}_{DateTime.Now:ddMMyyyy}.xlsx");
             }
             catch (Exception ex)
             {
@@ -230,6 +233,20 @@ namespace FairControlManagement.Controllers
                 return RedirectToAction("Index");
             }
         }
+
+
+        [HttpPost]
+        public IActionResult ClearErrorData()
+        {
+            HttpContext.Session.Remove("ERROR_TABLE_HTML");
+            HttpContext.Session.Remove("ERROR_FAIR_CODE");
+
+            TempData.Remove("HasErrorTable");
+            TempData.Remove("ErrorMessage");
+
+            return Ok();
+        }
+
 
     }
 }
