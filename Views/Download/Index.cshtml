@@ -233,24 +233,20 @@
         </div>
     </div>
 </div>
-    @{
-  
-        TempData.Keep("ErrorTable");
-    }
-    <div class="modal fade" id="errorModal" tabindex="-1" aria-labelledby="errorModalLabel" aria-hidden="true">
-        <div class="modal-dialog @(TempData["ErrorTable"] != null || TempData["ErrorMessage"] != null ? "modal-lg" : "")">
-
+    <div class="modal fade" id="errorModal" tabindex="-1">
+        <div class="modal-dialog @(TempData["HasErrorTable"] != null || TempData["ErrorMessage"] != null ? "modal-lg" : "")">
             <div class="modal-content">
+
                 <div class="modal-header bg-danger text-white">
-                    <h5 class="modal-title" id="errorModalLabel">เกิดข้อผิดพลาด</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="ปิด"></button>
+                    <h5 class="modal-title">เกิดข้อผิดพลาด</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                 </div>
 
                 <div class="modal-body" style="max-height:100vh; overflow:auto;">
-                    @if (TempData["ErrorTable"] != null)
+                    @if (TempData["HasErrorTable"] != null)
                     {
-                        <div class="table-responsive" style="max-height:80vh; overflow:auto;">
-                            @Html.Raw(TempData["ErrorTable"])
+                        <div class="table-responsive" style="max-height:80vh;">
+                            @Html.Raw(Context.Session.GetString("ERROR_TABLE_HTML"))
                         </div>
                     }
                     else if (TempData["ErrorMessage"] != null)
@@ -259,22 +255,22 @@
                     }
                 </div>
 
-
                 <div class="modal-footer">
-                    @if (TempData["ErrorTable"] != null)
+                    @if (TempData["HasErrorTable"] != null)
                     {
                         <form method="post" asp-action="ExportErrorTableToExcel">
                             <button type="submit" class="btn btn-success">
-                                <i class="bi bi-file-earmark-excel"></i> Export Excel
+                                Export Excel
                             </button>
                         </form>
                     }
-
                     <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">ปิด</button>
                 </div>
+
             </div>
         </div>
     </div>
+
 
 <div class="modal fade" id="saveModal" tabindex="-1" aria-labelledby="saveModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
@@ -386,15 +382,21 @@
 @section Scripts {
     <script>
         $(document).ready(function () {
-            var hasErrorTable = @Html.Raw(TempData["ErrorTable"] != null ? "true" : "false");
+            var hasErrorTable = @Html.Raw(TempData["HasErrorTable"] != null ? "true" : "false");
             var hasErrorMessage = @Html.Raw(TempData["ErrorMessage"] != null ? "true" : "false");
 
             if (hasErrorTable || hasErrorMessage) {
-                var modal = new bootstrap.Modal(document.getElementById('errorModal'));
+                var modalEl = document.getElementById('errorModal');
+                var modal = new bootstrap.Modal(modalEl);
                 modal.show();
+
+                modalEl.addEventListener('hidden.bs.modal', function () {
+                    fetch('@Url.Action("ClearErrorData")', { method: 'POST' });
+                });
             }
         });
     </script>
+
     <script>
         document.addEventListener("click", function(e) {
             if(e.target.matches('.download-count')) {
