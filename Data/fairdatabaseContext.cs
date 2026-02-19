@@ -137,6 +137,7 @@ public partial class fairdatabaseContext : DbContext
 
             entity.Property(e => e.TOTAL_BILL)
                 .HasColumnType("int");
+
             entity.Property(e => e.TOTAL_QTY)
                 .HasColumnType("int");
 
@@ -274,8 +275,10 @@ public partial class fairdatabaseContext : DbContext
                 .HasColumnType("int");
 
             entity.Property(e => e.BILL_DATE).HasColumnType("date");
+
             entity.Property(e => e.TOTAL_BILL)
                 .HasColumnType("int");
+
             entity.Property(e => e.TOTAL_QTY)
                 .HasColumnType("int");
 
@@ -285,6 +288,7 @@ public partial class fairdatabaseContext : DbContext
 
             entity.Property(e => e.TOTAL_BILLTAX)
               .HasColumnType("int");
+
             entity.Property(e => e.TOTAL_QTY_BILLTAX)
                .HasColumnType("int");
 
@@ -789,10 +793,6 @@ public partial class fairdatabaseContext : DbContext
 
             entity.Property(e => e.FAIR_ID)
                 .HasColumnType("int");
-
-            entity.Property(e => e.BILL_START).HasColumnType("int");
-
-            entity.Property(e => e.BILL_END).HasColumnType("int");
 
             entity.Property(e => e.BOOK_DATE)
             .HasColumnType("datetime");

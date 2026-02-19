@@ -137,6 +137,11 @@ namespace FairControlManagement.Controllers
         public async Task<IActionResult> DownloadFiles(string SaveForm, string[] selectedFairId)
         {
             string empId = HttpContext.Session.GetString("EMP_ID") ?? "Unknown";
+            if (string.IsNullOrEmpty(empId))
+            {
+
+                return RedirectToAction("Index", "Login");
+            }
             string url = HttpContext.Request.Path;
             string ip = HttpContext.Connection.RemoteIpAddress?.ToString();
 
@@ -154,8 +159,6 @@ namespace FairControlManagement.Controllers
 
                     if (result.IsTableError)
                     {
-                        //TempData["ErrorTable"] = result.ErrorTableHtml;
-                        //TempData["FairStatementCode"] = result.FairStatementCode;
                         HttpContext.Session.SetString("ERROR_TABLE_HTML", result.ErrorTableHtml);
                         HttpContext.Session.SetString("ERROR_FAIR_CODE",result.FairStatementCode);
 

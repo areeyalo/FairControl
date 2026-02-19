@@ -138,11 +138,12 @@
                     <input type="hidden" name="selectedFairDate" value="@(ViewBag.SelectedFairDate == true ? "true" : "false")" />
 
                     <div class="flex-grow-1">
-                        <label for="SelectFairId" class="form-label">Fair Name:</label>
-                        <select class="form-select select2" id="SelectFairId" name="fairId"
+                        <label for="SelectFairIds" class="form-label">Fair Name:</label>
+                        <select class="form-select select2" id="SelectFairIds" name="fairIds"
                                 onchange="this.form.submit()"
-                                asp-for="SelectFairId" asp-items="Model.selectFairItems">
-                            <option value="">Select Fair Name</option>
+                                asp-for="SelectFairIds"
+                                asp-items="Model.selectFairItems"
+                                multiple="multiple">
                         </select>
                     </div>
                 </form>
@@ -151,8 +152,8 @@
         </<div>
         <h4 class="fw-bold mt-5">ข้อมูลแสดงสถานะ</h4>
 
-        <div class="d-flex justify-content-end mb-2">
-            <form method="get" asp-action="FilterByStatus" class="d-flex align-items-center gap-2">
+            <div class="d-flex justify-content-end mb-2">
+                <form method="get" asp-action="FilterByStatus" class="d-flex align-items-center gap-2">
 
                     <input type="hidden" name="startDate" value="@ViewBag.StartDate" />
                     <input type="hidden" name="endDate" value="@ViewBag.EndDate" />
@@ -161,21 +162,33 @@
                     <input type="hidden" name="fairDesc" value="@ViewBag.SelectedFairDesc" />
                     <input type="hidden" name="selectedBillDate" value="@(ViewBag.SelectedBillDate == true ? "true" : "false")" />
                     <input type="hidden" name="selectedFairDate" value="@(ViewBag.SelectedFairDate == true ? "true" : "false")" />
-                    <input type="hidden" name="fairId" value="@ViewBag.SelectedFairId" />
+
+                    @if (ViewBag.SelectedFairIds != null)
+                    {
+                        foreach (var id in (List<int>)ViewBag.SelectedFairIds)
+                        {
+                            <input type="hidden" name="fairIds" value="@id" />
+                        }
+                    }
 
                     <div class="d-flex flex-column mb-2" style="width: 180px;">
                         <label for="statusSelect" class="form-label small text-muted">Filter by Step</label>
+
+                        @{
+                            var hasFairSelected = ViewBag.SelectedFairIds != null && ((List<int>)ViewBag.SelectedFairIds).Any();
+                        }
+
                         <select id="statusSelect" class="form-select" name="status"
                                 onchange="this.form.submit()"
-                                @(ViewBag.SelectedFairId == null || ViewBag.SelectedFairId == 0 ? "disabled" : "")>
-                            <option value="">All Steps</option> 
+                                @(hasFairSelected ? "" : "disabled")>>
+                            <option value="">All Steps</option>
                             <option value="10" selected="@(ViewBag.SelectedStatus == 10)">Import</option>
                             <option value="20" selected="@(ViewBag.SelectedStatus == 20)">Approved</option>
                             <option value="30" selected="@(ViewBag.SelectedStatus == 30)">Rejected</option>
                         </select>
                     </div>
-            </form>
-        </div>
+                </form>
+            </div>
 
             <div class="table-responsive" style="font-size : 14px;">
                 <table class="table">
@@ -205,22 +218,18 @@
                     <tbody id="fairDataTable">
                         @if (Model.FairData != null && Model.FairData.Any())
                         {
-                            var groupedData = Model.FairData
-                            .GroupBy(f => f.BOOK_ID);
+                            var groupedByFairAndBook = Model.FairData
+                            .GroupBy(f =>  f.BOOK_ID );
 
                             int rowIndex = 1;
 
-                            foreach (var group in groupedData)
+                            foreach (var group in groupedByFairAndBook)
                             {
-                               
-                                var fairGroups = group
-                                .GroupBy(f => new { f.FAIR_ID, f.STEP_ID })
-                                .OrderBy(fg => fg.Key.FAIR_ID)
-                                .ThenBy(fg => fg.Key.STEP_ID)
-                                .ToList();
+
+                                var stepGroups = group.GroupBy(f => f.STEP_ID).OrderBy(s => s.Key);
 
 
-                                foreach (var fairGroup in fairGroups)
+                                foreach (var fairGroup in stepGroups)
                                 {
                                     var totalFile = fairGroup.FirstOrDefault(f => f.FILE_NAME.Contains("TOTAL") || f.FILE_NAME.Contains("STOT"));
                                     var orderFile = fairGroup.FirstOrDefault(f => f.FILE_NAME.Contains("ORDER") || f.FILE_NAME.Contains("SORD"));
@@ -391,6 +400,18 @@
 
 
                 </table>
+                @if (Model.FairData != null && Model.FairData.Any())
+                {
+                    <div class="d-flex justify-content-end align-items-center mt-3 mb-3 gap-2">
+                        <button type="button" class="btn btn-success" onclick="exportExcelSum()">
+                            <i class="fas fa-file-excel"></i> Export Summary
+                        </button>
+
+                        <button type="button" class="btn btn-success" onclick="exportExcelDetail()">
+                            <i class="fas fa-file-excel"></i> Export Detail
+                        </button>
+                    </div>
+                }
     </div>
         </div>
         </div>

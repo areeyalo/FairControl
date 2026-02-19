@@ -138,6 +138,12 @@ namespace FairControlManagement.Controllers
         public async Task<IActionResult> Save(string SaveForm, string selectedBookIds, string ApprovedNote, string incorrectBookIds)
         {
             string empId = HttpContext.Session.GetString("EMP_ID") ?? "Unknown";
+
+            if (string.IsNullOrEmpty(empId))
+            {
+
+                return RedirectToAction("Index", "Login");
+            }
             string url = HttpContext.Request.Path;
             string ip = HttpContext.Connection.RemoteIpAddress?.ToString();
 
@@ -176,8 +182,6 @@ namespace FairControlManagement.Controllers
             }
 
             return RedirectToAction("Index");
-        }
-
-
+        }  
     }
 }

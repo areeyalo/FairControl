@@ -118,8 +118,8 @@ namespace FairControlManagement.Repositories
                 .Select(r => new ReportBookHeaderDTO
                 {
                     BOOK_ID = r.BOOK_ID,
-                    SALE_QUANTITY = r.SALE_QUANTITY,
-                    SALE_AMOUNT = r.SALE_AMOUNT,
+                    NET_QUANTITY = r.NET_QUANTITY,
+                    NET_AMOUNT = r.NET_AMOUNT,
                     TAX_TOTAL_BILL = r.TAX_TOTAL_BILL,
                     TAX_TOTAL_QTY = r.TAX_TOTAL_QTY,
                     TAX_TOTAL_AMOUNT = r.TAX_TOTAL_AMOUNT,
