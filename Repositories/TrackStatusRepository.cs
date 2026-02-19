@@ -300,13 +300,6 @@ namespace FairControlManagement.Repositories
                 .Distinct()
                 .Count();
         }
-        private DateTime? ParseDate(string date)
-        {
-            if (string.IsNullOrEmpty(date)) return null;
-            if (DateTime.TryParseExact(date, "dd/MM/yyyy", CultureInfo.InvariantCulture, DateTimeStyles.None, out DateTime parsed))
-                return parsed;
-            return null;
-        }
 
         public List<ImportTotalFile> GetImportTotalFiles(int fileId)
         {
