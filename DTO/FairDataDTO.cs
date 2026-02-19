@@ -22,7 +22,8 @@ namespace FairControlManagement.DTO
         public string APPROVED_BY { get; set; }
         public string FAIR_DESC { get; set; } 
         public string BOOK_ID { get; set; }
-
+        public string BILL_START { get; set; }
+        public string BILL_END { get; set; }
         public decimal? SUM_AMOUNT { get; set; }
         public string CUST_NAME { get; set; }
         public int TOTAL_BILLTAX { get; set; }

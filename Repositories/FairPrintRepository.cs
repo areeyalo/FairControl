@@ -95,10 +95,10 @@ namespace FairControlManagement.Repositories
                     var sql = @"
                 INSERT INTO FCM_SALES_CONSIGN_PRINT_HEADER 
                 (SALES_NO, DELIVERY_NO, SALES_ORG, DISTR_CHAN, DIVISION, SOLD_TO, PO_NUMBER, DOC_DATE,
-                TOT_REQ_QTY, TOT_NET_VALUE, TOT_VAT_VALUE, MMTYPE, MOV_PR, CREATE_ON, CREATE_BY, FAIR_ID, TOT_DLV_QTY, FAIR_NAME, TOT_ISSUE_QTY, TOT_BAL_QTY, TOT_PICKUP_QTY)
+                TOT_REQ_QTY, TOT_NET_VALUE, TOT_VAT_VALUE, MMTYPE, MOV_PR, CREATE_ON, CREATE_BY, FAIR_ID, TOT_DLV_QTY, FAIR_NAME, TOT_ISSUE_QTY, TOT_BAL_QTY, TOT_PICKUP_QTY,FAIR_STM_CODE)
                 VALUES 
                 (@SALES_NO, @DELIVERY_NO, @SALES_ORG, @DISTR_CHAN, @DIVISION, @SOLD_TO, @PO_NUMBER, @DOC_DATE,
-                @TOT_REQ_QTY, @TOT_NET_VALUE, @TOT_VAT_VALUE, @MMTYPE, @MOV_PR, @CREATE_ON, @CREATE_BY , @FAIR_ID, @TOT_DLV_QTY, @FAIR_NAME, @TOT_ISSUE_QTY, @TOT_BAL_QTY, @TOT_PICKUP_QTY)"
+                @TOT_REQ_QTY, @TOT_NET_VALUE, @TOT_VAT_VALUE, @MMTYPE, @MOV_PR, @CREATE_ON, @CREATE_BY , @FAIR_ID, @TOT_DLV_QTY, @FAIR_NAME, @TOT_ISSUE_QTY, @TOT_BAL_QTY, @TOT_PICKUP_QTY,@FAIR_STM_CODE)"
 ;
 
                 using var cmd = new SqlCommand(sql, conn, tran);
@@ -209,16 +209,20 @@ namespace FairControlManagement.Repositories
                 GROUP BY od.ITEM_SKU
             ),
             ValidConsigns AS (
-                SELECT *, ROW_NUMBER() OVER (PARTITION BY MATERIAL ORDER BY 
-                    CASE WHEN PLANT = '1200' THEN 1  
-                         WHEN PLANT = '1000' THEN 2 
-                         ELSE 3 END, SALES_NO) AS rn
-                FROM FCM_SALES_CONSIGN_PRINT_ITEM
-                WHERE SALES_NO IN (
-                    SELECT SALES_NO 
-                    FROM FCM_SALES_CONSIGN_PRINT_HEADER 
+                 SELECT 
+                  i.*, 
+                  h.FAIR_ID,    
+                  h.FAIR_STM_CODE, 
+                  h.SOLD_TO,
+                  CONVERT(VARCHAR, sch.CREATE_ON, 23) AS SALES_DATE, 
+                  ROW_NUMBER() OVER (PARTITION BY i.MATERIAL ORDER BY 
+                      CASE WHEN i.PLANT = '1200' THEN 1  
+                           WHEN i.PLANT = '1000' THEN 2 
+                           ELSE 3 END, i.SALES_NO) AS rn
+                  FROM FCM_SALES_CONSIGN_PRINT_ITEM AS i
+                  INNER JOIN FCM_SALES_CONSIGN_PRINT_HEADER AS h ON i.SALES_NO = h.SALES_NO
+                  INNER JOIN SALES_CONSIGN_HEADER sch ON i.SALES_NO = sch.SALES_CONSIGN_NO 
                     WHERE FAIR_ID IN ({fairParams})
-                )
             )
             SELECT 
                 v.MATERIAL AS ITEM_SKU,
@@ -226,6 +230,10 @@ namespace FairControlManagement.Repositories
                 v.PLANT,
                 v.STGE_LOC,
                 v.SALES_ITEM,
+                v.FAIR_ID,
+	            v.FAIR_STM_CODE,
+                v.SALES_DATE,
+	            v.SOLD_TO,
                 v.BAL_QTY
             FROM ValidConsigns v
             INNER JOIN SoldItems s ON s.ITEM_SKU = v.MATERIAL";
@@ -248,7 +256,11 @@ namespace FairControlManagement.Repositories
                     PLANT = reader["PLANT"].ToString(),
                     STGE_LOC = reader["STGE_LOC"].ToString(),
                     SALES_ITEM = reader["SALES_ITEM"] != DBNull.Value ? Convert.ToInt32(reader["SALES_ITEM"]) : 0,
-                    QTY = reader["BAL_QTY"] == DBNull.Value ? null : Convert.ToSingle(reader["BAL_QTY"])
+                    QTY = reader["BAL_QTY"] == DBNull.Value ? null : Convert.ToSingle(reader["BAL_QTY"]),
+                    FAIR_STM_CODE = reader["FAIR_STM_CODE"].ToString(),
+                    FAIR_ID = reader["FAIR_ID"] == DBNull.Value ? 0 : Convert.ToInt32(reader["FAIR_ID"]),
+                    SOLD_TO = reader["SOLD_TO"].ToString(),
+                    SALES_DATE = reader["SALES_DATE"].ToString(),
                 });
             }
 

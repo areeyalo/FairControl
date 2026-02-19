@@ -130,12 +130,12 @@ namespace FairControlManagement.Services
             .GroupBy(x => x.FAIR_STATEMENT_CODE)
             .Select(g =>
             {
-                var first = g.OrderBy(x => x.BILL_DATE).First();
-                var code = first.FAIR_STATEMENT_CODE.Trim().ToLower();
+                var latest = g.OrderByDescending(x => x.BILL_DATE).First();
+                var code = latest.FAIR_STATEMENT_CODE.Trim().ToLower();
                 return new SelectListItem
                 {
-                    Value = first.FAIR_STATEMENT_CODE,
-                    Text = $"{first.FAIR_STATEMENT_CODE} - {statementDict[code]}"
+                    Value = latest.FAIR_STATEMENT_CODE,
+                    Text = $"{latest.FAIR_STATEMENT_CODE} - {statementDict[code]}"
                 };
             })
             .OrderByDescending(x => x.Value)

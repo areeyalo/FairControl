@@ -109,6 +109,13 @@ namespace FairControlManagement.Controllers
             try
             {
                 var empId = HttpContext.Session.GetString("EMP_ID") ?? "Unknown";
+
+                if (string.IsNullOrEmpty(empId))
+                {
+                    
+                    return RedirectToAction("Index", "Login");
+                }
+
                 var url = HttpContext.Request.Path;
                 var ip = HttpContext.Connection.RemoteIpAddress?.ToString();
 
@@ -237,6 +244,11 @@ namespace FairControlManagement.Controllers
             try
             {
                 string empId = HttpContext.Session.GetString("EMP_ID") ?? "Unknown";
+                if (string.IsNullOrEmpty(empId))
+                {
+
+                    return RedirectToAction("Index", "Login");
+                }
                 string url = HttpContext.Request.Path;
                 string ip = HttpContext.Connection.RemoteIpAddress?.ToString();
 

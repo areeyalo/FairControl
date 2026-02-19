@@ -48,9 +48,7 @@ namespace FairControlManagement.Models
         [ForeignKey("STEP_ID")]
         public MasStep MasStep { get; set; }
 
-
-
-
-
+        [ForeignKey("FAIR_ID")] 
+        public virtual FairData FairData { get; set; }
     }
 }

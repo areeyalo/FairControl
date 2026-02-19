@@ -10,7 +10,9 @@
         public decimal? TAX_TOTAL_AMOUNT { get; set; }
         public int? BILL_END { get; set; }
         public int? CANCEL_BILL_COUNT { get; set; }
-        public decimal? TAX_TOTAL_VAT { get; set; }
+        public decimal? TAX_TOTAL_VAT { get; set;}
+        public decimal? NET_QUANTITY { get; set; }
+        public decimal? NET_AMOUNT { get; set; }
     }
 
 }
