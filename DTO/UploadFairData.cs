@@ -50,6 +50,7 @@ namespace FairControlManagement.DTO
 
         public int? SelectFairId { get; set; }
 
+        public List<int> SelectFairIds { get; set; } = new List<int>();
         public string? SelectFairStatementCode { get; set; }
         public bool IS_INCORRECT { get; set; }
 

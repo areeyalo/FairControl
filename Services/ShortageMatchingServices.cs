@@ -80,8 +80,12 @@ namespace FairControlManagement.Services
                             SALES_ITEM = alloc.SALES_ITEM,
                             SALES_NO = alloc.SALES_NO,
                             PLANT = alloc.PLANT,
-                            STGE_LOC = alloc.STGE_LOC
-                        });
+                            STGE_LOC = alloc.STGE_LOC,
+                            FAIR_STM_CODE = alloc.FAIR_STM_CODE,
+                            FAIR_ID = alloc.FAIR_ID,
+                            SOLD_TO = alloc.SOLD_TO,
+                            SALES_DATE = alloc.SALES_DATE
+                        }); 
 
                         requireQty -= qtyToAssign; // ลดจำนวน orderdetail(ขายจริง)
                         alloc.QTY -= qtyToAssign; //ลดจำนวน remain (คงเหลือ)
@@ -219,11 +223,13 @@ namespace FairControlManagement.Services
                     string custId = custBillGroup.Key.CUSTID ?? "UnknownCust";
                     DateTime billDate = custBillGroup.Key.BillDate ?? DateTime.Now;
                     string fileName = $"{custId}_{billDate:yyyyMMdd}_{billDate:yyyyMMdd}.txt";
+                    var minSalesDateRaw = custBillGroup.Min(d => d.SALES_DATE);
+                    var maxSalesDateRaw = custBillGroup.Max(d => d.SALES_DATE);
 
                     var memoryStream = new MemoryStream();
                     using (var writer = new StreamWriter(memoryStream, new UTF8Encoding(false), 1024, true))
                     {
-                        writer.WriteLine("BOOK|BILL|LN|BILL_DATE|PLANT|STLG|MAT-ID|QTY|PRICE|SALES_ORDER|FTAX_ID|SALES_ITEMNO");
+                        writer.WriteLine("BOOK|BILL|LN|BILL_DATE|PLANT|STLG|MAT-ID|QTY|PRICE|SALES_ORDER|FTAX_ID|SALES_ITEMNO|FAIR_STM_CODE|FAIR_ID|SOLD_TO|START_SALES_DATE|END_SALES_DATE");
 
                         var groupedByBookBill = custBillGroup.GroupBy(d => new { d.BOOK_NO, d.BILL_NO });
                         foreach (var bookBillGroup in groupedByBookBill)
@@ -240,6 +246,17 @@ namespace FairControlManagement.Services
                                 string priceFormatted = priceValue.ToString("00000000000.00");
                                 string salesItemFormatted = detail.SALES_ITEM.ToString("D6");
 
+                                string FormatDateString(object dateObj)
+                                {
+                                    if (dateObj == null || string.IsNullOrWhiteSpace(dateObj.ToString())) return "";
+                                   
+                                    if (DateTime.TryParse(dateObj.ToString(), out DateTime dt))
+                                    {
+                                        return dt.ToString("yyyyMMdd");
+                                    }
+                                    return dateObj.ToString();
+                                }
+
                                 string line = string.Join("|", new[]
                                 {
                               detail.BOOK_NO,
@@ -253,9 +270,14 @@ namespace FairControlManagement.Services
                               priceFormatted,
                               detail.SALES_NO ?? "",
                               detail.BILL_TAX_ID ?? "",
-                              salesItemFormatted
-                          });
+                              salesItemFormatted,
+                              detail.FAIR_STM_CODE,
+                              detail.FAIR_ID,
+                              detail.SOLD_TO,
+                              FormatDateString(minSalesDateRaw), 
+                              FormatDateString(maxSalesDateRaw)  
 
+                          });
                                 writer.WriteLine(line);
                                 lineCounter++;
                             }

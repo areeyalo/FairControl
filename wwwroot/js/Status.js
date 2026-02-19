@@ -149,7 +149,53 @@
         });
    
 
-    $('.select2').select2({ width: '100%' });
+      
+        $('.select2').select2({
+          placeholder: "Select Fair Name",
+          allowClear: true,
+          width: '100%'
+        });
 
+
+        window.exportExcelSum = function () {
+            processExport('/FCM/Status/ExportSummaryTableToExcel', "Generating Summary Excel...");
+        };
+
+        window.exportExcelDetail = function () {
+            processExport('/FCM/Status/ExportDatailTableToExcel', "Generating Detail Excel...");
+        };
+
+        function processExport(url, loadingMessage) {
+            const fairIds = $('.select2').val();
+            const isBillDateChecked = $('#selectBillDate').is(':checked');
+            const isFairDateChecked = $('#selectFairDate').is(':checked');
+            const status = $('#statusSelect').val();
+
+            const params = {
+                status: status,
+                fairIds: fairIds,
+                startDate: isFairDateChecked ? $('#FAIR_START_DATE').val() : "",
+                endDate: isFairDateChecked ? $('#FAIR_END_DATE').val() : "",
+                billStart: isBillDateChecked ? $('#BILL_START_DATE').val() : "",
+                billEnd: isBillDateChecked ? $('#BILL_END_DATE').val() : "",
+                fairDesc: $('#fairDesc').val()?.trim() || "",
+                selectedBillDate: isBillDateChecked,
+                selectedFairDate: isFairDateChecked
+            };
+
+            const queryString = $.param(params, true);
+
+            if (typeof showModalLoading === "function") {
+                showModalLoading(loadingMessage);
+            }
+
+            window.location.href = url + '?' + queryString;
+
+            setTimeout(() => {
+                if (typeof modalLoading !== 'undefined' && modalLoading) {
+                    modalLoading.hide();
+                }
+            }, 2000);
+        }
     });
 });

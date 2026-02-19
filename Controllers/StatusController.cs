@@ -188,7 +188,7 @@ namespace FairControlManagement.Controllers
             }
         }
 
-        public ActionResult SelectFairData(int? fairId, string startDate = null, string endDate = null, string billStart = null, string billEnd = null, string fairDesc = "", bool selectedBillDate = false, bool selectedFairDate = false)
+        public ActionResult SelectFairData(List<int> fairIds, string startDate = null, string endDate = null, string billStart = null, string billEnd = null, string fairDesc = "", bool selectedBillDate = false, bool selectedFairDate = false)
         {
             try
             {
@@ -196,7 +196,7 @@ namespace FairControlManagement.Controllers
                 decimal totalSUM_NEW_VAT_AMT, totalSUM_NEW_NET_PRICE_EXCVAT, totalSUM_NETPRICE_INCVAT;
 
                 var response = _trackStatusServices.SelectFairData(
-                    fairId, startDate, endDate, billStart, billEnd, fairDesc, selectedBillDate, selectedFairDate, out totalSUM_QTY,out totalSUM_NEW_VAT_AMT,out totalSUM_NEW_NET_PRICE_EXCVAT,
+                    fairIds, startDate, endDate, billStart, billEnd, fairDesc, selectedBillDate, selectedFairDate, out totalSUM_QTY,out totalSUM_NEW_VAT_AMT,out totalSUM_NEW_NET_PRICE_EXCVAT,
                     out totalSUM_NETPRICE_INCVAT,
                     out totalNEW_TOTAL_BILL);
 
@@ -210,7 +210,7 @@ namespace FairControlManagement.Controllers
                 ViewBag.billStart = billStart;
                 ViewBag.billEnd = billEnd;
                 ViewBag.SelectedFairDesc = fairDesc;
-                ViewBag.SelectedFairId = fairId;
+                ViewBag.SelectedFairIds = fairIds;
 
                 //sum total
                 ViewBag.TotalSUM_QTY = totalSUM_QTY;
@@ -218,9 +218,6 @@ namespace FairControlManagement.Controllers
                 ViewBag.TotalSUM_NEW_NET_PRICE_EXCVAT = totalSUM_NEW_NET_PRICE_EXCVAT;
                 ViewBag.TotalSUM_NETPRICE_INCVAT = totalSUM_NETPRICE_INCVAT;
                 ViewBag.TotalNEW_TOTAL_BILL = totalNEW_TOTAL_BILL;
-
-
-
 
                 return View("Index", response);
             }
@@ -255,7 +252,7 @@ namespace FairControlManagement.Controllers
         }
 
 
-        public ActionResult FilterByStatus(int? status, int fairId, string startDate = null, string endDate = null,
+        public ActionResult FilterByStatus(int? status, List<int> fairIds, string startDate = null, string endDate = null,
          string billStart = null, string billEnd = null, string fairDesc = "",
          bool selectedBillDate = false, bool selectedFairDate = false)
         {
@@ -267,12 +264,12 @@ namespace FairControlManagement.Controllers
             int totalSUM_QTY, totalNEW_TOTAL_BILL;
             decimal totalSUM_NEW_VAT_AMT, totalSUM_NEW_NET_PRICE_EXCVAT, totalSUM_NETPRICE_INCVAT;
 
-            var data = _trackStatusServices.SelectFairData(fairId, startDate, endDate, billStart, billEnd, fairDesc, selectedBillDate, selectedFairDate, out totalSUM_QTY, out totalSUM_NEW_VAT_AMT, out totalSUM_NEW_NET_PRICE_EXCVAT,
+            var data = _trackStatusServices.SelectFairData(fairIds, startDate, endDate, billStart, billEnd, fairDesc, selectedBillDate, selectedFairDate, out totalSUM_QTY, out totalSUM_NEW_VAT_AMT, out totalSUM_NEW_NET_PRICE_EXCVAT,
                     out totalSUM_NETPRICE_INCVAT,
                     out totalNEW_TOTAL_BILL);
 
           
-            data = _trackStatusServices.FilterFairDataByStatus(data, status, fairId);
+            data = _trackStatusServices.FilterFairDataByStatus(data, status, fairIds);
 
 
             ViewBag.TotalBook = data.TotalBook;
@@ -286,7 +283,7 @@ namespace FairControlManagement.Controllers
             ViewBag.SelectedBillDate = selectedBillDate;
             ViewBag.SelectedFairDate = selectedFairDate;
             ViewBag.SelectedStatus = status;
-            ViewBag.SelectedFairId = fairId;
+            ViewBag.SelectedFairIds = fairIds;
             ViewBag.FairList = data.selectFairItems;
 
             //sum total 
@@ -299,6 +296,140 @@ namespace FairControlManagement.Controllers
 
             return View("Index", data);
         }
-    }
 
+        [HttpGet]
+        public IActionResult ExportSummaryTableToExcel(int? status, List<int> fairIds, string startDate, string endDate, string billStart, string billEnd, string fairDesc, bool selectedBillDate, bool selectedFairDate)
+        {
+            try
+            {
+                int totalSUM_QTY, totalNEW_TOTAL_BILL;
+                decimal totalSUM_NEW_VAT_AMT, totalSUM_NEW_NET_PRICE_EXCVAT, totalSUM_NETPRICE_INCVAT;
+                List<FairDataDTO> exportData;
+
+                bool hasIds = fairIds != null && fairIds.Count > 0;
+                bool hasFairDate = !string.IsNullOrWhiteSpace(startDate) && !string.IsNullOrWhiteSpace(endDate);
+                bool hasBillDate = !string.IsNullOrWhiteSpace(billStart) && !string.IsNullOrWhiteSpace(billEnd);
+                bool hasDesc = !string.IsNullOrWhiteSpace(fairDesc);
+
+                bool isFiltering = hasIds || (hasFairDate && selectedFairDate) || (hasBillDate && selectedBillDate) || hasDesc;
+
+                if (!isFiltering)
+                {
+                    var defStart = DateTime.Now.AddMonths(-1);
+                    var defEnd = DateTime.Now;
+
+                    exportData = _trackStatusServices.GetFairData(
+                        defStart, defEnd,
+                        out totalSUM_QTY, out totalSUM_NEW_VAT_AMT, out totalSUM_NEW_NET_PRICE_EXCVAT,
+                        out totalSUM_NETPRICE_INCVAT, out totalNEW_TOTAL_BILL);
+                }
+                else
+                {
+                    var response = _trackStatusServices.SelectFairData(
+                        fairIds, startDate, endDate, billStart, billEnd, fairDesc, selectedBillDate, selectedFairDate,
+                        out totalSUM_QTY, out totalSUM_NEW_VAT_AMT, out totalSUM_NEW_NET_PRICE_EXCVAT,
+                        out totalSUM_NETPRICE_INCVAT, out totalNEW_TOTAL_BILL);
+
+                  
+                    if (status.HasValue)
+                    {
+                        var filteredResponse = _trackStatusServices.FilterFairDataByStatus(response, status, fairIds);
+                        exportData = filteredResponse.FairData;
+
+                       
+                        totalSUM_QTY = (int)exportData.Sum(x => x.SUM_QTY ?? 0);
+                        totalSUM_NEW_VAT_AMT = exportData.Sum(x => x.SUM_NEW_VAT_AMT ?? 0);
+                        totalSUM_NEW_NET_PRICE_EXCVAT = exportData.Sum(x => x.SUM_NEW_NET_PRICE_EXCVAT ?? 0);
+                        totalSUM_NETPRICE_INCVAT = exportData.Sum(x => x.SUM_NETPRICE_INCVAT ?? 0);
+                        totalNEW_TOTAL_BILL = (int)exportData.Sum(x => x.NEW_TOTAL_BILL ?? 0);
+                    }
+                    else
+                    {
+                        exportData = response.FairData;
+                    }
+
+                }
+
+                if (exportData == null || !exportData.Any())
+                {
+                    TempData["ErrorMessage"] = "ไม่พบข้อมูลสำหรับ Export";
+                    return RedirectToAction("Index");
+                }
+
+                var fileBytes = _trackStatusServices.ExportSummaryDataToExcel(
+                    exportData, totalSUM_QTY, totalSUM_NEW_VAT_AMT,
+                    totalSUM_NEW_NET_PRICE_EXCVAT, totalSUM_NETPRICE_INCVAT, totalNEW_TOTAL_BILL);
+
+                return File(fileBytes,
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                    $"FairSummary_{DateTime.Now:ddMMyyyy}.xlsx");
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Export Summary Excel Error");
+                TempData["ErrorMessage"] = "เกิดข้อผิดพลาดในการส่งออกข้อมูล";
+                return RedirectToAction("Index");
+            }
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> ExportDatailTableToExcel(int? status, List<int> fairIds, string startDate, string endDate, string billStart, string billEnd, string fairDesc, bool selectedBillDate, bool selectedFairDate)
+        {
+            try
+            {
+                List<FairDataDTO> exportData;
+
+   
+                bool hasIds = fairIds != null && fairIds.Count > 0;
+                bool hasFairDate = !string.IsNullOrWhiteSpace(startDate) && !string.IsNullOrWhiteSpace(endDate);
+                bool hasBillDate = !string.IsNullOrWhiteSpace(billStart) && !string.IsNullOrWhiteSpace(billEnd);
+                bool hasDesc = !string.IsNullOrWhiteSpace(fairDesc);
+
+                bool isFiltering = hasIds || (hasFairDate && selectedFairDate) || (hasBillDate && selectedBillDate) || hasDesc;
+
+                if (!isFiltering)
+                {
+                    
+                    var defStart = DateTime.Now.AddMonths(-1).ToString("dd/MM/yyyy");
+                    var defEnd = DateTime.Now.ToString("dd/MM/yyyy");
+
+                   
+                    exportData = await _trackStatusServices.GetExportDataAsync(
+                        null, defStart, defEnd, null, null, null, false, true);
+                }
+                else
+                {
+                   
+                    exportData = await _trackStatusServices.GetExportDataAsync(
+                        fairIds, startDate, endDate, billStart, billEnd, fairDesc, selectedBillDate, selectedFairDate);
+                }
+
+          
+                if (status.HasValue)
+                {
+                    exportData = exportData.Where(x => x.STEP_ID == status).ToList();
+                }
+
+             
+                if (exportData == null || !exportData.Any())
+                {
+                    TempData["ErrorMessage"] = "ไม่พบข้อมูลสำหรับ Export";
+                    return RedirectToAction("Index");
+                }
+
+          
+                var fileBytes = _trackStatusServices.ExportDetailDataToExcel(exportData);
+
+                return File(fileBytes,
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                    $"FairDetail_{DateTime.Now:ddMMyyyy}.xlsx");
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Export Detail Excel Error");
+                TempData["ErrorMessage"] = "เกิดข้อผิดพลาดในการส่งออกข้อมูล";
+                return RedirectToAction("Index");
+            }
+        }
+    }
 }
