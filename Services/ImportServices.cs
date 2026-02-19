@@ -160,7 +160,8 @@ namespace FairControlManagement.Services
                             validationMessage += "❌ Total SumAmount ไม่ตรงกัน <br/>";
                     }
 
-                    if (bookTotalList.Any() && bookTaxList.Any())
+
+                    if (bookTotalList.Any(t => !string.IsNullOrWhiteSpace(t.BILL_TAX_ID)))
                     {
                         int? totalQtyTax = bookTotalList
                             .Where(t => !string.IsNullOrWhiteSpace(t.BILL_TAX_ID))
@@ -174,7 +175,8 @@ namespace FairControlManagement.Services
                             validationMessage += "❌ TotalQty BillTax ไม่ตรงกัน <br/>";
                     }
 
-                    if (bookTotalList.Any() && bookTaxList.Any())
+
+                    if (bookTotalList.Any(t => !string.IsNullOrWhiteSpace(t.BILL_TAX_ID)))
                     {
                         int billTotal = bookTotalList.Count(t => !string.IsNullOrWhiteSpace(t.BILL_TAX_ID));
                         int billTax = bookTaxList.Count(t => !string.IsNullOrWhiteSpace(t.BILL_TAX_ID));
@@ -183,7 +185,8 @@ namespace FairControlManagement.Services
                             validationMessage += "❌ Total BillTax ไม่ตรงกัน <br/>";
                     }
 
-                    if (bookTotalList.Any() && bookTaxList.Any())
+      
+                    if (bookTotalList.Any(t => !string.IsNullOrWhiteSpace(t.BILL_TAX_ID)))
                     {
                         decimal sumBillTotal = bookTotalList
                             .Where(t => !string.IsNullOrWhiteSpace(t.BILL_TAX_ID))
