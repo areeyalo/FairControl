@@ -213,9 +213,9 @@
                                         <td>@item.BOOK_ID</td>
                                         <td>@item.BILL_START to @item.BILL_END</td>
                                         <td>@item.BOOK_DATE.ToString("dd/MM/yyyy HH:mm:ss")</td>
-                                        <td class="text-end" style="background: #fff2c4;">@item.SALE_QUANTITY.ToString("#,##0")
+                                        <td class="text-end" style="background: #fff2c4;">@item.NET_QUANTITY.ToString("#,##0")
                                         </td>
-                                        <td class="text-end" style="background: #fff2c4;">@item.SALE_AMOUNT.ToString("#,##0.00")
+                                        <td class="text-end" style="background: #fff2c4;">@item.NET_AMOUNT.ToString("#,##0.00")
                                         </td>
                                         <td class="text-end" style="background: #d1fff5;">
                                             @if (Model.ReportProductHeader?.Count > 0)
@@ -226,7 +226,7 @@
                                                 {
                                                     @if (item.BOOK_ID == pItem.BOOK_ID)
                                                     {
-                                                        if (item.SALE_QUANTITY != pItem.TOTAL_QTY)
+                                                        if (item.NET_QUANTITY != pItem.TOTAL_QTY)
                                                         {
                                                             <span style="color: red; font-weight:bold;">
                                                                 @pItem.TOTAL_QTY.ToString("#,##0")</span>
@@ -252,7 +252,7 @@
                                                 {
                                                     @if (item.BOOK_ID == pItem.BOOK_ID)
                                                     {
-                                                        if (item.SALE_AMOUNT != pItem.TOTAL_AMOUNT)
+                                                        if (item.NET_AMOUNT != pItem.TOTAL_AMOUNT)
                                                         {
                                                             <span style="color: red; font-weight: bold;">
                                                                 @pItem.TOTAL_AMOUNT.ToString("#,##0.00")</span>
@@ -303,8 +303,8 @@
 
 
                                     row_num++;
-                                    total_qty += item.SALE_QUANTITY;
-                                    total_amount += item.SALE_AMOUNT;
+                                    total_qty += item.NET_QUANTITY;
+                                    total_amount += item.NET_AMOUNT;
                                 }
                             </tbody>
                             <tfoot>
