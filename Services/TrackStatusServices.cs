@@ -387,11 +387,17 @@ namespace FairControlManagement.Services
             return data;
         }
 
-        public DateTime? ParseDate(string date)  
+        public DateTime? ParseDate(string date)
         {
             if (string.IsNullOrEmpty(date)) return null;
-            if (DateTime.TryParseExact(date, "dd/MM/yyyy", CultureInfo.InvariantCulture, DateTimeStyles.None, out DateTime parsed))
+
+            string[] formats = { "dd/MM/yyyy", "yyyy-MM-dd", "MM/dd/yyyy" };
+
+            if (DateTime.TryParseExact(date, formats, CultureInfo.InvariantCulture, DateTimeStyles.None, out DateTime parsed))
+            {
                 return parsed;
+            }
+
             return null;
         }
 
@@ -421,44 +427,10 @@ namespace FairControlManagement.Services
         public async Task<List<FairDataDTO>> GetExportDataAsync(List<int> fairIds,string startDate,string endDate,string billStart, string billEnd,string fairDesc,bool selectedBillDate,bool selectedFairDate)
         {
 
-            DateTime? startF = null, endF = null, startB = null, endB = null;
-            string dateFormat = "dd/MM/yyyy";
-
-            if (selectedFairDate)
-            {
-          
-                if (!string.IsNullOrEmpty(startDate))
-                {
-                    if (DateTime.TryParseExact(startDate.Trim(), dateFormat, CultureInfo.InvariantCulture, DateTimeStyles.None, out var sf))
-                        startF = sf;
-                    else
-                        
-                        if (DateTime.TryParse(startDate, out var sfBackup)) startF = sfBackup;
-                }
-
-                if (!string.IsNullOrEmpty(endDate))
-                {
-                    if (DateTime.TryParseExact(endDate.Trim(), dateFormat, CultureInfo.InvariantCulture, DateTimeStyles.None, out var ef))
-                        endF = ef;
-                    else
-                        if (DateTime.TryParse(endDate, out var efBackup)) endF = efBackup;
-                }
-            }
-
-            if (selectedBillDate)
-            {
-                if (!string.IsNullOrEmpty(billStart))
-                {
-                    if (DateTime.TryParseExact(billStart.Trim(), dateFormat, CultureInfo.InvariantCulture, DateTimeStyles.None, out var sb)) startB = sb;
-                    else if (DateTime.TryParse(billStart, out var sbBackup)) startB = sbBackup;
-                }
-
-                if (!string.IsNullOrEmpty(billEnd))
-                {
-                    if (DateTime.TryParseExact(billEnd.Trim(), dateFormat, CultureInfo.InvariantCulture, DateTimeStyles.None, out var eb)) endB = eb;
-                    else if (DateTime.TryParse(billEnd, out var ebBackup)) endB = ebBackup;
-                }
-            }
+            DateTime? startF = selectedFairDate ? ParseDate(startDate) : null;
+            DateTime? endF = selectedFairDate ? ParseDate(endDate) : null;
+            DateTime? startB = selectedBillDate ? ParseDate(billStart) : null;
+            DateTime? endB = selectedBillDate ? ParseDate(billEnd) : null;
 
 
             var uploadsFiles = await _trackStatusRepository.GetUploadsFilesByMultipleFairsAsync(
