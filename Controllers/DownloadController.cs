@@ -84,6 +84,13 @@ namespace FairControlManagement.Controllers
 
         public IActionResult Search(DateTime? startDate = null, DateTime? endDate = null, string fairStatementCode = "")
         {
+            var empId = HttpContext.Session.GetString("EMP_ID");
+
+            if (string.IsNullOrEmpty(empId))
+            {
+
+                return RedirectToAction("Index", "Login");
+            }
             try
             {
                 var fairs = _downloadServices.SearchFairList(startDate, endDate);
@@ -111,6 +118,13 @@ namespace FairControlManagement.Controllers
         [HttpGet]
         public IActionResult SelectFairStatementCode(int fairId, string fairStatementCode, string startDate, string endDate)
         {
+            var empId = HttpContext.Session.GetString("EMP_ID");
+
+            if (string.IsNullOrEmpty(empId))
+            {
+
+                return RedirectToAction("Index", "Login");
+            }
             try
             {
                 var response = _fairstatementServices.GetFairStatementData(
@@ -136,7 +150,7 @@ namespace FairControlManagement.Controllers
         [HttpPost]
         public async Task<IActionResult> DownloadFiles(string SaveForm, string[] selectedFairId)
         {
-            string empId = HttpContext.Session.GetString("EMP_ID") ?? "Unknown";
+            var empId = HttpContext.Session.GetString("EMP_ID");
             if (string.IsNullOrEmpty(empId))
             {
 
@@ -213,6 +227,13 @@ namespace FairControlManagement.Controllers
         [HttpPost]
         public IActionResult ExportErrorTableToExcel()
         {
+            var empId = HttpContext.Session.GetString("EMP_ID");
+
+            if (string.IsNullOrEmpty(empId))
+            {
+
+                return RedirectToAction("Index", "Login");
+            }
             try
             {
                 var htmlTable = HttpContext.Session.GetString("ERROR_TABLE_HTML");

@@ -67,6 +67,13 @@ namespace FairControlManagement.Controllers
 
         public async Task<IActionResult> Search(DateTime? startDate = null, DateTime? endDate = null, string fairDesc = "")
         {
+            var empId = HttpContext.Session.GetString("EMP_ID");
+
+            if (string.IsNullOrEmpty(empId))
+            {
+
+                return RedirectToAction("Index", "Login");
+            }
             var fairs = await _approvedServices.SearchFairsAsync(startDate, endDate, fairDesc);
 
             ViewBag.TotalBill = "0";
@@ -84,6 +91,13 @@ namespace FairControlManagement.Controllers
 
         public async Task<IActionResult> SelectFairData(int fairId, string startDate = null, string endDate = null, string fairDesc = "")
         {
+            var empId = HttpContext.Session.GetString("EMP_ID");
+
+            if (string.IsNullOrEmpty(empId))
+            {
+
+                return RedirectToAction("Index", "Login");
+            }
             try
             {
                 var (fairData, selectFairItems, totalBill, totalQty, totalAmount, totalBillTax)= await _approvedServices.GetFairDataAsync(fairId, startDate, endDate, fairDesc);
@@ -120,9 +134,6 @@ namespace FairControlManagement.Controllers
             }
         }
 
-
-
-
         public async Task<IActionResult> GetFileDetail(int fileId, string fileType)
         {
             var model = await _approvedServices.GetFileDetailAsync(fileId, fileType);
@@ -137,13 +148,14 @@ namespace FairControlManagement.Controllers
         [HttpPost]
         public async Task<IActionResult> Save(string SaveForm, string selectedBookIds, string ApprovedNote, string incorrectBookIds)
         {
-            string empId = HttpContext.Session.GetString("EMP_ID") ?? "Unknown";
+            var empId = HttpContext.Session.GetString("EMP_ID");
 
             if (string.IsNullOrEmpty(empId))
             {
 
                 return RedirectToAction("Index", "Login");
             }
+
             string url = HttpContext.Request.Path;
             string ip = HttpContext.Connection.RemoteIpAddress?.ToString();
 
@@ -165,9 +177,15 @@ namespace FairControlManagement.Controllers
         [HttpPost]
         public async Task<IActionResult> RejectData(string selectedBookIds, string rejectNote)
         {
-            string empId = HttpContext.Session.GetString("EMP_ID") ?? "Unknown";
+            var empId = HttpContext.Session.GetString("EMP_ID");
             string url = HttpContext.Request.Path;
             string ip = HttpContext.Connection.RemoteIpAddress?.ToString();
+
+            if (string.IsNullOrEmpty(empId))
+            {
+
+                return RedirectToAction("Index", "Login");
+            }
 
             try
             {

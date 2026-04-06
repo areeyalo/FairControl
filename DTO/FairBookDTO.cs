@@ -10,5 +10,7 @@
 
         public string? COM_TYPE_CODE { get; set; }
         public DateTime? ACTIVEDATE { get; set; }
+
+        public int? COM_TYPE_ID { get; set; }
     }
 }

@@ -4,8 +4,6 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace FairControlManagement.Models
 {
-
-
     [Table("FCM_ORDER_DETAIL")]
     public class ImportOrderFile
     {
@@ -33,7 +31,4 @@ namespace FairControlManagement.Models
         [ForeignKey("FILE_ID")]
         public UploadsFile UploadsFile { get; set; }
     }
-
-
-
 }

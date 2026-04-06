@@ -1,6 +1,6 @@
 ﻿using Microsoft.VisualBasic;
 
-namespace FairControlManagement.Models
+namespace FairControlManagement.DTO
 {
     public class SaleConsign
     {
