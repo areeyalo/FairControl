@@ -47,7 +47,7 @@ namespace FairControlManagement.Repositories
                 var fairId_ = new SqlParameter("@fairId", fairId);
 
                 return await _fairContext.FairBookDTO
-                                   .FromSqlRaw(@"SELECT FAIR_ID, COM_ID, COM_STATUS, BOOK_ID , YEAR, COM_TYPE_CODE, ACTIVEDATE
+                                   .FromSqlRaw(@"SELECT FAIR_ID, COM_ID, COM_STATUS, BOOK_ID , YEAR, COM_TYPE_CODE, ACTIVEDATE, CT.COM_TYPE_ID
                                                 FROM FAIR_COM AS FC
                                                 INNER JOIN FAIR_BOOK AS FB
                                                 ON FC.FAIR_COM_ID = FB.FAIR_COM_ID
