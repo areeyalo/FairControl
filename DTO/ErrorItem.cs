@@ -1,4 +1,4 @@
-﻿namespace FairControlManagement.Models
+﻿namespace FairControlManagement.DTO
 {
     public class ErrorItem
     {

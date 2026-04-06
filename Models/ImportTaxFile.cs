@@ -33,6 +33,4 @@ namespace FairControlManagement.Models
         public UploadsFile UploadsFile { get; set; }
 
     }
-
-
 }
