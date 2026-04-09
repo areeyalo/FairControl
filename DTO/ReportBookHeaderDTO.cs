@@ -13,6 +13,7 @@
         public decimal? TAX_TOTAL_VAT { get; set;}
         public decimal? NET_QUANTITY { get; set; }
         public decimal? NET_AMOUNT { get; set; }
-    }
 
+        public int FAIR_ID { get; set; }
+    }
 }

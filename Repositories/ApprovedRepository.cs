@@ -111,12 +111,13 @@ namespace FairControlManagement.Repositories
                 .ToListAsync();
         }
 
-        public async Task<Dictionary<string, ReportBookHeaderDTO>> GetReportBookHeaderDictAsync()
+        public async Task<Dictionary<(int FairId, string BookId), ReportBookHeaderDTO>> GetReportBookHeaderDictAsync()
         {
             var list = await _context.ReportBookHeader
                .Where(r => !r.FLAG_DEL)
                 .Select(r => new ReportBookHeaderDTO
                 {
+                    FAIR_ID = r.FAIR_ID,
                     BOOK_ID = r.BOOK_ID,
                     NET_QUANTITY = r.NET_QUANTITY,
                     NET_AMOUNT = r.NET_AMOUNT,
@@ -127,11 +128,11 @@ namespace FairControlManagement.Repositories
                     CANCEL_BILL_COUNT = r.CANCEL_BILL_COUNT,
                     TAX_TOTAL_VAT = r.TAX_TOTAL_VAT
                 })
-                .ToListAsync();  
+                .ToListAsync();
 
             return list
-                .GroupBy(r => r.BOOK_ID)
-                .ToDictionary(g => g.Key, g => g.First());
+                .GroupBy(r => new { r.FAIR_ID, r.BOOK_ID })
+                .ToDictionary(g => (g.Key.FAIR_ID, g.Key.BOOK_ID), g => g.First());
         }
 
         public async Task<Dictionary<string, decimal>> GetOrderItemSummaryAsync()

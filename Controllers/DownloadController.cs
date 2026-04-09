@@ -193,10 +193,17 @@ namespace FairControlManagement.Controllers
                 string exportDir = Path.Combine(_env.WebRootPath, "TempFiles");
                 Directory.CreateDirectory(exportDir);
 
-                foreach (var file in result.GeneratedFilePathsTemp.Concat(result.GeneratedFilePathsTax))
+                var allFiles = result.GeneratedFilePathsTemp
+                    .Concat(result.GeneratedFilePathsTax)
+                    .Concat(result.SummaryFilePaths);
+
+                foreach (var file in allFiles)
                 {
+
                     file.Stream.Position = 0;
+
                     string filePath = Path.Combine(exportDir, file.FileName);
+
                     using (var fileStream = new FileStream(filePath, FileMode.Create, FileAccess.Write))
                     {
                         await file.Stream.CopyToAsync(fileStream);
@@ -204,7 +211,6 @@ namespace FairControlManagement.Controllers
 
                     string fileUrl = Url.Content($"~/TempFiles/{file.FileName}");
                     downloadFileUrls.Add(fileUrl);
-          
                 }
 
                 await _fairPrintServices.LogDownloadAsync(result.UpdatedOrderDetails, result.FairsIds, empId, url, ip);

@@ -221,6 +221,7 @@ namespace FairControlManagement.Services
                     UpdatedOrderDetails = check.UpdatedOrderDetails,
                     GeneratedFilePathsTemp = check.GeneratedFilePathsTemp,
                     GeneratedFilePathsTax = check.GeneratedFilePathsTax,
+                    SummaryFilePaths = check.SummaryFilePaths,
                     FairsIds = fairIds
                 };
 

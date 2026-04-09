@@ -13,7 +13,7 @@ namespace FairControlManagement.Interfaces
         Task<FairData?> GetFairAsync(int fairId);
         Task<List<UsersName>> GetActiveEmployeesAsync();
         Task<List<ImportTotalFile>> GetImportTotalFilesAsync();
-        Task<Dictionary<string, ReportBookHeaderDTO>> GetReportBookHeaderDictAsync();
+        Task<Dictionary<(int FairId, string BookId), ReportBookHeaderDTO>> GetReportBookHeaderDictAsync();
         Task<Dictionary<string, decimal>> GetOrderItemSummaryAsync();
 
         Task ApproveBooksAsync(IEnumerable<string> bookIds, IEnumerable<string> incorrectBookIds, string approvedNote, string empId);

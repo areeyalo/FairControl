@@ -108,7 +108,7 @@ namespace FairControlManagement.Services
                     var taxFile = group.FirstOrDefault(f => f.FILE_NAME.Contains("TAX") || f.FILE_NAME.Contains("STAX"));
 
                     var bookTotalList = filesTotalList.Where(t => t.BOOK_NO == bookId).ToList();
-                    reportHeaders.TryGetValue(bookId, out var reportHeader);
+                    reportHeaders.TryGetValue((fairId, bookId), out var reportHeader);
 
                     var emp = employees.FirstOrDefault(e => e.EMP_ID == totalFile.CREATED_BY);
                     string createdByName = emp != null ? $"{totalFile.CREATED_BY} - {emp.EMP_NAME} {emp.EMP_SURNAME}" : totalFile.CREATED_BY;
@@ -122,7 +122,6 @@ namespace FairControlManagement.Services
                                     statementDict.ContainsKey((totalFile.FAIR_STATEMENT_CODE ?? "").Trim().ToLower())
                                         ? $"{(totalFile.FAIR_STATEMENT_CODE ?? "").Trim().ToLower()} - {statementDict[(totalFile.FAIR_STATEMENT_CODE ?? "").Trim().ToLower()]}"
                                         : totalFile.FAIR_STATEMENT_CODE ?? "-",
-
                         CUSTID =
                                     customersDict.ContainsKey(totalFile.CUSTID)
                                         ? $"{totalFile.CUSTID} - {customersDict[totalFile.CUSTID]}"
