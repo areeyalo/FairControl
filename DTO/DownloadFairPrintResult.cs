@@ -13,6 +13,8 @@ namespace FairControlManagement.DTO
         public List<dynamic> UpdatedOrderDetails { get; set; } = new();
         public List<GeneratedFile> GeneratedFilePathsTemp { get; set; } = new();
         public List<GeneratedFile> GeneratedFilePathsTax { get; set; } = new();
+
+        public List<GeneratedFile> SummaryFilePaths { get; set; } = new();
         public List<int> FairsIds { get; set; } = new();
 
         public static DownloadFairPrintResult Success() => new() { IsSuccess = true };

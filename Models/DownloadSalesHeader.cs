@@ -3,9 +3,6 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace FairControlManagement.Models
 {
-
-
-
     [Table("FCM_DOWNLOADTEXT_HEADER")]
     public class DownloadSalesHeader
     {
@@ -25,7 +22,5 @@ namespace FairControlManagement.Models
         public decimal TOT_VAT { get; set; }
 
         public string BOOK_NO { get; set; }
-
-
     }
 }

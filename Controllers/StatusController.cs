@@ -114,6 +114,13 @@ namespace FairControlManagement.Controllers
         [HttpGet]
         public IActionResult SearchFairDate(DateTime? startDate = null, DateTime? endDate = null, string fairDesc = "")
         {
+            var empId = HttpContext.Session.GetString("EMP_ID");
+
+            if (string.IsNullOrEmpty(empId))
+            {
+
+                return RedirectToAction("Index", "Login");
+            }
             try
             {
                 var fairs = _trackStatusServices.GetFairs(startDate, endDate, fairDesc);
@@ -153,6 +160,13 @@ namespace FairControlManagement.Controllers
         [HttpGet]
         public IActionResult SearchBillDate(DateTime? billStart = null, DateTime? billEnd = null, string fairDesc = "")
         {
+            var empId = HttpContext.Session.GetString("EMP_ID");
+
+            if (string.IsNullOrEmpty(empId))
+            {
+
+                return RedirectToAction("Index", "Login");
+            }
             try
             {
                 var fairs = _trackStatusServices.GetFairsByBillDate(billStart, billEnd, fairDesc);
@@ -190,6 +204,13 @@ namespace FairControlManagement.Controllers
 
         public ActionResult SelectFairData(List<int> fairIds, string startDate = null, string endDate = null, string billStart = null, string billEnd = null, string fairDesc = "", bool selectedBillDate = false, bool selectedFairDate = false)
         {
+            var empId = HttpContext.Session.GetString("EMP_ID");
+
+            if (string.IsNullOrEmpty(empId))
+            {
+
+                return RedirectToAction("Index", "Login");
+            }
             try
             {
                 int totalSUM_QTY, totalNEW_TOTAL_BILL;
@@ -256,6 +277,14 @@ namespace FairControlManagement.Controllers
          string billStart = null, string billEnd = null, string fairDesc = "",
          bool selectedBillDate = false, bool selectedFairDate = false)
         {
+            var empId = HttpContext.Session.GetString("EMP_ID");
+
+            if (string.IsNullOrEmpty(empId))
+            {
+
+                return RedirectToAction("Index", "Login");
+            }
+
             if (string.IsNullOrEmpty(startDate))
                 startDate = DateTime.Now.AddMonths(-1).ToString("dd/MM/yyyy");
             if (string.IsNullOrEmpty(endDate))
@@ -300,6 +329,13 @@ namespace FairControlManagement.Controllers
         [HttpGet]
         public IActionResult ExportSummaryTableToExcel(int? status, List<int> fairIds, string startDate, string endDate, string billStart, string billEnd, string fairDesc, bool selectedBillDate, bool selectedFairDate)
         {
+            var empId = HttpContext.Session.GetString("EMP_ID");
+
+            if (string.IsNullOrEmpty(empId))
+            {
+
+                return RedirectToAction("Index", "Login");
+            }
             try
             {
                 int totalSUM_QTY, totalNEW_TOTAL_BILL;
@@ -375,6 +411,13 @@ namespace FairControlManagement.Controllers
         [HttpGet]
         public async Task<IActionResult> ExportDatailTableToExcel(int? status, List<int> fairIds, string startDate, string endDate, string billStart, string billEnd, string fairDesc, bool selectedBillDate, bool selectedFairDate)
         {
+            var empId = HttpContext.Session.GetString("EMP_ID");
+
+            if (string.IsNullOrEmpty(empId))
+            {
+
+                return RedirectToAction("Index", "Login");
+            }
             try
             {
                 List<FairDataDTO> exportData;

@@ -66,6 +66,13 @@ namespace FairControlManagement.Controllers
         [HttpGet]
         public IActionResult Search(DateTime? startDate = null, DateTime? endDate = null, string fairDesc = "")
         {
+            var empId = HttpContext.Session.GetString("EMP_ID");
+
+            if (string.IsNullOrEmpty(empId))
+            {
+
+                return RedirectToAction("Index", "Login");
+            }
             try
             {
                 var response = _importServices.SearchFair(startDate, endDate, fairDesc);
@@ -106,19 +113,18 @@ namespace FairControlManagement.Controllers
         [HttpPost]
         public async Task<IActionResult> Import([FromForm] UploadFairData data)
         {
+            var empId = HttpContext.Session.GetString("EMP_ID");
+            var url = HttpContext.Request.Path;
+            var ip = HttpContext.Connection.RemoteIpAddress?.ToString();
+
+            if (string.IsNullOrEmpty(empId))
+            {
+                return RedirectToAction("Index", "Login");
+            }
+
             try
             {
-                var empId = HttpContext.Session.GetString("EMP_ID") ?? "Unknown";
-
-                if (string.IsNullOrEmpty(empId))
-                {
-                    
-                    return RedirectToAction("Index", "Login");
-                }
-
-                var url = HttpContext.Request.Path;
-                var ip = HttpContext.Connection.RemoteIpAddress?.ToString();
-
+               
                 var result = await _importBookServices.ValidateUploadFilesAsync(data, empId, url, ip);
 
                 if (result.HasWarning)
@@ -189,9 +195,15 @@ namespace FairControlManagement.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Delete(string bookNo)
         {
-            string empId = HttpContext.Session.GetString("EMP_ID") ?? "Unknown";
+            var empId = HttpContext.Session.GetString("EMP_ID");
             string url = HttpContext.Request.Path;
             string ip = HttpContext.Connection.RemoteIpAddress?.ToString();
+
+            if (string.IsNullOrEmpty(empId))
+            {
+
+                return RedirectToAction("Index", "Login");
+            }
 
             try
             {
@@ -241,17 +253,18 @@ namespace FairControlManagement.Controllers
         [HttpPost("Save")]
         public async Task<IActionResult> Save()
         {
+            var empId = HttpContext.Session.GetString("EMP_ID");
+            string url = HttpContext.Request.Path;
+            string ip = HttpContext.Connection.RemoteIpAddress?.ToString();
+
+            if (string.IsNullOrEmpty(empId))
+            {
+
+                return RedirectToAction("Index", "Login");
+            }
+        
             try
             {
-                string empId = HttpContext.Session.GetString("EMP_ID") ?? "Unknown";
-                if (string.IsNullOrEmpty(empId))
-                {
-
-                    return RedirectToAction("Index", "Login");
-                }
-                string url = HttpContext.Request.Path;
-                string ip = HttpContext.Connection.RemoteIpAddress?.ToString();
-
                 var result = await _importSaveServices.SaveImportData(empId, url, ip);
 
                 if (result.HasMisMatch)
@@ -292,9 +305,6 @@ namespace FairControlManagement.Controllers
                 return RedirectToAction("Index");
             }
         }
-
-
     }
-
 }
 

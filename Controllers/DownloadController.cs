@@ -84,6 +84,13 @@ namespace FairControlManagement.Controllers
 
         public IActionResult Search(DateTime? startDate = null, DateTime? endDate = null, string fairStatementCode = "")
         {
+            var empId = HttpContext.Session.GetString("EMP_ID");
+
+            if (string.IsNullOrEmpty(empId))
+            {
+
+                return RedirectToAction("Index", "Login");
+            }
             try
             {
                 var fairs = _downloadServices.SearchFairList(startDate, endDate);
@@ -111,6 +118,13 @@ namespace FairControlManagement.Controllers
         [HttpGet]
         public IActionResult SelectFairStatementCode(int fairId, string fairStatementCode, string startDate, string endDate)
         {
+            var empId = HttpContext.Session.GetString("EMP_ID");
+
+            if (string.IsNullOrEmpty(empId))
+            {
+
+                return RedirectToAction("Index", "Login");
+            }
             try
             {
                 var response = _fairstatementServices.GetFairStatementData(
@@ -136,7 +150,7 @@ namespace FairControlManagement.Controllers
         [HttpPost]
         public async Task<IActionResult> DownloadFiles(string SaveForm, string[] selectedFairId)
         {
-            string empId = HttpContext.Session.GetString("EMP_ID") ?? "Unknown";
+            var empId = HttpContext.Session.GetString("EMP_ID");
             if (string.IsNullOrEmpty(empId))
             {
 
@@ -179,10 +193,17 @@ namespace FairControlManagement.Controllers
                 string exportDir = Path.Combine(_env.WebRootPath, "TempFiles");
                 Directory.CreateDirectory(exportDir);
 
-                foreach (var file in result.GeneratedFilePathsTemp.Concat(result.GeneratedFilePathsTax))
+                var allFiles = result.GeneratedFilePathsTemp
+                    .Concat(result.GeneratedFilePathsTax)
+                    .Concat(result.SummaryFilePaths);
+
+                foreach (var file in allFiles)
                 {
+
                     file.Stream.Position = 0;
+
                     string filePath = Path.Combine(exportDir, file.FileName);
+
                     using (var fileStream = new FileStream(filePath, FileMode.Create, FileAccess.Write))
                     {
                         await file.Stream.CopyToAsync(fileStream);
@@ -190,7 +211,6 @@ namespace FairControlManagement.Controllers
 
                     string fileUrl = Url.Content($"~/TempFiles/{file.FileName}");
                     downloadFileUrls.Add(fileUrl);
-          
                 }
 
                 await _fairPrintServices.LogDownloadAsync(result.UpdatedOrderDetails, result.FairsIds, empId, url, ip);
@@ -213,6 +233,13 @@ namespace FairControlManagement.Controllers
         [HttpPost]
         public IActionResult ExportErrorTableToExcel()
         {
+            var empId = HttpContext.Session.GetString("EMP_ID");
+
+            if (string.IsNullOrEmpty(empId))
+            {
+
+                return RedirectToAction("Index", "Login");
+            }
             try
             {
                 var htmlTable = HttpContext.Session.GetString("ERROR_TABLE_HTML");

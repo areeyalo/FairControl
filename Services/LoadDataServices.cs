@@ -1,7 +1,6 @@
 ﻿using Azure;
 using FairControlManagement.Controllers;
 using FairControlManagement.DTO;
-using FairControlManagement.Models;
 using DevFairPrintUpdate;
 using System.Data;
 using System.Globalization;

@@ -61,18 +61,17 @@ namespace FairControlManagement.Services
             var fairHeadType = await _importBookRepository.GetFairHeadTypeAsync(data.SelectFairId.Value);
             var custId = await _importBookRepository.GetCustomerIdAsync(data.SelectFairId.Value);
             var fairCode = await _importBookRepository.GetFairStatementCodeAsync(data.SelectFairId.Value);
-            var createdBy = await _importBookRepository.GetCreatedByAsync();
-
+            var fileUploaders = new Dictionary<string, string>();
             var subFolder = fairHeadType == "10" ? "TWC" : "SRP";
             var uploadsPath = PrepareUploadsPath(subFolder);
-
-
             var fileRule = GetFairHeadType(fairHeadType);
 
-
+            //ดึง book ที่เปิดไว้ตาม fairid
+            var validBookIdsInFair = await _importBookRepository.GetValidBooksByFairIdAsync(data.SelectFairId.Value);
             var duplicateBookFiles = new Dictionary<string, List<string>>();
             var bookIdFiles = new Dictionary<string, HashSet<string>>();
             bool hasNonDuplicateFiles = false;
+            var invalidBookIds = new List<string>();
 
             foreach (var file in data.files)
             {
@@ -84,11 +83,28 @@ namespace FairControlManagement.Services
                 var bookId = match.Groups[2].Value;
                 var isExistingFile = await _importBookRepository.IsFileExistingAsync(fileName);
 
+                if (!int.TryParse(bookId, out var bookIdInt))
+                {
+                    invalidBookIds.Add(bookId);
+                    continue;
+                }
+                if (!validBookIdsInFair.Any(b =>
+                     b.BOOK_ID.HasValue &&
+                     b.BOOK_ID.Value == bookIdInt))
+                {
+                    invalidBookIds.Add(bookId);
+                    continue;
+                }
                 if (isExistingFile)
                 {
                     if (!duplicateBookFiles.ContainsKey(bookId))
                         duplicateBookFiles[bookId] = new List<string>();
+
                     duplicateBookFiles[bookId].Add(fileName);
+
+                    //หา empid ที่นำเข้าไฟล์
+                    var uploader = await _importBookRepository.GetUploaderByFileNameAsync(fileName);
+                    fileUploaders[fileName] = uploader; 
                 }
                 else
                 {
@@ -110,21 +126,41 @@ namespace FairControlManagement.Services
                 .Select(kv => kv.Key)
                 .ToList();
 
+
             var warningMessages = new List<string>();
 
             if (duplicateBookFiles.Any())
             {
-                warningMessages.AddRange(duplicateBookFiles
-                    .Select(kvp => $"BOOKID {kvp.Key} ไม่สามารถอัปโหลดซ้ำได้ เนื่องจากมีข้อมูลในระบบแล้ว ถูกอัปโหลดโดยรหัสพนักงาน {createdBy}"));
+                foreach (var kvp in duplicateBookFiles)
+                {
+                    var bookId = kvp.Key;
+                    var files = kvp.Value;
+
+               
+                    var uploaderNames = files.Select(f => fileUploaders.ContainsKey(f) ? fileUploaders[f] : "ไม่ระบุชื่อ").Distinct();
+                    var uploadersStr = string.Join(", ", uploaderNames);
+
+                    warningMessages.Add($"BookID {bookId} ไม่สามารถอัปโหลดซ้ำได้ เนื่องจากถูกอัปโหลดโดย {uploadersStr}");
+                }
             }
 
             if (incompleteBookFiles.Any())
             {
                 warningMessages.AddRange(incompleteBookFiles.Select(b =>
-                    $"BOOKID {b} ไม่ครบ {fileRule.ValidPrefixes.Length} ไฟล์"));
+                    $"BookID {b} ไม่ครบ {fileRule.ValidPrefixes.Length} ไฟล์"));
             }
 
-            if (!completeBookIds.Any() && warningMessages.Any())
+            if (invalidBookIds.Any())
+            {
+                warningMessages.AddRange(
+                    invalidBookIds
+                        .Distinct()
+                        .Select(b =>
+                            $"BookID {b} ไม่ตรงกับงาน FairID {data.SelectFairId} กรุณาตรวจสอบข้อมูลอีกครั้ง")
+                );
+            }
+
+            if ((!completeBookIds.Any() && warningMessages.Any()))
             {
 
                 result.HasWarning = true;
@@ -235,129 +271,161 @@ namespace FairControlManagement.Services
 
             var filesByBookId = filesToProcess.GroupBy(f => f.BOOK_NO);
 
-
             foreach (var bookGroup in filesByBookId)
             {
-                var tempTotalList = new List<ImportTempTotalFile>();
-                var tempOrderList = new List<ImportTempOrderFile>();
-                var tempTaxList = new List<ImportTempTaxFile>();
+                using var transaction = await _context.Database.BeginTransactionAsync();
 
-                foreach (var file in bookGroup)
+                try
                 {
-                    var fileFullPath = Path.Combine(uploadsPath, file.FILE_NAME);
+                    var tempTotalList = new List<ImportTempTotalFile>();
+                    var tempOrderList = new List<ImportTempOrderFile>();
+                    var tempTaxList = new List<ImportTempTaxFile>();
 
-                    try
+                    foreach (var file in bookGroup)
                     {
-                        using var stream = new FileStream(fileFullPath, FileMode.Open, FileAccess.Read, FileShare.Read);
-                        using var reader = new StreamReader(stream, Encoding.GetEncoding("TIS-620"));
-                        var content = await reader.ReadToEndAsync();
-                        var lines = content.Split('\n');
+                        var fileFullPath = Path.Combine(uploadsPath, file.FILE_NAME);
 
-                        foreach (var line in lines)
+                        try
                         {
-                            try
+                            using var stream = new FileStream(fileFullPath, FileMode.Open, FileAccess.Read, FileShare.Read);
+                            using var reader = new StreamReader(stream, Encoding.GetEncoding("TIS-620"));
+                            var lines = (await reader.ReadToEndAsync()).Split('\n');
+                            var errorRows = new List<int>();
+                            int rowNumber = 0;
+
+                            foreach (var rawLine in lines)
                             {
-                                var fields = line.Split(',');
-                                if (fields.Length < 14) continue;
+                                rowNumber++;
+                                var line = rawLine.Trim();
+                                if (string.IsNullOrWhiteSpace(line))
+                                    continue;
 
-                                int fileId = fileDictionary.ContainsKey(file.FILE_NAME) ? fileDictionary[file.FILE_NAME] : 0;
-                                var flagDelValue = file.FLAG_DEL;
-
-                                bool isTotalFile = (fairHeadType == "10" && file.FILE_NAME.StartsWith("TOTAL", StringComparison.OrdinalIgnoreCase)) ||
-                                                   (fairHeadType == "20" && file.FILE_NAME.StartsWith("STOT", StringComparison.OrdinalIgnoreCase));
-
-                                bool isOrderFile = (fairHeadType == "10" && file.FILE_NAME.StartsWith("ORDER", StringComparison.OrdinalIgnoreCase)) ||
-                                                   (fairHeadType == "20" && file.FILE_NAME.StartsWith("SORD", StringComparison.OrdinalIgnoreCase));
-
-                                bool isTaxFile = (fairHeadType == "10" && file.FILE_NAME.StartsWith("TAX", StringComparison.OrdinalIgnoreCase)) ||
-                                                 (fairHeadType == "20" && file.FILE_NAME.StartsWith("STAX", StringComparison.OrdinalIgnoreCase));
-
-                                if (isTotalFile)
+                                try
                                 {
-                                    tempTotalList.Add(ImportTempTotalFile(fields, flagDelValue, fileId, file.FILE_NAME));
+                                    var fields = line.Split(',');
+
+                                    if (fields.Length != 14)
+                                    {
+
+                                        errorRows.Add(rowNumber);
+                                        continue;
+                                    }
+
+                                    int fileId = fileDictionary.TryGetValue(file.FILE_NAME, out var id) ? id : 0;
+                                    var flagDelValue = file.FLAG_DEL;
+
+                                    bool isTotalFile = (fairHeadType == "10" && file.FILE_NAME.StartsWith("TOTAL", StringComparison.OrdinalIgnoreCase)) ||
+                                                       (fairHeadType == "20" && file.FILE_NAME.StartsWith("STOT", StringComparison.OrdinalIgnoreCase));
+
+                                    bool isOrderFile = (fairHeadType == "10" && file.FILE_NAME.StartsWith("ORDER", StringComparison.OrdinalIgnoreCase)) ||
+                                                       (fairHeadType == "20" && file.FILE_NAME.StartsWith("SORD", StringComparison.OrdinalIgnoreCase));
+
+                                    bool isTaxFile = (fairHeadType == "10" && file.FILE_NAME.StartsWith("TAX", StringComparison.OrdinalIgnoreCase)) ||
+                                                     (fairHeadType == "20" && file.FILE_NAME.StartsWith("STAX", StringComparison.OrdinalIgnoreCase));
+
+                                    if (isTotalFile)
+                                        tempTotalList.Add(ImportTempTotalFile(fields, flagDelValue, fileId, file.FILE_NAME));
+                                    else if (isOrderFile)
+                                        tempOrderList.Add(ImportTempOrderFile(fields, flagDelValue, fileId, file.FILE_NAME));
+                                    else if (isTaxFile)
+                                        tempTaxList.Add(ImportTempTaxFile(fields, flagDelValue, fileId, file.FILE_NAME));
                                 }
-                                else if (isOrderFile)
+                                catch (Exception exLine)
                                 {
-                                    tempOrderList.Add(ImportTempOrderFile(fields, flagDelValue, fileId, file.FILE_NAME));
-                                }
-                                else if (isTaxFile)
-                                {
-                                    tempTaxList.Add(ImportTempTaxFile(fields, flagDelValue, fileId, file.FILE_NAME));
+                                    _logger.LogError(exLine, "Error processing line: {Line}", line);
                                 }
                             }
-                            catch (Exception ex)
+
+                            if (errorRows.Any())
                             {
-                                _logger.LogError(ex, "Error processing line: {Line}", line);
+                                warningMessages.Add(
+                                    $"Book {file.BOOK_NO} - File {file.FILE_NAME} แถวที่ {string.Join(",", errorRows)} มีจำนวน Field ไม่ถูกต้อง กรุณาตรวจสอบข้อมูลอีกครั้ง"
+                                );
                             }
+
+                        }
+                        catch (Exception exFile)
+                        {
+                            _logger.LogError(exFile, "Error processing file: {FileName}", file.FILE_NAME);
                         }
                     }
-                    catch (Exception ex)
+
+                   
+                    if (tempTotalList.Any())
+                        await _importBookRepository.AddTempTotalFilesAsync(tempTotalList);
+
+                    if (tempOrderList.Any())
+                        await _importBookRepository.AddTempOrderFilesAsync(tempOrderList);
+
+                    if (tempTaxList.Any())
+                        await _importBookRepository.AddTempTaxFilesAsync(tempTaxList);
+
+                    await _context.SaveChangesAsync();
+
+            
+                    var maxBillTotal = tempTotalList
+                        .Where(t => t.BILL_STATUS != "cancelled" &&
+                                    !string.IsNullOrWhiteSpace(t.BILL_NO) &&
+                                    t.BILL_NO.All(char.IsDigit))
+                        .Select(t => int.Parse(t.BILL_NO))
+                        .DefaultIfEmpty(0)
+                        .Count();
+
+                    var maxBillOrder = tempOrderList
+                        .Where(o => o.BILL_STATUS != "cancelled" &&
+                                    !string.IsNullOrWhiteSpace(o.BILL_NO) &&
+                                    o.BILL_NO.All(char.IsDigit))
+                        .GroupBy(o => o.BOOK_NO)
+                        .SelectMany(g => g.Select(o => o.BILL_NO).Distinct())
+                        .Count();
+
+                    var sumQtyTotal = tempTotalList
+                        .Where(t => t.BILL_STATUS != "cancelled")
+                        .Sum(t => t.TOTAL_QTY ?? 0);
+
+                    var sumQtyOrder = tempOrderList
+                        .Where(o => o.BILL_STATUS != "cancelled")
+                        .Sum(o => o.TOTAL_QTY ?? 0);
+
+                    var totalBillTaxCount = tempTotalList
+                        .Where(t => t.BILL_STATUS != "cancelled")
+                        .Count(t => !string.IsNullOrWhiteSpace(t.BILL_TAX_ID));
+
+                    var taxBillTaxCount = tempTaxList
+                        .Count(t => !string.IsNullOrWhiteSpace(t.BILL_TAX_ID));
+
+                    var sumTotalAmountInvatTax = tempTotalList
+                        .Where(t => t.BILL_STATUS != "cancelled" && !string.IsNullOrWhiteSpace(t.BILL_TAX_ID))
+                        .Sum(t => t.TOTAL_NETAMT_INCVAT ?? 0);
+
+                    var sumTaxNetAmount = tempTaxList
+                        .Where(t => !string.IsNullOrWhiteSpace(t.BILL_TAX_ID))
+                        .Sum(t => t.TOTAL_NETAMT_INCVAT ?? 0);
+
+                    bool isTaxDataValid = (totalBillTaxCount == taxBillTaxCount) &&
+                                          (sumTotalAmountInvatTax == sumTaxNetAmount);
+
+                    foreach (var processedFile in bookGroup)
                     {
-                        _logger.LogError(ex, "Error processing file: {FileName}", file.FILE_NAME);
-                        _context.ImportFiles.Update(file);
+                        processedFile.FILE_STATUS =
+                            (maxBillTotal == maxBillOrder &&
+                             sumQtyTotal == sumQtyOrder &&
+                             totalBillTaxCount == taxBillTaxCount &&
+                             isTaxDataValid)
+                            ? "P" : "E";
+
+                        _context.ImportFiles.Update(processedFile);
                     }
+
+                    await _context.SaveChangesAsync();
+                    await transaction.CommitAsync();
                 }
-
-
-                await _importBookRepository.AddTempTotalFilesAsync(tempTotalList);
-                await _importBookRepository.AddTempOrderFilesAsync(tempOrderList);
-                await _importBookRepository.AddTempTaxFilesAsync(tempTaxList);
-
-
-                var maxBillTotal = tempTotalList
-                    .Where(t => t.BILL_STATUS != "cancelled" &&
-                                !string.IsNullOrWhiteSpace(t.BILL_NO) &&
-                                t.BILL_NO.All(char.IsDigit))
-                    .Select(t => int.Parse(t.BILL_NO))
-                    .DefaultIfEmpty(0)
-                    .Count();
-
-                var maxBillOrder = tempOrderList
-                    .Where(o => o.BILL_STATUS != "cancelled" &&
-                                !string.IsNullOrWhiteSpace(o.BILL_NO) &&
-                                o.BILL_NO.All(char.IsDigit))
-                    .GroupBy(o => o.BOOK_NO)
-                    .SelectMany(g => g.Select(o => o.BILL_NO).Distinct())
-                    .Count();
-
-                var sumQtyTotal = tempTotalList
-                    .Where(t => t.BILL_STATUS != "cancelled")
-                    .Sum(t => t.TOTAL_QTY ?? 0);
-
-                var sumQtyOrder = tempOrderList
-                    .Where(o => o.BILL_STATUS != "cancelled")
-                    .Sum(o => o.TOTAL_QTY ?? 0);
-
-                var totalBillTaxCount = tempTotalList
-                    .Where(t => t.BILL_STATUS != "cancelled")
-                    .Count(t => !string.IsNullOrWhiteSpace(t.BILL_TAX_ID));
-
-                var taxBillTaxCount = tempTaxList.Count(t => !string.IsNullOrWhiteSpace(t.BILL_TAX_ID));
-
-                var sumTotalAmountInvatTax = tempTotalList
-                    .Where(t => t.BILL_STATUS != "cancelled" && !string.IsNullOrWhiteSpace(t.BILL_TAX_ID))
-                    .Sum(t => t.TOTAL_NETAMT_INCVAT ?? 0);
-
-                var sumTaxNetAmount = tempTaxList
-                    .Where(t => !string.IsNullOrWhiteSpace(t.BILL_TAX_ID))
-                    .Sum(t => t.TOTAL_NETAMT_INCVAT ?? 0);
-
-                bool isTaxDataValid = (totalBillTaxCount == taxBillTaxCount) &&
-                                      (sumTotalAmountInvatTax == sumTaxNetAmount);
-
-
-                foreach (var processedFile in bookGroup)
+                catch (Exception ex)
                 {
-                    processedFile.FILE_STATUS = (maxBillTotal == maxBillOrder &&
-                                                 sumQtyTotal == sumQtyOrder &&
-                                                 totalBillTaxCount == taxBillTaxCount &&
-                                                 isTaxDataValid)
-                        ? "P" : "E";
-
-                    _context.ImportFiles.Update(processedFile);
+                    await transaction.RollbackAsync();
+                    _logger.LogError(ex, "Book {BookNo} failed", bookGroup.Key);
+                    warningMessages.Add($"Book {bookGroup.Key} ประมวลผลไม่สำเร็จ");
                 }
-
-                await _context.SaveChangesAsync();
             }
 
 

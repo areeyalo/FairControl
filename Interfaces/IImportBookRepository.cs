@@ -13,7 +13,7 @@ namespace FairControlManagement.Interfaces
         Task<string> GetFairHeadTypeAsync(int fairId);
         Task<string> GetCustomerIdAsync(int fairId);
         Task<string> GetFairStatementCodeAsync(int fairId);
-        Task<string> GetCreatedByAsync();
+        Task<string> GetUploaderByFileNameAsync(string fileName);
         Task<bool> IsFileExistingAsync(string fileName);
         Task AddImportFilesAsync(List<ImportFile> files);
         Task<List<ImportFile>> GetFilesToProcessAsync(int fairId);
@@ -25,7 +25,8 @@ namespace FairControlManagement.Interfaces
         Task<List<ImportTempOrderFile>> AddTempOrderFilesAsync(List<ImportTempOrderFile> files);
 
         Task<List<ImportTempTaxFile>> AddTempTaxFilesAsync(List<ImportTempTaxFile> files);
-        //IDbContextTransaction BeginTransaction();
+
+        Task<List<FairBookDTO>> GetValidBooksByFairIdAsync(int fairId);
     }
 
 }

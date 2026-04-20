@@ -286,6 +286,102 @@ namespace FairControlManagement.Services
 
                     memoryStream.Position = 0;
                     generatedFilePathsTemp.Add(new GeneratedFile { FileName = fileName, Stream = memoryStream });
+
+                }
+
+                //Export sum tempfiles
+                var summaryFilePaths = new List<GeneratedFile>();
+
+                var summaryByCustomer = updatedOrderDetails.GroupBy(o => new { o.CUSTID, BillDate = o.BILL_DATE?.Date });
+
+                foreach (var custBillGroup in summaryByCustomer)
+                {
+                    string custId = custBillGroup.Key.CUSTID ?? "UnknownCust";
+                    DateTime billDate = custBillGroup.Key.BillDate ?? DateTime.Now;
+
+                    string fileName = $"SUMMARY_{custId}_{billDate:yyyyMMdd}_{billDate:yyyyMMdd}.txt";
+                    var minSalesDateRaw = custBillGroup.Min(d => d.SALES_DATE);
+                    var maxSalesDateRaw = custBillGroup.Max(d => d.SALES_DATE);
+                    var memoryStream = new MemoryStream();
+                    using (var writer = new StreamWriter(memoryStream, new UTF8Encoding(false), 1024, true))
+                    {
+                        writer.WriteLine("BOOK|BILL|LN|BILL_DATE|PLANT|STLG|MAT-ID|QTY|PRICE|SALES_ORDER|FTAX_ID|SALES_ITEMNO|FAIR_STM_CODE|FAIR_ID|SOLD_TO|START_SALES_DATE|END_SALES_DATE");
+
+
+                        var summarizedData = custBillGroup.GroupBy(d => new
+                        {
+                            d.BOOK_NO,
+                            d.BILL_NO,
+                            d.BILL_DATE,
+                            d.PLANT,
+                            d.STGE_LOC,
+                            d.ITEM_SKU,
+                            d.SALES_NO,
+                            d.BILL_TAX_ID,
+                            d.SALES_ITEM,
+                            d.FAIR_STM_CODE,
+                            d.FAIR_ID,
+                            d.SOLD_TO,
+                            Price = d.NEW_NET_PRICE_EXCVAT
+                        }).Select(g => new
+                        {
+                            Data = g.Key,
+                            TotalQty = (decimal)g.Sum(x => (decimal)Convert.ToDecimal(x.QTY ?? 0f)),
+                            TotalPrice = (decimal)g.Sum(x => (decimal)Convert.ToDecimal(x.NEW_NET_PRICE_EXCVAT ?? 0f))
+                        }).ToList();
+
+
+                        var summaryGroupedByBookBill = summarizedData.GroupBy(s => new { s.Data.BOOK_NO, s.Data.BILL_NO });
+
+                        foreach (var bookBillGroup in summaryGroupedByBookBill)
+                        {
+                            int summaryLineCounter = 1;
+                            foreach (var item in bookBillGroup)
+                            {
+                                if (summaryLineCounter > 99) summaryLineCounter = 1;
+                                string lineNo = summaryLineCounter.ToString("D2");
+
+                                string qtyFormatted = item.TotalQty.ToString("000000000.0000");
+                                decimal unitPrice = Convert.ToDecimal(item.Data.Price ?? 0f);
+                                string priceFormatted = unitPrice.ToString("00000000000.00");
+                                string salesItemFormatted = item.Data.SALES_ITEM.ToString("D6");
+
+                                string FormatDateString(object dateObj)
+                                {
+                                    if (dateObj == null || string.IsNullOrWhiteSpace(dateObj.ToString())) return "";
+                                    if (DateTime.TryParse(dateObj.ToString(), out DateTime dt)) return dt.ToString("yyyyMMdd");
+                                    return dateObj.ToString();
+                                }
+
+                                string line = string.Join("|", new[]
+                                {
+                                item.Data.BOOK_NO,
+                                item.Data.BILL_NO.PadLeft(4, '0'),
+                                lineNo,
+                                item.Data.BILL_DATE?.ToString("yyyyMMdd") ?? "",
+                                item.Data.PLANT ?? "",
+                                item.Data.STGE_LOC ?? "",
+                                item.Data.ITEM_SKU,
+                                qtyFormatted,
+                                priceFormatted,
+                                item.Data.SALES_NO ?? "",
+                                item.Data.BILL_TAX_ID ?? "",
+                                salesItemFormatted,
+                                item.Data.FAIR_STM_CODE,
+                                item.Data.FAIR_ID,
+                                item.Data.SOLD_TO,
+                                FormatDateString(minSalesDateRaw),
+                                FormatDateString(maxSalesDateRaw)
+                            });
+
+                                writer.WriteLine(line);
+                                summaryLineCounter++;
+                            }
+                        }
+                    }
+
+                    memoryStream.Position = 0;
+                    summaryFilePaths.Add(new GeneratedFile { FileName = fileName, Stream = memoryStream });
                 }
 
                 // Export TAX files
@@ -584,6 +680,7 @@ namespace FairControlManagement.Services
                         UpdatedOrderDetails = updatedOrderDetails,
                         GeneratedFilePathsTemp = generatedFilePathsTemp,
                         GeneratedFilePathsTax = generatedFilePathsTax,
+                        SummaryFilePaths = summaryFilePaths,
                         TotalQtyAll = totalQtyTempAll,
                         TotalNetPriceExcvatAll = totalNetPriceExcvatTempAll,
                         TotalNetPriceIncvatAll = totalNetPriceIncvatTempAll,
@@ -599,6 +696,7 @@ namespace FairControlManagement.Services
                         UpdatedOrderDetails = updatedOrderDetails,
                         GeneratedFilePathsTemp = generatedFilePathsTemp,
                         GeneratedFilePathsTax = generatedFilePathsTax,
+                        SummaryFilePaths = summaryFilePaths,
                         TotalQtyAll = totalQtyTempAll,
                         TotalNetPriceExcvatAll = totalNetPriceExcvatTempAll,
                         TotalNetPriceIncvatAll = totalNetPriceIncvatTempAll,

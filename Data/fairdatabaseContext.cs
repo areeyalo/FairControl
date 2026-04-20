@@ -61,6 +61,10 @@ public partial class fairdatabaseContext : DbContext
     public DbSet<ReportProductDetail> ReportProductDetails { get; set; }
 
     public DbSet<ReportBookCashier> ReportBookCashier { get; set; }
+
+    public DbSet<FairCom> FairCom { get; set; }
+
+    public DbSet<FairBook> FairBook { get; set; }
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
 
@@ -824,16 +828,6 @@ public partial class fairdatabaseContext : DbContext
             entity.Property(e => e.TOTAL_COUPON)
             .HasColumnType("decimal(18,2)");
 
-
-            //     entity.Property(e => e.CASHIER_NAME)
-            //   .HasMaxLength(200);
-
-            //     entity.Property(e => e.TOTAL_QTY)
-            //     .HasColumnType("decimal(18,0)");
-
-            //     entity.Property(e => e.TOTAL_AMOUNT)
-            //     .HasColumnType("decimal(18,2)");
-
             entity.Property(e => e.TAX_TOTAL_BILL).HasColumnType("int");
 
 
@@ -877,6 +871,29 @@ public partial class fairdatabaseContext : DbContext
 
 
         });
+
+        modelBuilder.Entity<FairCom>(entity =>
+        {
+            entity.ToTable("FAIR_COM");
+
+            entity.HasKey(e => e.FAIR_COM_ID).HasName("PK_FAIR_COM");
+
+            entity.Property(e => e.FAIR_ID)
+        .HasColumnType("int");
+
+        });
+
+        modelBuilder.Entity<FairBook>(entity =>
+        {
+            entity.ToTable("FAIR_BOOK");
+
+            entity.HasKey(e => new { e.BOOK_ID, e.YEAR}).HasName("PK_FAIR_BOOK");
+
+            entity.Property(e => e.FAIR_COM_ID)
+        .HasColumnType("int");
+
+        });
+
 
         modelBuilder.Entity<FairBookDTO>().HasNoKey();
 

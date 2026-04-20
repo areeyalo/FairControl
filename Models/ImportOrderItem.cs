@@ -4,8 +4,6 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace FairControlManagement.Models
 {
-
-
     [Table("FCM_ORDER_DETAIL_ITEM")]
     public class ImportOrderItem
     {

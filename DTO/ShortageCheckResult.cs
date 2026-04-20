@@ -19,6 +19,7 @@ namespace FairControlManagement.DTO
 
         public List<GeneratedFile> GeneratedFilePathsTemp { get; set; }
         public List<GeneratedFile> GeneratedFilePathsTax { get; set; }
+        public List<GeneratedFile> SummaryFilePaths { get; set; }
 
         public decimal TotalQtyAll { get; set; }
         public decimal TotalNetPriceExcvatAll { get; set; }
